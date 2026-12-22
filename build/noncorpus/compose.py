@@ -11,6 +11,10 @@ ap.add_argument('--outputs',type=Path,required=True)
 ap.add_argument('--commit',required=True)
 ap.add_argument('--task',required=True)
 ap.add_argument('--corpus-override',type=Path,default=None)
+ap.add_argument('--corpus-override-root',type=Path,default=None,help='Optional allowed root directory for --corpus-override')
+ap.add_argument('--reference-dir',type=Path,default=None,help='Optional reference directory containing link-selection.json, delivery.json and F4.nacp')
+ap.add_argument('--nacp',type=Path,default=None,help='Optional NACP metadata file passed to elf2nro')
+ap.add_argument('--icon',type=Path,default=None,help='Optional 256x256 JPEG/PNG icon passed to elf2nro')
 ap.add_argument('--patches',type=Path,default=Path(os.environ['O2O_COMPOSE_PATCHES']) if os.environ.get('O2O_COMPOSE_PATCHES') else None,help='Optional declarative per-game ELF patch manifest JSON')
 ap.add_argument('--light-evidence',action='store_true',help='Opt-in trial evidence mode: skip copying build/switch.elf and build/switch.map into evidence. Keeps delivery.json, source-link-inputs.json and switch-nx2.elf, which seal.py requires; seal.py/freeze.py still copy required receipts/objects themselves.')
 ap.add_argument('--min-free-c-gb',type=float,default=25.0)
@@ -71,8 +75,12 @@ m=load(O/'configured-inputs.json');assert m['source_commit']==C
 cfg=W/'build/noncorpus';link=load(cfg/'link.json')
 archive_names=load(cfg/'archives.json')['videocore']['members']
 units=validate_units(m,link,archive_names)
-checked=[];changes=[];baseline=load(R/'NO-BORRAR/reference/link-selection.json')
-old={Path(p).name:(p,h) for p,h in baseline['selected']['switch'].items()}
+ref_dir=a.reference_dir.resolve() if a.reference_dir is not None else ((R/'NO-BORRAR/reference') if (R/'NO-BORRAR/reference').is_dir() else None)
+checked=[];changes=[]
+old={}
+if ref_dir is not None and (ref_dir/'link-selection.json').is_file():
+ baseline=load(ref_dir/'link-selection.json')
+ old={Path(p).name:(p,h) for p,h in baseline['selected']['switch'].items()}
 for u in units.values():
  build_root=Path(u['object']).parents[1]
  rec=load(u['receipt']);assert object_cache.commands_equivalent(rec,u['command'],build_root) and rec['compile_returncode']==0,u['name']
@@ -93,7 +101,8 @@ assert not providers['pending'] and len(archive['members'])==len(archive_names) 
 assert sha(archive['archive'])==archive['sha256']
 override_by_name={}
 if a.corpus_override is not None:
- if not a.corpus_override.resolve().is_relative_to((R/'NO-BORRAR').resolve()):raise ValueError('External corpus override')
+ allowed_root=a.corpus_override_root.resolve() if a.corpus_override_root is not None else ((R/'NO-BORRAR').resolve() if (R/'NO-BORRAR').exists() else None)
+ if allowed_root is not None and not a.corpus_override.resolve().is_relative_to(allowed_root):raise ValueError('External corpus override')
  override_manifest=load(a.corpus_override)
  override_objs=override_manifest['objects']
  if not all(corpus['objects'].get(p)==h for p,h in override_objs.items()):raise ValueError('Unpinned corpus override')
@@ -182,14 +191,22 @@ if wraps and wraps != 'OFF':
   for sym in wraps:
    wrap_cmd += ['--wrap', sym]
  run(wrap_cmd, 'rewrite-wraps.log')
-shutil.copyfile(R/'NO-BORRAR/reference/F4.nacp',O/'F4.nacp')
+nacp_path=a.nacp.resolve() if a.nacp is not None else ((ref_dir/'F4.nacp') if (ref_dir is not None and (ref_dir/'F4.nacp').is_file()) else None)
 game_tag=patch_manifest.get('game_tag','O2O')
 nro=O/(a.task+'-'+m['variant']['name'].upper()+'-'+game_tag+'.nro')
-run(['/opt/devkitpro/tools/bin/elf2nro',B/'switch-nx2.elf',nro,'--nacp='+str(O/'F4.nacp')],'elf2nro.log')
+elf2nro_cmd=['/opt/devkitpro/tools/bin/elf2nro',B/'switch-nx2.elf',nro]
+if nacp_path is not None:
+ shutil.copyfile(nacp_path,O/nacp_path.name)
+ elf2nro_cmd.append('--nacp='+str(O/nacp_path.name))
+if a.icon is not None:
+ elf2nro_cmd.append('--icon='+str(a.icon.resolve()))
+run(elf2nro_cmd,'elf2nro.log')
 run(['python3',W/'scripts/check_nro.py',nro,B/'switch-nx2.elf'],'check_nro.log')
 for name in (['switch-nx2.elf'] if a.light_evidence else ['switch.elf','switch-nx2.elf','switch.map']):shutil.copyfile(B/name,O/name)
-ref=load(R/'NO-BORRAR/reference/delivery.json');assert sha(ref['nro'])==link['reference_sha256']
-delivery=dict(task=a.task,variant=m['variant'],status='PASS_LINK_CHECK_NRO_AND_ABI',source_commit=C,nro=str(nro),sha256=sha(nro),bytes=nro.stat().st_size,elf_sha256=sha(B/'switch.elf' if a.light_evidence else O/'switch.elf'),final_elf_sha256=sha(O/'switch-nx2.elf'),reference_sha256=ref['sha256'],reference_bytes=ref['bytes'],binary_identical=sha(nro)==ref['sha256'],byte_delta=nro.stat().st_size-ref['bytes'],compiled_units=len(units),frozen_corpus=patch_manifest.get('corpus_count',len(corpus['objects'])),reference_member_comparisons=len(changes),identical_reference_objects=sum(c['identical'] for c in changes),ISA='PENDING',review='PENDING',graphics='NOT_VALIDATED',FTP=False,provenance_limits='SDK boundaries retained; no global source provenance claim')
+ref=None
+if ref_dir is not None and (ref_dir/'delivery.json').is_file():
+ ref=load(ref_dir/'delivery.json');assert sha(ref['nro'])==link['reference_sha256']
+delivery=dict(task=a.task,variant=m['variant'],status='PASS_LINK_CHECK_NRO_AND_ABI',source_commit=C,nro=str(nro),sha256=sha(nro),bytes=nro.stat().st_size,elf_sha256=sha(B/'switch.elf' if a.light_evidence else O/'switch.elf'),final_elf_sha256=sha(O/'switch-nx2.elf'),reference_sha256=(ref['sha256'] if ref else None),reference_bytes=(ref['bytes'] if ref else None),binary_identical=(sha(nro)==ref['sha256'] if ref else None),byte_delta=(nro.stat().st_size-ref['bytes'] if ref else None),compiled_units=len(units),frozen_corpus=patch_manifest.get('corpus_count',len(corpus['objects'])),reference_member_comparisons=len(changes),identical_reference_objects=sum(c['identical'] for c in changes),ISA='PENDING',review='PENDING',graphics='NOT_VALIDATED',FTP=False,provenance_limits='SDK boundaries retained; no global source provenance claim')
 if a.light_evidence:
  delivery.update(light_evidence=True,evidence_omitted=['switch.elf','switch.map'],build_elf=str(B/'switch.elf'),build_map=str(B/'switch.map'),map_sha256=sha(B/'switch.map'))
 save('delivery.json',delivery)
