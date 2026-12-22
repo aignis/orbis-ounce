@@ -35,6 +35,7 @@ std::atomic<bool> g_sweep_active{false};
 std::atomic<int> g_last_docked_mode{-1};
 // 0 = Hidden, 1 = Minimal (FPS + res + version), 2 = Debug (full 3-line overlay)
 std::atomic<int> g_hud_mode_override{1};
+double g_last_telem_pub_s = -1.0;
 
 std::string mode_cfg_path(const std::string& base_path, int docked) {
     if (base_path.empty() || (docked != 0 && docked != 1)) return base_path;
@@ -314,7 +315,10 @@ void tune_menu_bridge_push_telemetry(double now_s, double ms, double draws,
     sample.gpu_ms = static_cast<float>(gpu_ms);
     s.core->push_telemetry(sample);
     if (tune_menu_bridge_is_visible()) {
-        bump_rev();
+        if (g_last_telem_pub_s < 0.0 || now_s < g_last_telem_pub_s || (now_s - g_last_telem_pub_s) >= 1.0) {
+            g_last_telem_pub_s = now_s;
+            bump_rev();
+        }
     }
 }
 

@@ -412,6 +412,10 @@ void lift_overlay_get_hud_lines(char *dst,size_t n) {
  autobench_append(dst,n,now);
 }
 
+int o2o_get_docked_mode(void) {
+    return __atomic_load_n(&g_docked, __ATOMIC_RELAXED);
+}
+
 void lift_overlay_sample_system(void) {
  static uint64_t last; uint64_t now=runtime_now(); if(last && now-last<1000000000ull)return;last=now;
  int dock=appletGetOperationMode()==AppletOperationMode_Console; __atomic_store_n(&g_docked,dock,__ATOMIC_RELAXED);
