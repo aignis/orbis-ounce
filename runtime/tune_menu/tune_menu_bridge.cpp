@@ -81,6 +81,28 @@ struct BridgeState {
     double last_change_pre_ms = 0.0;
     bool last_change_has_pre_ms = false;
 
+    // Strict 1 Hz cache for right-panel telemetry & graph so moving in the menu
+    // or high-rate input polling never makes FPS/ms/graph jitter every frame.
+    double cached_telem_s = -1.0;
+    uint8_t cached_has_avg = 0;
+    double cached_avg_ms = 0.0;
+    double cached_avg_fps = 0.0;
+    double cached_avg_draws = 0.0;
+    double cached_avg_cpu_main_ms = 0.0;
+    double cached_avg_cpu_cp_ms = 0.0;
+    double cached_avg_gpu_ms = 0.0;
+    uint8_t cached_has_baseline = 0;
+    double cached_baseline_ms = 0.0;
+    uint8_t cached_has_delta_ms = 0;
+    double cached_delta_ms = 0.0;
+    double cached_delta_ms_pct = 0.0;
+    uint8_t cached_has_delta_draws = 0;
+    double cached_delta_draws_pct = 0.0;
+    uint32_t cached_point_count = 0;
+    TuneMenuUiPoint cached_points[TUNE_MENU_MAX_POINTS]{};
+    uint32_t cached_marker_count = 0;
+    TuneMenuUiMarker cached_markers[TUNE_MENU_MAX_MARKERS]{};
+
     BridgeState() {
         cfg.config_path = "/me1/tune.cfg";
         cfg.manual_flag_path = "/switch/tanda/manual.flag";
@@ -541,61 +563,97 @@ bool tune_menu_bridge_snapshot(TuneMenuUiSnapshot* out, double now_s) {
         }
     }
 
-    const auto avg = core.moving_average(core.config().moving_avg_window_s);
-    if (avg.sample_count > 0) {
-        out->has_avg = 1u;
-        out->avg_ms = avg.avg_ms;
-        out->avg_fps = (avg.avg_ms > 0.01) ? (1000.0 / avg.avg_ms) : 0.0;
-        out->avg_draws = avg.avg_draws;
-        out->avg_cpu_main_ms = avg.avg_cpu_main_ms;
-        out->avg_cpu_cp_ms = avg.avg_cpu_cp_ms;
-        out->avg_gpu_ms = avg.avg_gpu_ms;
-    }
+    const bool refresh_telem = (s.cached_telem_s < 0.0 || now_s < s.cached_telem_s ||
+                              (now_s - s.cached_telem_s) >= 1.0);
+    if (refresh_telem) {
+        s.cached_telem_s = now_s;
+        s.cached_has_avg = 0u;
+        s.cached_has_baseline = 0u;
+        s.cached_has_delta_ms = 0u;
+        s.cached_has_delta_draws = 0u;
+        s.cached_point_count = 0u;
+        s.cached_marker_count = 0u;
 
-    if (core.has_original_baseline()) {
-        const auto& base = core.original_baseline();
-        out->has_baseline = 1u;
-        out->baseline_ms = base.avg_ms;
-
+        const auto avg = core.moving_average(core.config().moving_avg_window_s);
         if (avg.sample_count > 0) {
-            const auto delta = core.delta_vs_original();
-            if (base.avg_ms > 0.01) {
-                out->has_delta_ms = 1u;
-                out->delta_ms = delta.ms;
-                out->delta_ms_pct = (delta.ms / base.avg_ms) * 100.0;
+            s.cached_has_avg = 1u;
+            s.cached_avg_ms = avg.avg_ms;
+            s.cached_avg_fps = (avg.avg_ms > 0.01) ? (1000.0 / avg.avg_ms) : 0.0;
+            s.cached_avg_draws = avg.avg_draws;
+            s.cached_avg_cpu_main_ms = avg.avg_cpu_main_ms;
+            s.cached_avg_cpu_cp_ms = avg.avg_cpu_cp_ms;
+            s.cached_avg_gpu_ms = avg.avg_gpu_ms;
+        }
+
+        if (core.has_original_baseline()) {
+            const auto& base = core.original_baseline();
+            s.cached_has_baseline = 1u;
+            s.cached_baseline_ms = base.avg_ms;
+
+            if (avg.sample_count > 0) {
+                const auto delta = core.delta_vs_original();
+                if (base.avg_ms > 0.01) {
+                    s.cached_has_delta_ms = 1u;
+                    s.cached_delta_ms = delta.ms;
+                    s.cached_delta_ms_pct = (delta.ms / base.avg_ms) * 100.0;
+                }
+                if (base.avg_draws > 0.1) {
+                    s.cached_has_delta_draws = 1u;
+                    s.cached_delta_draws_pct = (delta.draws / base.avg_draws) * 100.0;
+                }
             }
-            if (base.avg_draws > 0.1) {
-                out->has_delta_draws = 1u;
-                out->delta_draws_pct = (delta.draws / base.avg_draws) * 100.0;
+        }
+
+        const auto win = core.telemetry_window();
+        if (!win.empty()) {
+            const size_t n = win.size();
+            const size_t max_pts = TUNE_MENU_MAX_POINTS;
+            if (n <= max_pts) {
+                s.cached_point_count = static_cast<uint32_t>(n);
+                for (size_t i = 0; i < n; ++i) {
+                    s.cached_points[i].t_s = win[i].time_s;
+                    s.cached_points[i].ms = win[i].ms;
+                }
+            } else {
+                s.cached_point_count = static_cast<uint32_t>(max_pts);
+                for (size_t i = 0; i < max_pts; ++i) {
+                    const size_t idx = (i * (n - 1)) / (max_pts - 1);
+                    s.cached_points[i].t_s = win[idx].time_s;
+                    s.cached_points[i].ms = win[idx].ms;
+                }
             }
+        }
+
+        const auto markers = core.visible_change_markers(now_s);
+        s.cached_marker_count = static_cast<uint32_t>(std::min<size_t>(markers.size(), TUNE_MENU_MAX_MARKERS));
+        for (uint32_t i = 0; i < s.cached_marker_count; ++i) {
+            s.cached_markers[i].t_s = markers[i].time_s;
+            copy_str(s.cached_markers[i].label, sizeof(s.cached_markers[i].label), markers[i].key);
         }
     }
 
-    const auto win = core.telemetry_window();
-    if (!win.empty()) {
-        const size_t n = win.size();
-        const size_t max_pts = TUNE_MENU_MAX_POINTS;
-        if (n <= max_pts) {
-            out->point_count = static_cast<uint32_t>(n);
-            for (size_t i = 0; i < n; ++i) {
-                out->points[i].t_s = win[i].time_s;
-                out->points[i].ms = win[i].ms;
-            }
-        } else {
-            out->point_count = static_cast<uint32_t>(max_pts);
-            for (size_t i = 0; i < max_pts; ++i) {
-                const size_t idx = (i * (n - 1)) / (max_pts - 1);
-                out->points[i].t_s = win[idx].time_s;
-                out->points[i].ms = win[idx].ms;
-            }
-        }
+    out->now_s = s.cached_telem_s;
+    out->has_avg = s.cached_has_avg;
+    out->avg_ms = s.cached_avg_ms;
+    out->avg_fps = s.cached_avg_fps;
+    out->avg_draws = s.cached_avg_draws;
+    out->avg_cpu_main_ms = s.cached_avg_cpu_main_ms;
+    out->avg_cpu_cp_ms = s.cached_avg_cpu_cp_ms;
+    out->avg_gpu_ms = s.cached_avg_gpu_ms;
+    out->has_baseline = s.cached_has_baseline;
+    out->baseline_ms = s.cached_baseline_ms;
+    out->has_delta_ms = s.cached_has_delta_ms;
+    out->delta_ms = s.cached_delta_ms;
+    out->delta_ms_pct = s.cached_delta_ms_pct;
+    out->has_delta_draws = s.cached_has_delta_draws;
+    out->delta_draws_pct = s.cached_delta_draws_pct;
+    out->point_count = s.cached_point_count;
+    if (s.cached_point_count > 0) {
+        std::memcpy(out->points, s.cached_points, s.cached_point_count * sizeof(TuneMenuUiPoint));
     }
-
-    const auto markers = core.visible_change_markers(now_s);
-    out->marker_count = static_cast<uint32_t>(std::min<size_t>(markers.size(), TUNE_MENU_MAX_MARKERS));
-    for (uint32_t i = 0; i < out->marker_count; ++i) {
-        out->markers[i].t_s = markers[i].time_s;
-        copy_str(out->markers[i].label, sizeof(out->markers[i].label), markers[i].key);
+    out->marker_count = s.cached_marker_count;
+    if (s.cached_marker_count > 0) {
+        std::memcpy(out->markers, s.cached_markers, s.cached_marker_count * sizeof(TuneMenuUiMarker));
     }
 
     return true;
