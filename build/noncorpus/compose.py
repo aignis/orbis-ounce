@@ -14,7 +14,7 @@ ap.add_argument('--corpus-override',type=Path,default=None)
 ap.add_argument('--corpus-override-root',type=Path,default=None,help='Optional allowed root directory for --corpus-override')
 ap.add_argument('--reference-dir',type=Path,default=None,help='Optional reference directory containing link-selection.json, delivery.json and F4.nacp')
 ap.add_argument('--nacp',type=Path,default=None,help='Optional NACP metadata file passed to elf2nro')
-ap.add_argument('--icon',type=Path,default=None,help='Optional 256x256 JPEG/PNG icon passed to elf2nro')
+ap.add_argument('--icon',type=Path,default=None,help='Optional 256x256 baseline JPEG icon passed to elf2nro')
 ap.add_argument('--patches',type=Path,default=Path(os.environ['O2O_COMPOSE_PATCHES']) if os.environ.get('O2O_COMPOSE_PATCHES') else None,help='Optional declarative per-game ELF patch manifest JSON')
 ap.add_argument('--light-evidence',action='store_true',help='Opt-in trial evidence mode: skip copying build/switch.elf and build/switch.map into evidence. Keeps delivery.json, source-link-inputs.json and switch-nx2.elf, which seal.py requires; seal.py/freeze.py still copy required receipts/objects themselves.')
 ap.add_argument('--min-free-c-gb',type=float,default=25.0)
@@ -201,7 +201,7 @@ if nacp_path is not None:
 if a.icon is not None:
  elf2nro_cmd.append('--icon='+str(a.icon.resolve()))
 run(elf2nro_cmd,'elf2nro.log')
-run(['python3',W/'scripts/check_nro.py',nro,B/'switch-nx2.elf'],'check_nro.log')
+run(['python3',W/'scripts/check_nro.py',nro,B/'switch-nx2.elf'] + (['--require-icon'] if a.icon is not None else []),'check_nro.log')
 for name in (['switch-nx2.elf'] if a.light_evidence else ['switch.elf','switch-nx2.elf','switch.map']):shutil.copyfile(B/name,O/name)
 ref=None
 if ref_dir is not None and (ref_dir/'delivery.json').is_file():

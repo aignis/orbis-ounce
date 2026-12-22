@@ -165,6 +165,14 @@ bool values_diff(const tune_menu::SettingDesc& s, const tune_menu::SettingValue&
 
 }  // namespace
 
+// Both publishers hold g_mutex. Keep sampling every frame for accurate averages.
+static void publish_telemetry_if_due(double now_s) {
+    if (g_last_telem_pub_s < 0.0 || now_s < g_last_telem_pub_s || now_s - g_last_telem_pub_s >= 1.0) {
+        g_last_telem_pub_s = now_s;
+        bump_rev();
+    }
+}
+
 extern "C" {
 
 int o2o_get_hud_mode_override(void) {
@@ -181,6 +189,9 @@ void tune_menu_bridge_init(const char* config_path, const char* heartbeat_path) 
         s.cfg.manual_flag_path = heartbeat_path;
     }
     s.rebuild_core();
+    s.cached_telem_s = -1.0;
+    g_last_telem_pub_s = -1.0;
+    g_last_docked_mode.store(-1, std::memory_order_relaxed);
     const auto& hooks = game_hooks();
     if (hooks.clear_pending_writes) {
         hooks.clear_pending_writes();
@@ -261,7 +272,7 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
         const int cur_mode = g_last_docked_mode.load(std::memory_order_relaxed);
         if (cur_mode == 0 || cur_mode == 1) {
             const auto mp = mode_cfg_path(s.cfg.config_path, cur_mode);
-            (void)s.core->save_config(mp);
+            if (!s.core->save_config(mp)) s.config_save_error = true;
         }
         if (game_hooks().save_hot_config) {
             (void)game_hooks().save_hot_config(*s.core);
@@ -269,7 +280,7 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
     }
     sync_atomics(s);
 
-    if (was_open != s.core->is_open() || s.core->is_open() ||
+    if (was_open != s.core->is_open() || (s.core->is_open() && mapped != 0) ||
         prev_sec != s.core->active_section_index() ||
         prev_item != s.core->active_item_index()) {
         bump_rev();
@@ -336,12 +347,7 @@ void tune_menu_bridge_push_telemetry(double now_s, double ms, double draws,
     sample.cpu_cp_ms = static_cast<float>(cpu_cp_ms);
     sample.gpu_ms = static_cast<float>(gpu_ms);
     s.core->push_telemetry(sample);
-    if (tune_menu_bridge_is_visible()) {
-        if (g_last_telem_pub_s < 0.0 || now_s < g_last_telem_pub_s || (now_s - g_last_telem_pub_s) >= 1.0) {
-            g_last_telem_pub_s = now_s;
-            bump_rev();
-        }
-    }
+    if (tune_menu_bridge_is_visible()) publish_telemetry_if_due(now_s);
 }
 
 int me1_tune_sweep_is_active(void) {
@@ -429,9 +435,7 @@ void me1_tune_present_tick(uint64_t pub_seq, double now_s, double ms, double dra
         }
         g_sweep_active.store(hooks.sweep_is_active(), std::memory_order_relaxed);
     }
-    if (visible) {
-        bump_rev();
-    }
+    if (visible) publish_telemetry_if_due(now_s);
 }
 
 bool tune_menu_bridge_snapshot(TuneMenuUiSnapshot* out, double now_s) {

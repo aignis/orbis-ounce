@@ -387,6 +387,29 @@ class CliTest(unittest.TestCase):
         self.assertNotEqual(r2.returncode, 0)
         self.assertIn("me1-sw2 smoke", r2.stdout)
 
+    def test_baseline_jpeg_with_huffman_tables(self):
+        import io
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow unavailable")
+        for fmt, progressive, expected in [("JPEG", False, (256, 256)), ("JPEG", True, None), ("PNG", False, None)]:
+            buf = io.BytesIO()
+            Image.new("RGB", (256, 256)).save(buf, fmt, progressive=progressive)
+            self.assertEqual(check_nro._baseline_jpeg_info(buf.getvalue()), expected)
+
+    def test_require_icon_rejects_iconless_nro(self):
+        """An iconless artifact must fail final icon validation."""
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_nro.py")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "iconless.nro")
+            with open(path, "wb") as f:
+                f.write(build_nro())
+            result = subprocess.run([sys.executable, script, path, "--require-icon"],
+                                    capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAIL  icon", result.stdout)
+
 
 class RealArtifactTest(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(PROBE_NRO), "dist/probe.nro not present")

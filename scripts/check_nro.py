@@ -257,7 +257,7 @@ def _read_elf(path):
 # --- NRO parsing -------------------------------------------------------------
 
 def _read_nro(data):
-    """Return (size_field, segments, nacp_bytes) parsed from an NRO."""
+    """Return (size_field, segments, nacp_bytes, icon_bytes) parsed from an NRO."""
     if len(data) < 0x80 or data[0x10:0x14] != NRO_MAGIC:
         raise ValueError("not an NRO (missing NRO0 magic at 0x10)")
     size = struct.unpack_from("<I", data, 0x18)[0]
@@ -268,14 +268,52 @@ def _read_nro(data):
         segments.append((file_off, seg_size))
 
     nacp = b""
+    icon = b""
     if size + 0x38 <= len(data) and data[size:size + 4] == ASSET_MAGIC:
+        icon_off, icon_size = struct.unpack_from("<QQ", data, size + 8)
         nacp_off = struct.unpack_from("<Q", data, size + 8 + 16)[0]
         nacp_size = struct.unpack_from("<Q", data, size + 16 + 16)[0]
         start = size + nacp_off
         end = start + nacp_size
         if 0 <= start < end <= len(data):
             nacp = data[start:end]
-    return size, segments, nacp
+        start, end = size + icon_off, size + icon_off + icon_size
+        if icon_size and 0 <= start < end <= len(data):
+            icon = data[start:end]
+    return size, segments, nacp, icon
+
+
+def _baseline_jpeg_info(data):
+    """Return dimensions for a complete baseline, three-component JPEG."""
+    if len(data) < 4 or data[:2] != b"\xff\xd8" or data[-2:] != b"\xff\xd9":
+        return None
+    i = 2
+    dimensions = None
+    while i < len(data) - 2:
+        if data[i] != 0xff:
+            return None
+        while i < len(data) and data[i] == 0xff:
+            i += 1
+        if i >= len(data):
+            return None
+        marker = data[i]
+        i += 1
+        if marker in (0xd8, 0xd9, 0x01) or 0xd0 <= marker <= 0xd7:
+            continue
+        if i + 2 > len(data):
+            return None
+        length = struct.unpack_from(">H", data, i)[0]
+        if length < 2 or i + length > len(data):
+            return None
+        if 0xc0 <= marker <= 0xcf and marker not in (0xc4, 0xc8, 0xcc):
+            if marker != 0xc0 or length != 17 or data[i + 2] != 8 or data[i + 7] != 3:
+                return None
+            height, width = struct.unpack_from(">HH", data, i + 3)
+            dimensions = (width, height)
+        if marker == 0xda:
+            return dimensions
+        i += length
+    return None
 
 
 def _find_nro_dynamic(data):
@@ -427,7 +465,7 @@ def check_elf(path):
     return findings
 
 
-def check_nro(path, title=None, author=None, version=None):
+def check_nro(path, title=None, author=None, version=None, require_icon=False):
     findings = []
     with open(path, "rb") as f:
         data = f.read()
@@ -442,11 +480,16 @@ def check_nro(path, title=None, author=None, version=None):
         findings.append(_fail("nro", "NRO0 magic present but preamble at 0x08 is %r, expected %r" % (preamble, NRO_PREAMBLE)))
 
     try:
-        size, segments, nacp = _read_nro(data)
+        size, segments, nacp, icon = _read_nro(data)
     except ValueError as exc:
         return findings + [_fail("nro", str(exc))]
 
     findings.append(_check_nro_sysregs(data, size, segments[0]))
+    if require_icon:
+        if _baseline_jpeg_info(icon) == (256, 256):
+            findings.append(_pass("icon", "256x256 RGB baseline JPEG"))
+        else:
+            findings.append(_fail("icon", "missing or invalid 256x256 RGB baseline JPEG in ASET icon entry"))
 
     # 2. ET_DYN / PIE (read from DF_1_PIE in .dynamic).
     dyn = _find_nro_dynamic(data)
@@ -542,6 +585,7 @@ def main(argv=None):
     ap.add_argument("--title", help="expected NACP title (exact match; default: presence + printable ASCII)")
     ap.add_argument("--author", help="expected NACP author (exact match; default: presence + printable ASCII)")
     ap.add_argument("--version", help="expected NACP version (exact match; default: presence + printable ASCII)")
+    ap.add_argument("--require-icon", action="store_true", help="require a 256x256 baseline JPEG in each NRO")
     args = ap.parse_args(argv)
 
     any_fail = False
@@ -554,7 +598,7 @@ def main(argv=None):
             any_fail = True
             continue
 
-        findings = check_nro(path, title=args.title, author=args.author, version=args.version) if kind == "nro" else check_elf(path)
+        findings = check_nro(path, title=args.title, author=args.author, version=args.version, require_icon=args.require_icon) if kind == "nro" else check_elf(path)
         for f in findings:
             print("  %-4s  %-12s  %s" % (f.verdict, f.name, f.detail))
             if f.verdict == "FAIL":

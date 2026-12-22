@@ -77,9 +77,9 @@ orbis-ounce/
 
 ## 🪄 Generic Wizard
 
-[`tools/o2o_wizard.py`](tools/o2o_wizard.py) is a **100% game-agnostic** single-view Windows GUI (`tkinter`/`ttk`, zero mandatory third-party deps; optional `Pillow` for live logo preview) with headless `--cli` and `--check-only` modes.
+[`tools/o2o_wizard.py`](tools/o2o_wizard.py) is a profile-driven single-view Windows GUI (`tkinter`/`ttk`, ME1 requires Pillow for JPEG conversion) with headless `--cli` and `--check-only` modes.
 
-Given any game's `build-config.json`, it runs a 5-step checklist:
+With a prepared WSL build directory and a supported `build-config.json`, it runs a 5-step checklist:
 
 1. **Validate dump** — locates the game executable (`.elf` / `eboot.bin`) and required folders.
 2. **Extract & preview icon** — runs the game's icon extractor and displays a live 256×256 preview.
@@ -140,7 +140,7 @@ When opening an issue, please attach:
 
 ## 🤝 Contributing
 
-1. Keep `orbis-ounce` **100% game-agnostic** — game-specific wrappers, settings tables, icons, and binary patches belong in per-game repos.
+1. Keep `orbis-ounce` profile-driven — game-specific wrappers, settings tables, icons, and binary patches belong in per-game repos.
 2. Never commit proprietary game assets, firmware, keys, LAN IPs, or personal filesystem paths.
 3. Prefer `__attribute__((weak))` callbacks with safe no-op fallbacks for any engine-specific hook in shared code.
 4. Run host syntax checks (`g++ -std=c++20 -Wall -Wextra -fsyntax-only` / `python -m py_compile`) on touched files before opening a PR.
@@ -155,7 +155,7 @@ When opening an issue, please attach:
 - [x] Phase 3: decoupled `tune_menu_bridge.cpp` (`o2o_tune_get_game_hooks()`) and `liverpool.cpp` occlusion hook behind weak interfaces; removed unused UE3 trace files.
 - [x] Phase 4: moved per-game ELF binary patches out of `build/noncorpus/compose.py` into declarative `--patches` manifests.
 - [x] Generic single-view Windows GUI & CLI wizard (`tools/o2o_wizard.py`).
-- [x] Direct end-to-end `corpus` (`--run-corpus` / `PS4Recomp`) + `build_nro.py` (`--build-dir`) execution inside `o2o_wizard.py`.
+- [ ] Verify clean-clone end-to-end `corpus` (`--run-corpus` / `PS4Recomp`) + `build_nro.py` (`--build-dir`) execution inside `o2o_wizard.py`.
 - [x] Default English UI with live `EN / ES` toggle in `o2o_wizard.py`.
 
 ---

@@ -3,7 +3,7 @@
 
 Reads a per-game build-config.json (e.g. from orbis-ounce-mele) and provides:
   - A compact Windows tkinter/ttk GUI (default: English, live EN/ES toggle).
-  - Zero mandatory third-party deps (optional Pillow for live logo preview).
+  - Profiles can require dependencies such as Pillow for icon conversion.
   - End-to-end corpus / build_nro.py execution when toolchain & build dir are set.
   - A headless --cli / --check-only mode for WSL, CI, and automation.
 
@@ -13,6 +13,8 @@ No proprietary game files, logos, or keys are bundled.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import shlex
 import json
 import shutil
 import subprocess
@@ -28,7 +30,7 @@ I18N: dict[str, dict[str, str]] = {
     "en": {
         "folders": "Folders",
         "output_dir": "Output folder",
-        "build_dir": "WSL build dir (optional, runs build_nro.py)",
+        "build_dir": "WSL build dir (required to generate NRO)",
         "browse": "Browse…",
         "folder_btn": "Folder…",
         "elf_btn": "Pick .elf…",
@@ -71,7 +73,7 @@ I18N: dict[str, dict[str, str]] = {
         "s3_run": "[3/5] Checking toolchain…",
         "s4_run": "[4/5] Generating NACP metadata…",
         "s5_run": "[5/5] Running build_nro.py & SD copy guide…",
-        "s5_skip": "[info] build_nro.py -> skipped (no --build-dir provided; supply build dir to link end-to-end)",
+        "s5_skip": "[err] build_nro.py -> no --build-dir provided; no NRO was generated",
         "corpus_hint": "[info] corpus step  -> run PS4Recomp + scripts/assemble-lift.ps1 if corpus objects are not yet built",
         "no_dump": "[info] dump         -> not selected (check-only)",
         "nacp_missing": "[warn] nacptool not found; skipping .nacp generation",
@@ -79,7 +81,7 @@ I18N: dict[str, dict[str, str]] = {
     "es": {
         "folders": "Carpetas",
         "output_dir": "Carpeta de salida",
-        "build_dir": "Carpeta build WSL (opcional, lanza build_nro.py)",
+        "build_dir": "Carpeta build WSL (necesaria para generar el NRO)",
         "browse": "Examinar…",
         "folder_btn": "Carpeta…",
         "elf_btn": "Elegir .elf…",
@@ -122,7 +124,7 @@ I18N: dict[str, dict[str, str]] = {
         "s3_run": "[3/5] Comprobando toolchain…",
         "s4_run": "[4/5] Generando metadatos NACP…",
         "s5_run": "[5/5] Ejecutando build_nro.py y guía SD…",
-        "s5_skip": "[info] build_nro.py -> omitido (sin --build-dir; indica carpeta build para enlazar end-to-end)",
+        "s5_skip": "[err] build_nro.py -> falta --build-dir; no se generó ningún NRO",
         "corpus_hint": "[info] corpus step  -> ejecuta PS4Recomp + scripts/assemble-lift.ps1 si el corpus aún no está compilado",
         "no_dump": "[info] dump         -> no seleccionado (solo comprobación)",
         "nacp_missing": "[warn] nacptool no disponible; se omite generación de .nacp",
@@ -147,6 +149,7 @@ class GameProfile:
     dump_hint_es: str = "Carpeta raíz del dump de PS4 (donde está eboot.bin / .elf)"
     dump_required_paths: list[str] = field(default_factory=list)
     dump_elf_candidates: list[str] = field(default_factory=list)
+    dump_elf_sha256: str | None = None
     sd_copy_instructions_en: list[str] = field(default_factory=list)
     sd_copy_instructions_es: list[str] = field(default_factory=list)
 
@@ -203,6 +206,7 @@ def load_profile(config_path: Path) -> GameProfile:
         dump_hint_es=default_hint_es,
         dump_required_paths=list(cfg.get("dump_required_paths", [])),
         dump_elf_candidates=list(cfg.get("dump_elf_candidates", ["eboot.bin", "Image0/eboot.bin"])),
+        dump_elf_sha256=cfg.get("dump_elf_sha256"),
         sd_copy_instructions_en=list(cfg.get("sd_copy_instructions_en", [])),
         sd_copy_instructions_es=list(cfg.get("sd_copy_instructions", [])),
     )
@@ -240,8 +244,8 @@ def _to_wsl_path(p: Path) -> str:
     s = str(p)
     if sys.platform != "win32":
         return s
-    if s.startswith("/"):
-        return s
+    if p.root and not p.drive:
+        return p.as_posix()
     s = str(p.resolve())
     if len(s) >= 3 and s[1:3] == ":\\":
         return f"/mnt/{s[0].lower()}/" + s[3:].replace("\\", "/")
@@ -269,6 +273,8 @@ def find_dump_elf(profile: GameProfile, dump_dir: Path) -> Path | None:
         cand = dump_dir / rel
         if cand.is_file():
             return cand
+    if profile.dump_elf_sha256:
+        return None
     for pattern in ("*.elf", "eboot.bin"):
         for depth_glob in (pattern, f"*/{pattern}", f"*/*/{pattern}"):
             matches = sorted(dump_dir.glob(depth_glob))
@@ -288,6 +294,15 @@ def validate_dump(profile: GameProfile, dump_dir: Path, lang: str = "en") -> tup
         size_mb = elf.stat().st_size / (1024 * 1024)
         lbl = "Executable found" if lang == "en" else "Ejecutable detectado"
         info.append(f"{lbl}: {elf.relative_to(dump_dir)} ({size_mb:.1f} MB)")
+        if profile.dump_elf_sha256:
+            digest = hashlib.sha256(elf.read_bytes()).hexdigest()
+            if digest.lower() != profile.dump_elf_sha256.lower():
+                issues.append(f"Executable SHA-256 mismatch: expected {profile.dump_elf_sha256}, got {digest}")
+            else:
+                info.append(f"Executable SHA-256 verified: {digest}")
+    elif profile.dump_elf_sha256:
+        expected = ", ".join(profile.dump_elf_candidates)
+        issues.append(("Missing executable: " if lang == "en" else "Falta el ejecutable: ") + expected)
     else:
         issues.append(
             "No eboot.bin or .elf found (depth <= 2)"
@@ -296,7 +311,8 @@ def validate_dump(profile: GameProfile, dump_dir: Path, lang: str = "en") -> tup
         )
     missing: list[str] = []
     for rel in profile.dump_required_paths:
-        if (dump_dir / rel).exists():
+        required = dump_dir / rel
+        if required.is_dir() and any(required.iterdir()):
             lbl = "Required folder OK" if lang == "en" else "Carpeta requerida OK"
             info.append(f"{lbl}: {rel}")
         else:
@@ -372,16 +388,16 @@ def run_build_nro(
     nacp_path: Path,
     icon_path: Path | None,
     log: Callable[[str], None],
-) -> int:
+) -> tuple[int, Path]:
+    run_out = out_dir / f"build-{profile.game}-v{profile.version}"
     build_script = profile.orbis_ounce_dir / "build" / "build_nro.py"
     if not build_script.is_file():
         log(f"[err] build_nro.py not found at {build_script}")
-        return 1
-    run_out = out_dir / f"build-{profile.game}-v{profile.version}"
+        return 1, run_out
     if run_out.exists():
         # build_nro.py requires a fresh output directory per attempt
         import time
-        run_out = out_dir / f"build-{profile.game}-v{profile.version}-{int(time.time())}"
+        run_out = out_dir / f"build-{profile.game}-v{profile.version}-{time.time_ns()}"
 
     args = [
         "python3",
@@ -390,7 +406,7 @@ def run_build_nro(
         "--build", _to_wsl_path(build_dir),
         "--output", _to_wsl_path(run_out),
         "--task", f"O2O-{profile.game_tag}",
-        "--allow-branch",
+        "--allow-branch", "--commit", "HEAD",
     ]
     if profile.patch_manifest and profile.patch_manifest.is_file():
         args += ["--patches", _to_wsl_path(profile.patch_manifest)]
@@ -402,8 +418,8 @@ def run_build_nro(
     if sys.platform == "win32":
         if not shutil.which("wsl"):
             log("[err] WSL is required on Windows to run build_nro.py")
-            return 1
-        quoted = " ".join(f"'{a}'" for a in args)
+            return 1, run_out
+        quoted = shlex.join(args)
         cmd = ["wsl", "bash", "-lc", f"export DEVKITPRO=/opt/devkitpro DEVKITA64=/opt/devkitpro/devkitA64 && {quoted}"]
     else:
         cmd = args
@@ -415,7 +431,7 @@ def run_build_nro(
         line = line.rstrip()
         if line:
             log(f"     {line}")
-    return proc.wait()
+    return proc.wait(), run_out
 
 
 def run_corpus_ps4recomp(elf_path: Path, lift_out: Path, log: Callable[[str], None]) -> int:
@@ -461,7 +477,16 @@ def run_pipeline(
         if step_cb:
             step_cb(idx, state)
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if not check_only and build_dir is None:
+        mark(4, "err")
+        log(t["s5_skip"])
+        return 1
+    if not check_only and dump_dir is None:
+        mark(0, "err")
+        log("[err] Missing dump directory" if lang == "en" else "[err] Falta la carpeta del dump")
+        return 1
+    if not check_only:
+        out_dir.mkdir(parents=True, exist_ok=True)
     nro_name = f"O2O-{profile.game_tag}-v{profile.version}.nro"
     elf_path: Path | None = None
 
@@ -495,8 +520,9 @@ def run_pipeline(
             if icon_cb:
                 icon_cb(icon_out)
         else:
-            mark(1, "warn")
-            log(f"[warn] extract_icon -> {msg}")
+            mark(1, "err")
+            log(f"[err] extract_icon -> {msg}")
+            return 1
     else:
         mark(1, "warn" if check_only else "idle")
 
@@ -517,7 +543,8 @@ def run_pipeline(
         if build_nacp(profile, nacp_out, lang, log):
             mark(3, "ok")
         else:
-            mark(3, "warn")
+            mark(3, "err")
+            return 1
     else:
         mark(3, "warn")
 
@@ -538,7 +565,11 @@ def run_pipeline(
         log(t["corpus_hint"])
 
     if not check_only and build_dir is not None:
-        build_rc = run_build_nro(
+        if sys.platform != "win32" and not build_dir.is_dir():
+            mark(4, "err")
+            log(f"[err] build_nro.py -> build directory does not exist: {build_dir}")
+            return 1
+        build_rc, run_out = run_build_nro(
             profile, build_dir, out_dir, nacp_out,
             icon_out if icon_out.is_file() else None, log,
         )
@@ -546,8 +577,34 @@ def run_pipeline(
             mark(4, "err")
             log(f"[err] build_nro.py failed (rc={build_rc})")
             return build_rc
-    elif not check_only:
-        log(t["s5_skip"])
+        candidates = sorted(run_out.rglob("*.nro")) if run_out.is_dir() else []
+        if not candidates:
+            mark(4, "err")
+            log(f"[err] build_nro.py -> exited successfully but produced no NRO in this run: {run_out}")
+            return 1
+        if len(candidates) != 1:
+            mark(4, "err")
+            log(f"[err] build_nro.py -> expected one NRO in this run, found {len(candidates)}")
+            return 1
+        nro_path = out_dir / nro_name
+        checker = profile.orbis_ounce_dir / "scripts" / "check_nro.py"
+        if not checker.is_file():
+            mark(4, "err")
+            log(f"[err] check_nro.py not found at {checker}")
+            return 1
+        check = subprocess.run([sys.executable, str(checker), "--require-icon", "--version", profile.version, "--title", profile.title, "--author", profile.author, str(candidates[0])], capture_output=True, text=True)
+        log((check.stdout or "").rstrip())
+        if check.returncode != 0:
+            mark(4, "err")
+            log(f"[err] final NRO verification failed: {(check.stderr or '').strip()}")
+            return check.returncode
+        staged = run_out / (nro_name + ".partial")
+        shutil.copy2(candidates[0], staged)
+        staged.replace(nro_path)
+    if check_only:
+        mark(4, "idle")
+        step(100, t["check_done"])
+        return 0
 
     log("")
     log(t["sd_header"])
@@ -889,7 +946,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, required=True, help="Path to game build-config.json")
     ap.add_argument("--dump", type=Path, default=None, help="Path to user's PS4 dump folder")
     ap.add_argument("--out", type=Path, default=None, help="Output directory")
-    ap.add_argument("--build-dir", type=Path, default=None, help="Optional WSL build directory to run build_nro.py end-to-end")
+    ap.add_argument("--build-dir", type=Path, default=None, help="WSL build directory required for NRO generation")
     ap.add_argument("--run-corpus", action="store_true", help="Invoke PS4Recomp to lift the detected ELF before build_nro.py")
     ap.add_argument("--lang", choices=("en", "es"), default="en", help="UI language (default: en)")
     ap.add_argument("--cli", action="store_true", help="Run without GUI")
