@@ -59,6 +59,21 @@ extern void lift_trace_hle(const char *name, uint64_t site, const uint64_t *a, u
 #define LIFT_TRACE_MAX 48u
 #endif
 
+/* Cached once on first use; the SD marker is sampled without adding file I/O to
+ * each polling sleep after initialization. */
+static int g_exp1_skip_usleep_yield = -1;
+static int exp1_skip_usleep_yield(void) {
+    int value = __atomic_load_n(&g_exp1_skip_usleep_yield, __ATOMIC_ACQUIRE);
+    if (value >= 0) return value;
+    int detected = access("sdmc:/switch/me1-no-usleep-yield.enable", F_OK) == 0;
+    int expected = -1;
+    __atomic_compare_exchange_n(&g_exp1_skip_usleep_yield, &expected, detected, 0,
+                                __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
+    return __atomic_load_n(&g_exp1_skip_usleep_yield, __ATOMIC_ACQUIRE);
+}
+int me1_exp1_skip_usleep_yield_enabled(void) { return exp1_skip_usleep_yield(); }
+static uint64_t exp1_usleep_wait_ns, exp1_usleep_wait_calls;
+
 _Thread_local unsigned lift_hle_calls;           /* crossings through hle_dispatch */
 _Thread_local const char *lift_last_shim;        /* last shim name (diagnostics) */
 _Thread_local uint64_t lift_last_site;
@@ -483,12 +498,15 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
         extern void lift_usleep_pause(void) __attribute__((weak));
         if (lift_usleep_pause && (fl & F_USLEEP) && A[5] <= 1000u) {
             extern void me1_yield(void);
+            struct timespec exp1_t0, exp1_t1;
+            clock_gettime(CLOCK_MONOTONIC, &exp1_t0);
             /* Return state belongs to this activation even across a yield. */
 #if defined(ME1_OCCL_WAKE) && ME1_OCCL_WAKE
-            if (!lift_preemptive_mode)
+            if (!lift_preemptive_mode || !exp1_skip_usleep_yield())
                 me1_yield();        /* usleep(0) has a zero-tick deadline in bare and never yielded */
 #else
-            me1_yield();            /* usleep(0) has a zero-tick deadline in bare and never yielded */
+            if (!lift_preemptive_mode || !exp1_skip_usleep_yield())
+                me1_yield();        /* usleep(0) has a zero-tick deadline in bare and never yielded */
 #endif
 #if defined(ME1_OCCL_NO_WAIT) && ME1_OCCL_NO_WAIT
             extern int lift_c2_is_flip_thread(void) __attribute__((weak));
@@ -510,6 +528,15 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
 #else
             lift_usleep_pause();
 #endif
+            clock_gettime(CLOCK_MONOTONIC, &exp1_t1);
+            uint64_t exp1_dt = (uint64_t)(exp1_t1.tv_sec - exp1_t0.tv_sec) * 1000000000ull +
+                               (uint64_t)(exp1_t1.tv_nsec - exp1_t0.tv_nsec);
+            uint64_t exp1_total = __atomic_add_fetch(&exp1_usleep_wait_ns, exp1_dt, __ATOMIC_RELAXED);
+            uint64_t exp1_calls = __atomic_add_fetch(&exp1_usleep_wait_calls, 1, __ATOMIC_RELAXED);
+            if ((exp1_calls & 1023u) == 0)
+                fprintf(stderr, "ME1_USLEEP_YIELD_WAIT exp1_skip_usleep_yield=%d calls=%llu total_ns=%llu last_ns=%llu\n",
+                        exp1_skip_usleep_yield(), (unsigned long long)exp1_calls,
+                        (unsigned long long)exp1_total, (unsigned long long)exp1_dt);
         }
     }
 #ifdef LIFT_CALL_DIAGNOSTICS

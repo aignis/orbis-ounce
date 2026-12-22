@@ -883,6 +883,14 @@ int main(int argc, char **argv) {
     lift_trace_open();
     /* Session/log already reserved before LIFT_MAIN. */
     mark("LIFT_BUILD " LIFT_BUILD_HASH " " LIFT_TRACE_MODE " time_yield");
+    {
+        extern int me1_exp1_skip_usleep_yield_enabled(void);
+        extern int me1_exp3_main_yield7_enabled(void);
+        char exp_banner[128];
+        snprintf(exp_banner, sizeof exp_banner, "ME1_PERF_SWITCHES exp1_skip_usleep_yield=%d exp3_main_yield7=%d",
+                 me1_exp1_skip_usleep_yield_enabled(), me1_exp3_main_yield7_enabled());
+        mark(exp_banner);
+    }
     int nx = lift_log_attach_nxlink();
     mark(nx ? "LIFT_NXLINK_OK (stdio -> PC, TCP 28771)" : "LIFT_NXLINK_FAIL (SD log only)");
     mark("LIFT_NO_CONSOLEINIT");

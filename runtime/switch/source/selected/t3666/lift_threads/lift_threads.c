@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 #ifndef __SWITCH__
 #include <sched.h>
 #endif
@@ -215,6 +216,15 @@ unsigned lift_thread_switches;
 static unsigned g_thread_events;
 static uint64_t g_last_time_value;
 static unsigned g_time_calls, g_time_same, g_time_yields;
+static int g_exp3_main_yield7 = -1;
+static int exp3_main_yield7(void) {
+ int value=__atomic_load_n(&g_exp3_main_yield7,__ATOMIC_ACQUIRE);
+ if(value>=0)return value;
+ int detected=access("sdmc:/switch/me1-main-yield7.enable",F_OK)==0;
+ int expected=-1;__atomic_compare_exchange_n(&g_exp3_main_yield7,&expected,detected,0,__ATOMIC_RELEASE,__ATOMIC_ACQUIRE);
+ return __atomic_load_n(&g_exp3_main_yield7,__ATOMIC_ACQUIRE);
+}
+int me1_exp3_main_yield7_enabled(void) { return exp3_main_yield7(); }
 
 /* Per-owner evidence counts actual HLE entries and slow spin probes, not FPS.
  * Log only the first event and powers of two >=1024, plus the final count.
@@ -229,10 +239,10 @@ static void native_progress(const char *event) {
 /* Step3a attachment API for an already reserved slot. No native guest launcher. */
 int me1_wait_concurrent(void) { return lift_preemptive_mode!=0; }
 int me1_native_threads_enabled(void) { return native_enabled; }
-static void native_pause(unsigned round) {
+static void native_pause(unsigned round,unsigned migration_yield_rounds) {
  uint64_t audio_wait_start=g_current_idx==18?wait_now_ns():0;
- uint64_t wait_token=lift_wait_enter(round<4 ? LIFT_WAIT_SPIN : LIFT_WAIT_SLEEP);
- if(round<4) {
+ uint64_t wait_token=lift_wait_enter(round<=migration_yield_rounds ? LIFT_WAIT_SPIN : LIFT_WAIT_SLEEP);
+ if(round<=migration_yield_rounds) {
   __atomic_fetch_add(&lift_native_yields,1,__ATOMIC_RELAXED);
 #ifdef __SWITCH__
   svcSleepThread(YieldType_WithCoreMigration);
@@ -247,16 +257,16 @@ static void native_pause(unsigned round) {
   struct timespec pause={0,round<64?50000:100000};nanosleep(&pause,NULL);
 #endif
  }
- lift_wait_leave(round<4 ? LIFT_WAIT_SPIN : LIFT_WAIT_SLEEP,wait_token);
+ lift_wait_leave(round<=migration_yield_rounds ? LIFT_WAIT_SPIN : LIFT_WAIT_SLEEP,wait_token);
  if(audio_wait_start)audio_observed_wait_ns+=wait_now_ns()-audio_wait_start;
 }
 /* HLE entry resets only short-spin streaks. Explicit yields keep an independent
  * streak across HLE calls, decaying after a2ms gap of useful/nonpolling work. */
-static void native_backoff(void) {native_progress("spin");lift_native_spin_left=64;native_pause(++native_backoff_rounds);}
+static void native_backoff(void) {native_progress("spin");lift_native_spin_left=64;native_pause(++native_backoff_rounds,3);}
 static void native_owner_yield(void) {
  uint64_t now=wait_now_ns();
  if(now-native_last_yield_ns>2000000ull)native_yield_rounds=0;
- native_last_yield_ns=now;native_pause(++native_yield_rounds);
+ native_last_yield_ns=now;native_pause(++native_yield_rounds,g_current_idx==-1&&exp3_main_yield7()?7:3);
 }
 /* Dispatch quota (cooperative scheduler fairness).  The guest scheduler is cooperative: a guest thread that
  * spins on a condition another fiber must change (UE3 FlushAsyncLoading: _fn_0x73ffe0 polls [R12+0x78] while
