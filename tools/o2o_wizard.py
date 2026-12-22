@@ -264,31 +264,31 @@ def run_pipeline(
         mark(0, "warn")
         log("[info] dump         -> no seleccionado (solo comprobación)")
 
-    # Step 1: Toolchain
-    mark(1, "run")
-    step(35, "[2/5] Comprobando toolchain…")
-    tc = detect_toolchain()
-    summary = "  ".join(f"{k}={'OK' if v else 'MISS'}" for k, v in tc.items())
-    all_tc = all(tc.values())
-    mark(1, "ok" if all_tc else "warn")
-    log(f"[{'ok' if all_tc else 'warn'}] toolchain    -> {summary}")
-
-    # Step 2: Icon extraction
+    # Step 1: Icon extraction (runs right after dump validation)
     icon_out = out_dir / f"{profile.game}_icon_256.jpg"
     if not check_only and dump_dir is not None:
-        mark(2, "run")
-        step(55, "[3/5] Extrayendo logo del juego…")
+        mark(1, "run")
+        step(35, "[2/5] Extrayendo logo del juego…")
         ok_icon, msg = extract_icon(profile, dump_dir, icon_out)
         if ok_icon:
-            mark(2, "ok")
+            mark(1, "ok")
             log(f"[ok] extract_icon -> {icon_out.name}")
             if icon_cb:
                 icon_cb(icon_out)
         else:
-            mark(2, "warn")
+            mark(1, "warn")
             log(f"[warn] extract_icon -> {msg}")
     else:
-        mark(2, "warn" if check_only else "idle")
+        mark(1, "warn" if check_only else "idle")
+
+    # Step 2: Toolchain
+    mark(2, "run")
+    step(55, "[3/5] Comprobando toolchain…")
+    tc = detect_toolchain()
+    summary = "  ".join(f"{k}={'OK' if v else 'MISS'}" for k, v in tc.items())
+    all_tc = all(tc.values())
+    mark(2, "ok" if all_tc else "warn")
+    log(f"[{'ok' if all_tc else 'warn'}] toolchain    -> {summary}")
 
     # Step 3: NACP metadata
     nacp_out = out_dir / f"{profile.game}-{profile.version}.nacp"
@@ -418,8 +418,8 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
     steps_frame.pack(fill="x", pady=(0, 8))
     step_titles = [
         "1. Dump válido (ELF + carpetas)",
-        "2. Toolchain (devkitA64 · elf2nro · nacptool · PS4Recomp)",
-        "3. Logo 256×256 extraído del dump",
+        "2. Logo 256×256 extraído del dump",
+        "3. Toolchain (devkitA64 · elf2nro · nacptool · PS4Recomp)",
         "4. Metadatos NACP (título, autor, versión)",
         "5. Preparación NRO y guía de copia a la SD",
     ]
@@ -493,12 +493,12 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
             ok_icon, msg = extract_icon(profile, dump_path, prev_icon)
             if ok_icon:
                 show_icon_image(prev_icon)
-                set_step(2, "ok")
+                set_step(1, "ok")
                 append_log(f"[ok] Logo detectado y previsualizado ({prev_icon.name})")
             else:
                 draw_icon_placeholder()
                 logo_status_var.set("no encontrado")
-                set_step(2, "warn")
+                set_step(1, "warn")
                 append_log(f"[warn] Logo: {msg}")
 
         if ok:
@@ -516,7 +516,7 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
 
     def pick_elf_file() -> None:
         p = filedialog.askopenfilename(
-            title="Seleccionar LTCG-BioGame.elf / eboot.bin / .elf",
+            title="Seleccionar ejecutable PS4 (.elf / eboot.bin)",
             filetypes=[("PS4 Executable", "*.elf eboot.bin"), ("Todos los archivos", "*.*")],
         )
         if p:
