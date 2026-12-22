@@ -67,8 +67,8 @@ Deployment and helper tools avoid hardcoded machine-specific addresses or paths.
 - [x] Initial clean extraction of generic runtime, renderer, menu core, and tooling.
 - [x] SD paths centralized behind `runtime/switch/source/o2o_config.h`.
 - [x] Runtime texture replacement decoupled behind weak callback `o2o_replace_texture_in_place`.
-- [ ] Decouple remaining engine-specific hooks (`ue3_*` / occlusion wait helpers) behind weak callbacks in `vk_rasterizer.cpp`, `liverpool.cpp`, `lift_videoout.c`, and `runtime_lift.c`.
-- [ ] Move remaining game-specific binary patches out of `build/noncorpus/compose.py` into per-game manifests.
+- [x] Phase 3: decoupled `tune_menu_bridge.cpp` (`o2o_tune_get_game_hooks()`) and `liverpool.cpp` occlusion hook behind weak interfaces; removed unused UE3 trace files.
+- [x] Phase 4: moved per-game ELF binary patches out of `build/noncorpus/compose.py` into declarative `--patches` manifests (`O2O_COMPOSE_PATCHES`).
 
 ## License
 
