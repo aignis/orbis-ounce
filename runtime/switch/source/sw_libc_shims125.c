@@ -451,6 +451,18 @@ uint64_t me1_sync_state[SYNC_MAX];
 static int sync_used[SYNC_MAX], sync_owner[SYNC_MAX], sync_count[SYNC_MAX], sync_waiters[SYNC_MAX];
 static int sync_next;
 static uint64_t sync_generation[SYNC_MAX],sync_epoch;
+#ifdef LIFT_PROFILE_ME2
+/* ME2's statically linked libc dereferences pthread_mutex_t's first word as a
+ * guest pointer. Keep the opaque runtime handle out of that guest-visible word. */
+static uint64_t me2_sync_object[SYNC_MAX];
+static int me2_sync_handle_for_object(uint64_t object) {
+    if (!object || object >= GUEST_SIZE) return -1;
+    for (int h = 1; h < SYNC_MAX; h++)
+        if (__atomic_load_n(&sync_used[h], __ATOMIC_ACQUIRE) &&
+            __atomic_load_n(&me2_sync_object[h], __ATOMIC_ACQUIRE) == object) return h;
+    return -1;
+}
+#endif
 #if LIFT_EXPERIMENT_BB_FUTEX
 static LiftFutexWord sync_futex_seq[SYNC_MAX];
 static _Atomic uint32_t sync_futex_waiters[SYNC_MAX];
@@ -511,6 +523,10 @@ static int sync_handle(uint64_t *slot, int is_cond, int create) {
         int h = (int)(v & 0xffffu);
         if (h > 0 && h < SYNC_MAX && __atomic_load_n(&sync_used[h], __ATOMIC_ACQUIRE)) return h;
     }
+#ifdef LIFT_PROFILE_ME2
+    int me2_h = me2_sync_handle_for_object(v);
+    if (me2_h > 0) return me2_h;
+#endif
     if (!create) return -1;
     lift_mutex_lock(&sync_lock);
     v = sync_slot_load(slot);
@@ -521,6 +537,13 @@ static int sync_handle(uint64_t *slot, int is_cond, int create) {
             return h;
         }
     }
+#ifdef LIFT_PROFILE_ME2
+    me2_h = me2_sync_handle_for_object(v);
+    if (me2_h > 0) {
+        lift_mutex_unlock(&sync_lock);
+        return me2_h;
+    }
+#endif
     int h = sync_alloc(is_cond);
     if (h > 0) sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
     lift_mutex_unlock(&sync_lock);
@@ -568,6 +591,10 @@ static int sync_handle(uint64_t *slot, int is_cond, int create) {
         int h = (int)(v & 0xffffu);
         if (h > 0 && h < SYNC_MAX && sync_used[h]) return h;
     }
+#ifdef LIFT_PROFILE_ME2
+    int me2_h = me2_sync_handle_for_object(v);
+    if (me2_h > 0) return me2_h;
+#endif
     if (!create) return -1;
     int h = sync_alloc(is_cond);
     if (h > 0) sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
@@ -3602,7 +3629,15 @@ extern int me1_get_system_lang_orbis(void) __attribute__((weak));
             (operation==LIFT_OP_scePthreadCondInit || operation==LIFT_OP_pthread_CondInit) || (operation==LIFT_OP_scePthreadcond_init || operation==LIFT_OP_pthread_cond_init)) {
             lift_mutex_lock(&sync_lock);
             int h = sync_alloc(is_cond);
-            if (h > 0) sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
+            if (h > 0) {
+#ifdef LIFT_PROFILE_ME2
+                if (!is_cond) {
+                    __atomic_store_n(&me2_sync_object[h], rdi, __ATOMIC_RELEASE);
+                    sync_slot_store(slot, rdi);
+                } else
+#endif
+                    sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
+            }
             lift_mutex_unlock(&sync_lock);
             if (h < 0) return 0x8002000cull;                        /* ENOMEM */
             return 0;
@@ -3614,6 +3649,9 @@ extern int me1_get_system_lang_orbis(void) __attribute__((weak));
             if (h >= 0) {
                 __atomic_store_n(&me1_sync_state[h], 0ull, __ATOMIC_RELEASE);
                 __atomic_store_n(&sync_used[h], 0, __ATOMIC_RELEASE);
+#ifdef LIFT_PROFILE_ME2
+                __atomic_store_n(&me2_sync_object[h], 0, __ATOMIC_RELEASE);
+#endif
                 sync_futex_wake_handle(h, LIFT_FUTEX_ALL);
                 if (!is_cond) {
                     for (int k = 1; k < SYNC_MAX; k++) {
@@ -3635,7 +3673,13 @@ extern int me1_get_system_lang_orbis(void) __attribute__((weak));
             (operation==LIFT_OP_scePthreadCondInit || operation==LIFT_OP_pthread_CondInit) || (operation==LIFT_OP_scePthreadcond_init || operation==LIFT_OP_pthread_cond_init)) {
             int h = sync_alloc(is_cond);
             if (h < 0) return 0x8002000cull;                        /* ENOMEM */
-            sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
+#ifdef LIFT_PROFILE_ME2
+            if (!is_cond) {
+                __atomic_store_n(&me2_sync_object[h], rdi, __ATOMIC_RELEASE);
+                sync_slot_store(slot, rdi);
+            } else
+#endif
+                sync_slot_store(slot, SYNC_TAG | (uint64_t)h);
             return 0;
         }
         if ((operation==LIFT_OP_scePthreadMutexDestroy || operation==LIFT_OP_pthread_MutexDestroy) || (operation==LIFT_OP_scePthreadmutex_destroy || operation==LIFT_OP_pthread_mutex_destroy) ||
@@ -3644,6 +3688,9 @@ extern int me1_get_system_lang_orbis(void) __attribute__((weak));
             if (h >= 0) {
                 __atomic_store_n(&me1_sync_state[h], 0ull, __ATOMIC_RELEASE);
                 sync_used[h] = 0;
+#ifdef LIFT_PROFILE_ME2
+                __atomic_store_n(&me2_sync_object[h], 0, __ATOMIC_RELEASE);
+#endif
                 sync_waiters[h] = 0;
                 sync_destroy_notify(h);
             }

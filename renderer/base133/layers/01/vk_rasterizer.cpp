@@ -10396,6 +10396,18 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
     buffer_infos.clear();
     image_infos.clear();
 
+    // Size the reusable descriptor-write storage once per bind. Growing the
+    // vector stage by stage can reallocate several times on the first draw of
+    // a larger pipeline, even though the Rasterizer retains this vector.
+    std::size_t descriptor_write_count = 0;
+    for (const auto* stage : pipeline->GetStages()) {
+        if (stage) {
+            descriptor_write_count += stage->buffers.size() + stage->images.size() +
+                                      stage->samplers.size();
+        }
+    }
+    set_writes.resize(descriptor_write_count);
+
     bool uses_dma = false;
 
     // Texture uploads can merge cached buffers. Resolve every stage's textures
@@ -10441,8 +10453,6 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
         if (!stage) {
             continue;
         }
-        set_writes.resize(set_writes.size() + stage->buffers.size() + stage->images.size() +
-                          stage->samplers.size());
         stage->PushUd(binding, push_data);
         buffer_stages.emplace_back(stage, binding);
         binding.unified += stage->buffers.size();

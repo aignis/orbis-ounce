@@ -287,7 +287,11 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
      * strcmp/strstr chains on every HLE crossing. */
     enum { F_STK = 1, F_PEXIT = 2, F_SEMADEL = 4, F_USLEEP = 8, F_WAIT = 16, F_SYNC = 32,
            F_MEMCPY = 64, F_MEMSET = 128, F_MEMMOVE = 256, F_PAD_READ = 512, F_IME = 1024,
-           F_AUDIO_EVENT = 2048, F_MATH = 4096 };
+           F_AUDIO_EVENT = 2048, F_MATH = 4096
+#ifdef LIFT_PROFILE_ME2
+           , F_ASAN_ENABLED = 8192
+#endif
+    };
     static _Thread_local unsigned short nc_flags[4096];
     static _Thread_local LiftHleRoute nc_route[4096];
 #if LIFT_DIAG_MAIN_CPU
@@ -310,6 +314,26 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
          * slot or by the host shim address. Resolve the real imported name by
          * guest site before the shared HLE routing below. */
         if (!name) name = me2_name_for(site);
+        /* Q3VBxCXhUHs is libc.prx's memcpy import. Bind its exact lifted
+         * entry to the shared, range-checked libc HLE path if name metadata
+         * is unavailable. */
+        if (site == UINT64_C(0x2942410)) name = "memcpy";
+        /* These libc.prx imports are emitted as guest entry points in the
+         * lifted corpus, but are absent from its address-backed import-name
+         * inventory. Keep the exact site mapping local to the ME2 profile so
+         * the shared HLE resolver can route them to the normal pthread
+         * handlers. */
+        if (!name) {
+            switch (site) {
+                case UINT64_C(0x29001c8): name = "scePthreadMutexInit"; break;
+                case UINT64_C(0x29002f8): name = "scePthreadMutexattrDestroy"; break;
+                case UINT64_C(0x2900308): name = "scePthreadMutexattrInit"; break;
+                default: break;
+            }
+        }
+        /* This libc.prx/kernel alias collides with an opaque export name in
+         * guest_modules.c, so the exact site must override that fallback. */
+        if (site == UINT64_C(0x29004e8)) name = "sceKernelIsAddressSanitizerEnabled";
 #endif
 #ifdef ME1_AUDIO
         nc_audio[h] = (unsigned short)lift_audio_import_index(name);
@@ -331,6 +355,9 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
             if (!strcmp(name, "memcpy")) fl |= F_MEMCPY;
             if (!strcmp(name, "memset")) fl |= F_MEMSET;
             if (!strcmp(name, "memmove")) fl |= F_MEMMOVE;
+#ifdef LIFT_PROFILE_ME2
+            if (!strcmp(name, "sceKernelIsAddressSanitizerEnabled")) fl |= F_ASAN_ENABLED;
+#endif
 #ifdef LIFT_SHEPARD_TRACE
             if (!strcmp(name, "scePadReadState") || !strcmp(name, "scePadRead")) fl |= F_PAD_READ;
             if (!strncmp(name, "sceIme", 6)) fl |= F_IME;
@@ -433,6 +460,14 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
 #ifdef ME1_AUDIO
     LiftAudioTiming audio_timing;
     if(audio_timing_op)lift_audio_timing_dispatch_begin(&audio_timing,(unsigned)A[5],audio_timing_op,site);
+#endif
+#ifdef LIFT_PROFILE_ME2
+    if (fl & F_ASAN_ENABLED) {
+        /* ME2 does not run with the PS4 address sanitizer. The API is a
+         * boolean query; returning an errno sentinel makes libc startup
+         * treat sanitizer mode as enabled and abandon normal initialization. */
+        call->result.value = 0;
+    } else
 #endif
     if (fl & (F_MEMCPY | F_MEMSET | F_MEMMOVE)) {
         /* same semantics as the bare shims (range check on both sides, then the native ARM64 routine) without
