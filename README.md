@@ -155,8 +155,8 @@ When opening an issue, please attach:
 - [x] Phase 3: decoupled `tune_menu_bridge.cpp` (`o2o_tune_get_game_hooks()`) and `liverpool.cpp` occlusion hook behind weak interfaces; removed unused UE3 trace files.
 - [x] Phase 4: moved per-game ELF binary patches out of `build/noncorpus/compose.py` into declarative `--patches` manifests.
 - [x] Generic single-view Windows GUI & CLI wizard (`tools/o2o_wizard.py`).
-- [ ] Direct end-to-end `corpus` + `build_nro.py` execution inside `o2o_wizard.py`.
-- [ ] Optional English/Spanish UI toggle in `o2o_wizard.py`.
+- [x] Direct end-to-end `corpus` (`--run-corpus` / `PS4Recomp`) + `build_nro.py` (`--build-dir`) execution inside `o2o_wizard.py`.
+- [x] Default English UI with live `EN / ES` toggle in `o2o_wizard.py`.
 
 ---
 
