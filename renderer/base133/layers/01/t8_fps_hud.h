@@ -24,6 +24,8 @@ unsigned lift_overlay_hud_mode(void) __attribute__((weak));
 unsigned lift_overlay_revision(void) __attribute__((weak));
 unsigned lift_overlay_is_open(void) __attribute__((weak));
 uint64_t lift_overlay_clk_gpu_mhz(void) __attribute__((weak));
+const char* o2o_get_app_version(void) __attribute__((weak));
+int o2o_get_hud_mode_override(void) __attribute__((weak));
 }
 // T377: CPU = current presentation core busy time from Horizon idle ticks;
 // fallback = renderer active frame time. GPUw = scheduler finish/wait wall time.
@@ -78,6 +80,10 @@ inline bool IsDebugHudByEnv() {
     return std::strcmp(env, "1") == 0 || std::strcmp(env, "true") == 0 ||
            std::strcmp(env, "on") == 0 || std::strcmp(env, "ON") == 0;
 }
+
+#ifndef O2O_DEFAULT_APP_VERSION
+#define O2O_DEFAULT_APP_VERSION "0.2.2"
+#endif
 
 inline bool FormatSupportsCopy(VkFormat fmt, bool& is_bgra) {
     switch (fmt) {
@@ -440,13 +446,24 @@ struct State {
             if (char* previous = std::strstr(text, "\nINTERNA ")) *previous = 0;
             measurements = snap_measurements;
             const bool panel = lift_overlay_is_open && lift_overlay_is_open();
-            const unsigned hud_mode = lift_overlay_hud_mode ? lift_overlay_hud_mode() : 1u;
-            const bool debug_hud = !panel && (hud_mode == 2u || IsDebugHudByEnv());
-            const bool minimal = !panel && !debug_hud && hud_mode == 1u;
+            const int hud_override = o2o_get_hud_mode_override ? o2o_get_hud_mode_override() : -1;
+            // hud_mode: 0 = Off (hidden), 1 = Minimal (FPS + res + version), 2 = Debug (full 3-line overlay)
+            const unsigned hud_mode = (hud_override >= 0)
+                ? static_cast<unsigned>(hud_override)
+                : (lift_overlay_hud_mode ? lift_overlay_hud_mode() : 1u);
+            const bool hidden = !panel && hud_mode == 0u;
+            const bool debug_hud = !panel && !hidden && (hud_mode == 2u || IsDebugHudByEnv());
+            const bool minimal = !panel && !hidden && !debug_hud && hud_mode == 1u;
             const bool compact = debug_hud || minimal;
-            if (minimal) {
+            if (hidden) {
+                text[0] = 0;
+            } else if (minimal) {
                 const uint32_t h = snap_h ? snap_h : extent.height;
-                std::snprintf(text, sizeof text, "%.1f FPS | %up", snap_fps, h);
+                const int fps_int = static_cast<int>(snap_fps + 0.5);
+                const char* ver = (o2o_get_app_version && o2o_get_app_version() && o2o_get_app_version()[0])
+                    ? o2o_get_app_version()
+                    : O2O_DEFAULT_APP_VERSION;
+                std::snprintf(text, sizeof text, "%d FPS | %up\nv%s", fps_int, h, ver);
                 text[sizeof text - 1] = 0;
             } else if (debug_hud) {
                 const uint32_t w = snap_w ? snap_w : extent.width;

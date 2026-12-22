@@ -33,6 +33,17 @@ std::atomic<bool> g_hud_only{false};
 std::atomic<bool> g_captures{false};
 std::atomic<bool> g_sweep_active{false};
 std::atomic<int> g_last_docked_mode{-1};
+// 0 = Hidden, 1 = Minimal (FPS + res + version), 2 = Debug (full 3-line overlay)
+std::atomic<int> g_hud_mode_override{1};
+
+std::string mode_cfg_path(const std::string& base_path, int docked) {
+    if (base_path.empty() || (docked != 0 && docked != 1)) return base_path;
+    const char* suffix = (docked == 1) ? "-docked.cfg" : "-handheld.cfg";
+    if (base_path.size() > 4 && base_path.compare(base_path.size() - 4, 4, ".cfg") == 0) {
+        return base_path.substr(0, base_path.size() - 4) + suffix;
+    }
+    return base_path + suffix;
+}
 std::atomic<bool> g_show_flag_active{false};
 std::atomic<bool> g_suppress_manual_flag{false};
 #ifdef ME1_TUNE_MENU
@@ -133,6 +144,10 @@ bool values_diff(const tune_menu::SettingDesc& s, const tune_menu::SettingValue&
 
 extern "C" {
 
+int o2o_get_hud_mode_override(void) {
+    return g_hud_mode_override.load(std::memory_order_relaxed);
+}
+
 void tune_menu_bridge_init(const char* config_path, const char* heartbeat_path) {
     std::lock_guard<std::mutex> lock(g_mutex);
     auto& s = state();
@@ -192,7 +207,11 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
     const bool hud_now = (buttons_held & hud_combo) == hud_combo;
     const bool hud_prev = (s.prev_buttons & hud_combo) == hud_combo;
     if (hud_now && !hud_prev) {
-        g_hud_only.store(!g_hud_only.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        // Cycle overlay mode: Minimal (1) -> Debug (2) -> Hidden (0) -> Minimal (1)
+        const int cur_hud = g_hud_mode_override.load(std::memory_order_relaxed);
+        const int next_hud = (cur_hud == 1) ? 2 : (cur_hud == 2 ? 0 : 1);
+        g_hud_mode_override.store(next_hud, std::memory_order_relaxed);
+        g_hud_only.store(next_hud != 0, std::memory_order_relaxed);
         bump_rev();
     }
     s.prev_buttons = buttons_held;
@@ -216,6 +235,11 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
     }
     if (s.core->config_dirty()) {
         s.config_save_error = !s.core->save_config();
+        const int cur_mode = g_last_docked_mode.load(std::memory_order_relaxed);
+        if (cur_mode == 0 || cur_mode == 1) {
+            const auto mp = mode_cfg_path(s.cfg.config_path, cur_mode);
+            (void)s.core->save_config(mp);
+        }
         if (game_hooks().save_hot_config) {
             (void)game_hooks().save_hot_config(*s.core);
         }
@@ -312,18 +336,24 @@ void me1_tune_present_tick(uint64_t pub_seq, double now_s, double ms, double dra
     if (hooks.dynres_feed_tick) {
         hooks.dynres_feed_tick(ms, pub_seq);
     }
-    // Auto-switch preset on Docked <-> Handheld transitions (edge-triggered so
-    // manual preset selections stay intact until the next dock/undock event).
     if (o2o_get_docked_mode) {
         const int cur_docked = o2o_get_docked_mode();
         const int prev_docked = g_last_docked_mode.exchange(cur_docked, std::memory_order_relaxed);
         if ((cur_docked == 0 || cur_docked == 1) && prev_docked != cur_docked) {
             std::lock_guard<std::mutex> lock(g_mutex);
             auto& s = state();
-            const auto target = (cur_docked == 1)
-                ? tune_menu::PresetKind::Original
-                : tune_menu::PresetKind::Portatil;
-            s.core->apply_preset(target);
+            const std::string fav_path = mode_cfg_path(s.cfg.config_path, cur_docked);
+            bool found_fav = false;
+            (void)s.core->load_config(fav_path, &found_fav);
+            if (!found_fav) {
+                const auto target = (cur_docked == 1)
+                    ? tune_menu::PresetKind::Original
+                    : tune_menu::PresetKind::Portatil;
+                s.core->apply_preset(target);
+            }
+            if (hooks.enqueue_modified) {
+                hooks.enqueue_modified(*s.core);
+            }
             if (s.core->config_dirty()) {
                 s.config_save_error = !s.core->save_config();
                 if (hooks.save_hot_config) {
