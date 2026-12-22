@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+extern "C" __attribute__((weak)) int o2o_get_docked_mode(void);
+
 namespace {
 
 const tune_menu::O2oTuneGameHooks& game_hooks() {
@@ -30,6 +32,7 @@ std::atomic<bool> g_open{false};
 std::atomic<bool> g_hud_only{false};
 std::atomic<bool> g_captures{false};
 std::atomic<bool> g_sweep_active{false};
+std::atomic<int> g_last_docked_mode{-1};
 std::atomic<bool> g_show_flag_active{false};
 std::atomic<bool> g_suppress_manual_flag{false};
 #ifdef ME1_TUNE_MENU
@@ -308,6 +311,27 @@ void me1_tune_present_tick(uint64_t pub_seq, double now_s, double ms, double dra
     }
     if (hooks.dynres_feed_tick) {
         hooks.dynres_feed_tick(ms, pub_seq);
+    }
+    // Auto-switch preset on Docked <-> Handheld transitions (edge-triggered so
+    // manual preset selections stay intact until the next dock/undock event).
+    if (o2o_get_docked_mode) {
+        const int cur_docked = o2o_get_docked_mode();
+        const int prev_docked = g_last_docked_mode.exchange(cur_docked, std::memory_order_relaxed);
+        if ((cur_docked == 0 || cur_docked == 1) && prev_docked != cur_docked) {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            auto& s = state();
+            const auto target = (cur_docked == 1)
+                ? tune_menu::PresetKind::Original
+                : tune_menu::PresetKind::Portatil;
+            s.core->apply_preset(target);
+            if (s.core->config_dirty()) {
+                s.config_save_error = !s.core->save_config();
+                if (hooks.save_hot_config) {
+                    (void)hooks.save_hot_config(*s.core);
+                }
+            }
+            bump_rev();
+        }
     }
     const bool visible = tune_menu_bridge_is_visible();
     const bool sweep_active = g_sweep_active.load(std::memory_order_relaxed);

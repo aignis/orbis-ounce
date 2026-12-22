@@ -71,6 +71,14 @@ inline bool IsEnabledByEnv() {
              std::strcmp(env, "off") == 0 || std::strcmp(env, "OFF") == 0);
 }
 
+inline bool IsDebugHudByEnv() {
+    const char* env = std::getenv("O2O_FPS_HUD_DEBUG");
+    if (!env || !*env) env = std::getenv("ME1_FPS_HUD_DEBUG");
+    if (!env || !*env) return false;
+    return std::strcmp(env, "1") == 0 || std::strcmp(env, "true") == 0 ||
+           std::strcmp(env, "on") == 0 || std::strcmp(env, "ON") == 0;
+}
+
 inline bool FormatSupportsCopy(VkFormat fmt, bool& is_bgra) {
     switch (fmt) {
     case VK_FORMAT_R8G8B8A8_UNORM:
@@ -433,8 +441,14 @@ struct State {
             measurements = snap_measurements;
             const bool panel = lift_overlay_is_open && lift_overlay_is_open();
             const unsigned hud_mode = lift_overlay_hud_mode ? lift_overlay_hud_mode() : 1u;
-            const bool compact = !panel && hud_mode == 1u;
-            if (compact) {
+            const bool debug_hud = !panel && (hud_mode == 2u || IsDebugHudByEnv());
+            const bool minimal = !panel && !debug_hud && hud_mode == 1u;
+            const bool compact = debug_hud || minimal;
+            if (minimal) {
+                const uint32_t h = snap_h ? snap_h : extent.height;
+                std::snprintf(text, sizeof text, "%.1f FPS | %up", snap_fps, h);
+                text[sizeof text - 1] = 0;
+            } else if (debug_hud) {
                 const uint32_t w = snap_w ? snap_w : extent.width;
                 const uint32_t h = snap_h ? snap_h : extent.height;
                 std::snprintf(text, sizeof text,
@@ -483,6 +497,20 @@ struct State {
             max_cols = std::max(max_cols, cols);
             if (panel) {
                 cached_rect = *text ? HudRect{0,0,std::min(kMaxHudW,extent.width*28/100),std::min(kMaxHudH,extent.height),extent.height>=1000?2u:1u,true} : HudRect{};
+            } else if (minimal && *text) {
+                // Sleek non-invasive top-left pill for FPS + resolution.
+                cached_rect = HudRect{};
+                const uint32_t chars = std::min(std::max(max_cols, 1u), kMaxChars);
+                for (uint32_t scale = 2; scale >= 1; --scale) {
+                    const uint32_t rw = chars * kGlyphAdvance * scale + 2 * kPadX;
+                    const uint32_t rh = (lines * (kGlyphH + 2) - 2) * scale + 2 * kPadY;
+                    if (rw <= extent.width && rh <= extent.height && rw <= kMaxHudW && rh <= kMaxHudH) {
+                        const uint32_t rx = (extent.width >= rw + 12u) ? 12u : 0u;
+                        const uint32_t ry = (extent.height >= rh + 12u) ? 12u : 0u;
+                        cached_rect = HudRect{rx, ry, rw, rh, scale, true};
+                        break;
+                    }
+                }
             } else if (compact && *text) {
                 cached_rect = HudRect{};
                 const uint32_t chars = std::min(std::max(max_cols, 1u), kMaxChars);
