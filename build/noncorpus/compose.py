@@ -11,6 +11,7 @@ ap.add_argument('--outputs',type=Path,required=True)
 ap.add_argument('--commit',required=True)
 ap.add_argument('--task',required=True)
 ap.add_argument('--corpus-override',type=Path,default=None)
+ap.add_argument('--patches',type=Path,default=Path(os.environ['O2O_COMPOSE_PATCHES']) if os.environ.get('O2O_COMPOSE_PATCHES') else None,help='Optional declarative per-game ELF patch manifest JSON')
 ap.add_argument('--light-evidence',action='store_true',help='Opt-in trial evidence mode: skip copying build/switch.elf and build/switch.map into evidence. Keeps delivery.json, source-link-inputs.json and switch-nx2.elf, which seal.py requires; seal.py/freeze.py still copy required receipts/objects themselves.')
 ap.add_argument('--min-free-c-gb',type=float,default=25.0)
 a=ap.parse_args();R=a.repo.resolve();W=a.worktree.resolve();O=a.evidence;B=a.outputs;C=a.commit
@@ -134,42 +135,44 @@ nm=subprocess.check_output([tc+'nm','-C','-S',str(B/'switch.elf')],text=True)
 snap=[l for l in nm.splitlines() if l.endswith(' T8::Profile::snapshots')];assert len(snap)==1 and int(snap[0].split()[1],16)==0x480
 assert len([l for l in nm.splitlines() if l.endswith(' T lift_vc_presentation_snapshot')])==1
 run(['python3',W/'scripts/patch_replay_libgcc.py',B/'switch.elf',B/'switch-nx2.elf'],'patch.log')
-if m['variant'].get('tune_menu') == 'ON':
- # FSceneView ctor 0x120b8f7..906 stores scaled W/H at +68/+6c and
- # pre-DynRes W/H at +70/+74 (0xe47d58, 0xe47d63 -> xmm4/5).
- # Both final copies in 0x1229960 use the former for destination XY.
- # Change only those ADD immediates, leaving source UV (+78..84), the
- # intermediate passes and the independent ScreenPercentage path alone.
+def apply_manifest_patches(elf_path, nm_output, manifest, variant):
  import struct
- with (B/'switch-nx2.elf').open('r+b') as elf:
+ patches=[p for p in manifest.get('patches',[]) if token_active(p,variant)]
+ if not patches:return 0
+ sym_addrs={}
+ for line in nm_output.splitlines():
+  parts=line.split()
+  if len(parts)>=2:
+   sym_addrs.setdefault(parts[-1],[]).append(int(parts[0],16))
+ with Path(elf_path).open('r+b') as elf:
   header=struct.unpack('<16sHHIQQQIHHHHHH',elf.read(64))
   elf.seek(header[6])
   sections=[struct.unpack('<IIQQQQIIQQ',elf.read(header[11])) for _ in range(header[12])]
-  edits=[]
-  for label,delta,reg in [('122a955',0x12c,20),('122ad6f',0xa0,13)]:
-   symbol='L_fn_0x1229960_loc_0x'+label
-   address,=[int(line.split()[0],16)+delta for line in nm.splitlines() if line.endswith(' '+symbol)]
-   offset,=[sec[4]+address-sec[3] for sec in sections if sec[2]&4 and sec[3]<=address and address+36<=sec[3]+sec[5]]
-   for step,field,fadd in [(0,0x68,0x1e3e283e),(24,0x6c,0x1e3e281e)]:
-    add=0x91000010 | (reg<<5) | (field<<10)
-    elf.seek(offset+step)
-    if elf.read(12)!=struct.pack('<III',add,0xbc706b9e,fadd):
-     raise ValueError(f'Unexpected DynRes copy at {symbol}+{delta+step:#x}')
-    edits.append((offset+step,add+(8<<10)))
-  for offset,word in edits:
-   elf.seek(offset)
-   elf.write(struct.pack('<I',word))
-  # Redirect the native DynRes controller's frame-time read (L_fn_0xe477e0_loc_0xe48dd5)
-  # from 0x276af60 (written by 0xa45132 with CP-side timestamps under LIFT_EARLYFLIP_C2)
-  # to unused FSystemSettingsData+0x584 (0x277032c), fed by the host present loop.
-  dr_sym='L_fn_0xe477e0_loc_0xe48dd5'
-  dr_addr,=[int(line.split()[0],16) for line in nm.splitlines() if line.endswith(' '+dr_sym)]
-  dr_off,=[sec[4]+dr_addr-sec[3] for sec in sections if sec[2]&4 and sec[3]<=dr_addr and dr_addr+12<=sec[3]+sec[5]]
-  elf.seek(dr_off)
-  if elf.read(12)!=struct.pack('<III',0xd295ec10,0xf2a04ed0,0xb8706b93):
-   raise ValueError(f'Unexpected DynRes feed load at {dr_sym}')
-  elf.seek(dr_off)
-  elf.write(struct.pack('<II',0xd2806590,0xf2a04ef0))
+  for patch in patches:
+   sym=patch['symbol']
+   matches=sym_addrs.get(sym,[])
+   if len(matches)!=1:
+    raise ValueError(f"Patch {patch['id']}: expected 1 symbol {sym}, found {len(matches)}")
+   delta=int(patch.get('delta',0))
+   addr=matches[0]+delta
+   expect=[int(w,0) if isinstance(w,str) else int(w) for w in patch['expect_words']]
+   repl=[int(w,0) if isinstance(w,str) else int(w) for w in patch['replace_words']]
+   nbytes=len(expect)*4
+   offs=[sec[4]+addr-sec[3] for sec in sections if (sec[2]&4) and sec[3]<=addr and addr+nbytes<=sec[3]+sec[5]]
+   if len(offs)!=1:
+    raise ValueError(f"Patch {patch['id']}: address {addr:#x} not uniquely in executable section")
+   elf.seek(offs[0])
+   got=elf.read(nbytes)
+   want=struct.pack(f'<{len(expect)}I',*expect)
+   if got!=want:
+    raise ValueError(f"Patch {patch['id']}: unexpected bytes at {sym}+{delta:#x}")
+   elf.seek(offs[0])
+   elf.write(struct.pack(f'<{len(repl)}I',*repl))
+ return len(patches)
+patch_manifest=load(a.patches) if a.patches is not None else {}
+if patch_manifest:
+ applied_patches=apply_manifest_patches(B/'switch-nx2.elf',nm,patch_manifest,m.get('variant',{}))
+ print('PASS manifest patches',applied_patches,flush=True)
 if m['variant'].get('ctx_inline') == 'ON':
  run(['python3',W/'tools/patch_ctx_inline.py',B/'switch-nx2.elf'],'patch-ctx-inline.log')
 wraps = m.get('variant', {}).get('post_link_wraps')
@@ -180,12 +183,13 @@ if wraps and wraps != 'OFF':
    wrap_cmd += ['--wrap', sym]
  run(wrap_cmd, 'rewrite-wraps.log')
 shutil.copyfile(R/'NO-BORRAR/reference/F4.nacp',O/'F4.nacp')
-nro=O/(a.task+'-'+m['variant']['name'].upper()+'-ME1.nro')
+game_tag=patch_manifest.get('game_tag','O2O')
+nro=O/(a.task+'-'+m['variant']['name'].upper()+'-'+game_tag+'.nro')
 run(['/opt/devkitpro/tools/bin/elf2nro',B/'switch-nx2.elf',nro,'--nacp='+str(O/'F4.nacp')],'elf2nro.log')
 run(['python3',W/'scripts/check_nro.py',nro,B/'switch-nx2.elf'],'check_nro.log')
 for name in (['switch-nx2.elf'] if a.light_evidence else ['switch.elf','switch-nx2.elf','switch.map']):shutil.copyfile(B/name,O/name)
 ref=load(R/'NO-BORRAR/reference/delivery.json');assert sha(ref['nro'])==link['reference_sha256']
-delivery=dict(task=a.task,variant=m['variant'],status='PASS_LINK_CHECK_NRO_AND_ABI',source_commit=C,nro=str(nro),sha256=sha(nro),bytes=nro.stat().st_size,elf_sha256=sha(B/'switch.elf' if a.light_evidence else O/'switch.elf'),final_elf_sha256=sha(O/'switch-nx2.elf'),reference_sha256=ref['sha256'],reference_bytes=ref['bytes'],binary_identical=sha(nro)==ref['sha256'],byte_delta=nro.stat().st_size-ref['bytes'],compiled_units=len(units),frozen_corpus=466,reference_member_comparisons=len(changes),identical_reference_objects=sum(c['identical'] for c in changes),ISA='PENDING',review='PENDING',graphics='NOT_VALIDATED',FTP=False,provenance_limits='SDK boundaries retained; no global source provenance claim')
+delivery=dict(task=a.task,variant=m['variant'],status='PASS_LINK_CHECK_NRO_AND_ABI',source_commit=C,nro=str(nro),sha256=sha(nro),bytes=nro.stat().st_size,elf_sha256=sha(B/'switch.elf' if a.light_evidence else O/'switch.elf'),final_elf_sha256=sha(O/'switch-nx2.elf'),reference_sha256=ref['sha256'],reference_bytes=ref['bytes'],binary_identical=sha(nro)==ref['sha256'],byte_delta=nro.stat().st_size-ref['bytes'],compiled_units=len(units),frozen_corpus=patch_manifest.get('corpus_count',len(corpus['objects'])),reference_member_comparisons=len(changes),identical_reference_objects=sum(c['identical'] for c in changes),ISA='PENDING',review='PENDING',graphics='NOT_VALIDATED',FTP=False,provenance_limits='SDK boundaries retained; no global source provenance claim')
 if a.light_evidence:
  delivery.update(light_evidence=True,evidence_omitted=['switch.elf','switch.map'],build_elf=str(B/'switch.elf'),build_map=str(B/'switch.map'),map_sha256=sha(B/'switch.map'))
 save('delivery.json',delivery)
