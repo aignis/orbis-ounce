@@ -9,6 +9,7 @@ Defaults to --dry-run.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -25,14 +26,8 @@ def repo_root() -> Path:
 
 
 def default_out_root(root: Path) -> Path:
-    for candidate in [
-        root / "out",
-        Path("/mnt/v/masseffect/me1-sw2/out"),
-        Path("V:/masseffect/me1-sw2/out"),
-    ]:
-        if candidate.is_dir():
-            return candidate
-    return root / "out"
+    configured = os.environ.get("O2O_OUT_DIR")
+    return Path(configured).expanduser() if configured else root / "out"
 
 
 def collect_scan_files(root: Path) -> list[Path]:
@@ -88,6 +83,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("targets", nargs="*", help="Top-level out/ folder name(s) to check or delete.")
     p.add_argument("--root", type=Path, default=repo_root(), help="Repository root containing build/ and tools/.")
     p.add_argument("--out-root", type=Path, help="Path to out/ directory.")
+    p.add_argument("--out", dest="out_root", type=Path, help="Alias for --out-root.")
     p.add_argument("--dry-run", action="store_true", default=True, help="Report only; never delete (default).")
     p.add_argument("--execute", action="store_true", help="Actually delete unreferenced, non-protected targets.")
     return p.parse_args()

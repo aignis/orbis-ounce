@@ -2,7 +2,7 @@
   "status": "PASS_THREE_PROVIDER_BINDINGS_ONLY",
   "providers": {
     "libguest_profiler_switch.a": {
-      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libguest_profiler_switch.a",
+      "path": "providers/libguest_profiler_switch.a",
       "sha256": "5ddb812774ca3a08b8af5760c6dd6d89a243701241a480866450768ea5b0e43d",
       "scope": "Four fresh compiled members; loaded sections and exports equal control OFF profiler",
       "source_commits": [
@@ -12,7 +12,7 @@
       "bytes": 56850
     },
     "libgcc.a": {
-      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libgcc.a",
+      "path": "providers/libgcc.a",
       "sha256": "113017e65bddc224501a67188d91a72d6b3a9c2800a0643ccf84016c9698d630",
       "scope": "Fresh unwind-dw2.o; 407 unmodified installed SDK members explicitly frozen",
       "changed_member_sha256": "588e7f462093ff5d7bdb1100bfaadef570925ccfa1980ea7b5248c4ea5378303",
@@ -20,7 +20,7 @@
       "bytes": 8725206
     },
     "libouncevk.a": {
-      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libouncevk.a",
+      "path": "providers/libouncevk.a",
       "sha256": "5c1406181c27b6abc25d54c26acc05edd13ade85d721557f148623bdb012e6bb",
       "bytes": 23286852,
       "source_commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",

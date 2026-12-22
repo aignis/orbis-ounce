@@ -15,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 
 from audit_isa import flagm2_counts
@@ -23,7 +22,6 @@ from rewrite_flagm2 import rewrite
 
 DEVKIT_AS = "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-as"
 ELF2NRO = "/opt/devkitpro/tools/bin/elf2nro"
-WIN_GO = Path("/mnt/c/Program Files/Go/bin/go.exe")
 
 _HOSTCTX_OLD_RE = [
     re.compile(r"^\s*stp\s+x16,\s*x30,\s*\[sp,\s*#-16\]!\s*$"),
@@ -65,23 +63,7 @@ def build_relifter(ps4recomp_dir: Path, bin_path: Path) -> Path:
         env["GOARCH"] = "amd64"
         run_cmd([go_bin, "build", "-o", str(bin_path), "./cmd/t2213"], cwd=ps4recomp_dir, env=env)
         return bin_path
-    if WIN_GO.exists():
-        win_dir = subprocess.check_output(["wslpath", "-w", str(ps4recomp_dir)], text=True).strip()
-        with tempfile.NamedTemporaryFile(prefix="t2213_f2b_", delete=False) as tf:
-            tmp_path = Path(tf.name)
-        win_tmp = subprocess.check_output(["wslpath", "-w", str(tmp_path)], text=True).strip()
-        env = os.environ.copy()
-        env["GOOS"] = "linux"
-        env["GOARCH"] = "amd64"
-        env["WSLENV"] = "GOOS:GOARCH"
-        try:
-            run_cmd([str(WIN_GO), "-C", win_dir, "build", "-o", win_tmp, "./cmd/t2213"], env=env)
-            shutil.copy2(tmp_path, bin_path)
-            bin_path.chmod(0o755)
-        finally:
-            tmp_path.unlink(missing_ok=True)
-        return bin_path
-    raise RuntimeError("neither 'go' nor '/mnt/c/Program Files/Go/bin/go.exe' found")
+    raise RuntimeError("Go was not found; install Go or add it to PATH")
 
 
 def _match_hostctx_block(old_lines: list[str], oi: int, new_lines: list[str], ni: int) -> tuple[int, int] | None:
@@ -499,15 +481,14 @@ def _resolve_data_root(repo: Path) -> Path:
     candidates = [repo]
     if len(repo.parents) >= 4 and repo.parents[1].name == "worktrees" and repo.parents[2].name == ".relevo":
         candidates.append(repo.parents[3])
-    candidates.append(Path("/mnt/v/masseffect/me1-sw2"))
     for cand in candidates:
         if (cand / "out" / "lift" / "guest_image.bin").exists():
             return cand
     return repo
 
 
-def check_min_free_c_gb(min_free_c_gb: float, path: str = "/mnt/c") -> None:
-    """Fail early if free space on /mnt/c is below min_free_c_gb GiB."""
+def check_min_free_c_gb(min_free_c_gb: float, path: str | Path) -> None:
+    """Fail early if free space on the selected output filesystem is low."""
     free_bytes = shutil.disk_usage(path).free
     required_bytes = min_free_c_gb * 1024**3
     if free_bytes <= required_bytes:
@@ -528,10 +509,14 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 8)
     ap.add_argument("--resume", action="store_true", help="Reuse nonempty objects from the same inputs and flags")
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    ap.add_argument("--input-root", type=Path, default=os.environ.get("O2O_INPUT_ROOT"),
+                    help="Root containing guest_image and generated corpus inputs")
     ap.add_argument("--guest-image", type=Path, default=None)
     ap.add_argument("--corpus-emitted-dir", type=Path, default=None)
+    ap.add_argument("--corpus-dir", type=Path, default=os.environ.get("O2O_CORPUS_DIR"),
+                    help="Generated corpus directory (default: O2O_CORPUS_DIR or input-root/out/t2354-f41/emitted)")
     ap.add_argument("--skip-diff-verify", action="store_true", help="Skip diff verification against base corpus")
-    ap.add_argument("--min-free-c-gb", type=float, default=25.0, help="Minimum free space in GiB on /mnt/c (default: 25.0)")
+    ap.add_argument("--min-free-c-gb", type=float, default=25.0, help="Minimum free space in GiB on the output filesystem (default: 25.0)")
     raw_argv = []
     i = 0
     argv = sys.argv[1:]
@@ -543,13 +528,13 @@ def main() -> None:
             raw_argv.append(argv[i])
             i += 1
     args = ap.parse_args(raw_argv)
-    check_min_free_c_gb(args.min_free_c_gb)
-
     repo = args.repo.resolve()
-    data_root = _resolve_data_root(repo)
+    data_root = (args.input_root or _resolve_data_root(repo)).resolve()
     work_dir = args.work_dir.resolve()
+    disk_path = next((path for path in (work_dir.parent, *work_dir.parents) if path.exists()), repo)
+    check_min_free_c_gb(args.min_free_c_gb, disk_path)
     guest_image = (args.guest_image or (data_root / "out" / "lift" / "guest_image.bin")).resolve()
-    corpus_dir = (args.corpus_emitted_dir or (data_root / "out" / "t2354-f41" / "emitted")).resolve()
+    corpus_dir = (args.corpus_emitted_dir or args.corpus_dir or (data_root / "out" / "t2354-f41" / "emitted")).resolve()
     macho_script = repo / "tools" / "macho_asm_to_elf.py"
 
     extra_flags = [f.strip() for f in args.extra_flags.split(",") if f.strip()]

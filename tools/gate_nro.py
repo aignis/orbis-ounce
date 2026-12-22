@@ -147,7 +147,7 @@ def run_pc_gate(args, repo_root, nro, out_dir):
 
 
 def run_pc_attempt(args, repo_root, nro, out_dir, sd_suffix=''):
-    root = Path('/mnt/v/masseffect/me1-sw2/NO-BORRAR/gate')
+    root = Path(os.environ.get('O2O_INPUT_ROOT', repo_root / 'NO-BORRAR')) / 'gate'
     loader = resolve_existing(args.hosrun, [root / 'hosrun'])
     lib_dir = resolve_existing(args.lib_dir, [root])
     guest = Path(args.guest_image or root / 'guest_image.bin').resolve()

@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-LIFT = Path(r"V:\masseffect\me1-sw2\out\lift")
+LIFT = Path(__file__).resolve().parents[1] / "out" / "lift"
 func_re = re.compile(r"^_fn_0x([0-9a-f]+):")
 
 def parse(path):

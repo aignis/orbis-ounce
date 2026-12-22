@@ -269,11 +269,6 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
     }
     if (s.core->config_dirty()) {
         s.config_save_error = !s.core->save_config();
-        const int cur_mode = g_last_docked_mode.load(std::memory_order_relaxed);
-        if (cur_mode == 0 || cur_mode == 1) {
-            const auto mp = mode_cfg_path(s.cfg.config_path, cur_mode);
-            if (!s.core->save_config(mp)) s.config_save_error = true;
-        }
         if (game_hooks().save_hot_config) {
             (void)game_hooks().save_hot_config(*s.core);
         }
@@ -285,6 +280,28 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
         prev_item != s.core->active_item_index()) {
         bump_rev();
     }
+}
+
+bool tune_menu_bridge_save_favorite(bool docked) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    auto& s = state();
+    const std::string path = mode_cfg_path(s.cfg.config_path, docked ? 1 : 0);
+    const bool ok = s.core->save_config(path);
+    s.config_save_error = !ok;
+    bump_rev();
+    return ok;
+}
+
+void tune_menu_bridge_restore_defaults(void) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    auto& s = state();
+    const int mode = g_last_docked_mode.load(std::memory_order_relaxed);
+    s.core->apply_preset(mode == 0 ? tune_menu::PresetKind::Handheld
+                                   : tune_menu::PresetKind::Original);
+    s.config_save_error = !s.core->save_config();
+    if (game_hooks().enqueue_modified) game_hooks().enqueue_modified(*s.core);
+    if (game_hooks().save_hot_config) (void)game_hooks().save_hot_config(*s.core);
+    bump_rev();
 }
 
 bool tune_menu_bridge_captures_input(void) {
@@ -460,13 +477,25 @@ bool tune_menu_bridge_snapshot(TuneMenuUiSnapshot* out, double now_s) {
 
     switch (core.active_preset()) {
         case tune_menu::PresetKind::Original: out->active_preset = TUNE_MENU_PRESET_ORIGINAL; break;
+        case tune_menu::PresetKind::Quality: out->active_preset = TUNE_MENU_PRESET_QUALITY; break;
+        case tune_menu::PresetKind::Balanced: out->active_preset = TUNE_MENU_PRESET_BALANCED; break;
         case tune_menu::PresetKind::Performance: out->active_preset = TUNE_MENU_PRESET_PERFORMANCE; break;
-        case tune_menu::PresetKind::Portatil: out->active_preset = TUNE_MENU_PRESET_PORTABLE; break;
+        case tune_menu::PresetKind::Handheld: out->active_preset = TUNE_MENU_PRESET_HANDHELD; break;
         default: out->active_preset = TUNE_MENU_PRESET_CUSTOM; break;
     }
     out->config_error = s.config_save_error ? 1u : 0u;
     out->ui_lang = game_hooks().effective_ui_lang_is_es ? game_hooks().effective_ui_lang_is_es() : 0u;
     const bool es = (out->ui_lang == 1u);
+    const char* profile_label = "Custom";
+    switch (core.active_preset()) {
+        case tune_menu::PresetKind::Original: profile_label = "Original"; break;
+        case tune_menu::PresetKind::Quality: profile_label = es ? "Calidad" : "Quality"; break;
+        case tune_menu::PresetKind::Balanced: profile_label = es ? "Equilibrado" : "Balanced"; break;
+        case tune_menu::PresetKind::Performance: profile_label = es ? "Rendimiento" : "Performance"; break;
+        case tune_menu::PresetKind::Handheld: profile_label = es ? "Portátil" : "Handheld"; break;
+        case tune_menu::PresetKind::Custom: profile_label = es ? "Personalizado" : "Custom"; break;
+    }
+    copy_str(out->active_profile, sizeof(out->active_profile), profile_label);
     out->diff_from_original_count = static_cast<uint32_t>(core.diff_from_original_count());
     out->pending_reload_count = static_cast<uint32_t>(core.pending_reload_count());
     copy_str(out->scene, sizeof(out->scene), (es && s.scene == "IDLE") ? std::string("ESPERA") : s.scene);

@@ -4,7 +4,11 @@
 #include "lift_2c0.h"
 #include "lift_vc_profile.h"
 #include "lift_main_waits.h"
+#ifdef LIFT_PROFILE_ME2
+#include "t8_diag_switches.h"
+#else
 #include "../../../renderer/switch_videocore/include/t8_diag_switches.h"
+#endif
 extern int lift_videoout_buf_count(void) __attribute__((weak));
 extern int t8_diag_get_breakdown(T8DiagBreakdown*) __attribute__((weak));
 extern void t8_phase0_counters(uint64_t*, size_t) __attribute__((weak));

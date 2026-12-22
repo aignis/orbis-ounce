@@ -1,9 +1,9 @@
 """Import the exact selected external sources and pinned generated headers."""
-import hashlib, json, subprocess
+import hashlib, json, os, subprocess
 from pathlib import Path
 
 W = Path(__file__).resolve().parents[2]
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', W)).resolve()
 U = Path('/home/icasula/e3-t5-f952-20261123/upstream')
 BUILD = U.parent/'build'
 DEST = W/'third_party/noncorpus'

@@ -2,7 +2,7 @@
   "units": [
     {
       "name": "lift_threads.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_threads.o.receipt.json",
+      "reference_receipt": "out/t3192-build/lift_threads.o.receipt.json",
       "reference_receipt_sha256": "ecb1989036382f255359ca5dc92bc4e5b273f4ac6eedf589445fce9294f25d41",
       "files": [
         {
@@ -149,7 +149,7 @@
     },
     {
       "name": "lift_vc_pthread_stack.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_vc_pthread_stack.o.receipt.json",
+      "reference_receipt": "out/t3192-build/lift_vc_pthread_stack.o.receipt.json",
       "reference_receipt_sha256": "d25f835c3a99aa525d6d5d6e9e2d02914d406793c02cbe6ad6cc77418f509f60",
       "files": [
         {
@@ -170,7 +170,7 @@
     },
     {
       "name": "lift_calibration.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3179/lift_calibration.o.receipt.json",
+      "reference_receipt": "out/t3179/lift_calibration.o.receipt.json",
       "reference_receipt_sha256": "99f45507c8dc0b5c2e18130db31d0de5bd3d481abe9151837f159cca2af10b26",
       "files": [
         {
@@ -191,7 +191,7 @@
     },
     {
       "name": "lift_2c0.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_2c0.o.receipt.json",
+      "reference_receipt": "out/t3192-build/lift_2c0.o.receipt.json",
       "reference_receipt_sha256": "7b65049bedf0aa3026d5eb929900a3ea6986fd475df1db5e3ce1463040e4f8b0",
       "files": [
         {

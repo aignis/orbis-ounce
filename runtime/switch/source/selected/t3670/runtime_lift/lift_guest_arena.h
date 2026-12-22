@@ -6,6 +6,13 @@
 #include <stddef.h>
 
 #define LIFT_GUEST_SIZE  (3584ull * 1024ull * 1024ull) /* = GUEST_SIZE in libc_shims.c / pd3_entry.c */
+#ifdef LIFT_PROFILE_ME2
+#define LIFT_GUEST_IMAGE_PATH "sdmc:/me2/guest_image.bin"
+#define LIFT_GUEST_ELF_PATH "/app0/ME2/LTCG-BioGame.elf"
+#else
+#define LIFT_GUEST_IMAGE_PATH "sdmc:/me1/guest_image.bin"
+#define LIFT_GUEST_ELF_PATH "/app0/ME1/LTCG-BioGame.elf"
+#endif
 #define LIFT_ARGS_OFF    0x02F00000u
 #define LIFT_STACK_OFF   0x02FB0000u
 #define LIFT_TLS_OFF     0x02FEF000u

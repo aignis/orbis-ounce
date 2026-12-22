@@ -23,17 +23,6 @@ def header_shadowed(source_root,git_path):
  return False
 
 
-def compute_base_commit(git,source_commit):
- """Return merge-base against integration/me1, falling back to source_commit if absent."""
- try:
-  out=subprocess.check_output(git+['merge-base','integration/me1',source_commit],text=True,stderr=subprocess.DEVNULL).strip()
-  return out or source_commit
- except subprocess.CalledProcessError:
-  return source_commit
-
-
-
-
 def parse_variants(raw, allowed):
  items=[x.strip() for x in raw.split(',') if x.strip()]
  assert items and all(x in allowed for x in items) and len(set(items))==len(items),f"invalid --variants (allowed: {', '.join(allowed)})"
@@ -42,39 +31,12 @@ def parse_variants(raw, allowed):
 
 def prepare_worktree(repo,commit,worktree_dir=None):
  worktree=Path(worktree_dir) if worktree_dir is not None else repo/'.relevo/worktrees/build-nro-detached'
- def to_windows(path):
-  text=str(path)
-  if text.startswith('/mnt/v/'):return 'V:/'+text[len('/mnt/v/'):]
-  if text.startswith('/mnt/c/'):return 'C:/'+text[len('/mnt/c/'):]
-  return text
- # Native WSL ext4 paths must NOT use `git worktree add` against a Windows-owned
- # repo on /mnt/v (cross-OS admin paths make worktrees appear prunable to the
- # other OS). Instead, use an isolated local repo with a read-only alternate.
- on_windows_mount=sys.platform!='win32' and str(worktree).startswith(('/mnt/v/','/mnt/c/'))
- if on_windows_mount:
-  git=['/mnt/c/Program Files/Git/cmd/git.exe']
-  worktree_arg=to_windows(worktree)
-  repo_arg=to_windows(repo)
-  checkout=git+['-C',worktree_arg]
-  if (worktree/'.git').exists():
-   subprocess.run(checkout+['checkout','--detach','--force',commit],check=True)
-  else:
-   worktree.parent.mkdir(parents=True,exist_ok=True)
-   subprocess.run(git+['-C',repo_arg,'worktree','add','--detach',worktree_arg,commit],check=True)
- else:
-  checkout=['git','-C',str(worktree)]
-  if not (worktree/'.git').exists():
-   worktree.mkdir(parents=True,exist_ok=True)
-   subprocess.run(['git','init','-q',str(worktree)],check=True)
-   alt_file=worktree/'.git/objects/info/alternates'
-   alt_file.parent.mkdir(parents=True,exist_ok=True)
-   alt_file.write_text(f'{repo.resolve()}/.git/objects\n',encoding='utf-8')
-   excl_file=worktree/'.git/info/exclude'
-   excl_file.parent.mkdir(parents=True,exist_ok=True)
-   excl_text=excl_file.read_text(encoding='utf-8') if excl_file.exists() else ''
-   if '/.relevo/' not in excl_text:
-    excl_file.write_text(excl_text+('\n' if excl_text and not excl_text.endswith('\n') else '')+'/.relevo/\n',encoding='utf-8')
+ checkout=['git','-C',str(worktree)]
+ worktree.parent.mkdir(parents=True,exist_ok=True)
+ if (worktree/'.git').exists():
   subprocess.run(checkout+['checkout','--detach','--force',commit],check=True)
+ else:
+  subprocess.run(['git','-C',str(repo),'worktree','add','--detach',str(worktree),commit],check=True)
  assert subprocess.check_output(checkout+['rev-parse','HEAD'],text=True).strip()==commit,'detached worktree commit mismatch'
  return worktree
 
@@ -124,7 +86,7 @@ def verify_variant_defines(variant, cfg, manifest, build_dir=None):
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
  ap.add_argument('--repo',type=Path,default=Path(__file__).resolve().parent.parent)
- ap.add_argument('--commit',default='main')
+ ap.add_argument('--commit',default='HEAD')
  ap.add_argument('--build',type=Path,required=True,help='Ninja build directory')
  ap.add_argument('--output',type=Path,required=True)
  ap.add_argument('--outputs-root',type=Path,default=None,help='Optional root for linked ELF/NRO outputs (default: <output>/linked)')
@@ -142,7 +104,8 @@ def main():
  ap.add_argument('--no-fixed-cores',dest='fixed_cores',action='store_false',help='Disable -DLIFT_EXPERIMENT_FIXED_CORES=1')
  ap.add_argument('--variants',default='control',help='Comma-separated variants from the selected commit (default: control)')
  ap.add_argument('--jobs',type=int,default=12,help='Parallel ninja compile jobs (default: 12)')
- ap.add_argument('--allow-branch',action='store_true',help='Allow building a non-integration commit (e.g. candidate branch)')
+ ap.add_argument('--allow-branch',action='store_true',help='Allow building a non-integration commit (legacy; builds are no longer branch-restricted by default)')
+ ap.add_argument('--integration-ref',default=None,help='Optional ref whose exact commit is required for this build')
  ap.add_argument('--full-verify-inputs',action='store_true',help='Force full SHA-256 verification of protected inputs (always on for non --allow-branch builds)')
  ap.add_argument('--worktree-dir',type=Path,default=None,help='Detached worktree path (default: <repo>/.relevo/worktrees/build-nro-detached)')
  ap.add_argument('--light-evidence',action='store_true',help='Forward --light-evidence to compose.py to skip copying switch.elf/switch.map into evidence')
@@ -151,12 +114,12 @@ def main():
  ap.add_argument('--no-object-cache',action='store_true')
  ap.add_argument('--corpus-override',type=Path,default=None,help='Optional corpus override manifest JSON')
  ap.add_argument('--dry-run',action='store_true',help='Prepare and report cache hits/stale units without compiling or linking')
- ap.add_argument('--min-free-c-gb',type=float,default=25.0,help='Minimum free space in GiB on /mnt/c (default: 25.0)')
+ ap.add_argument('--min-free-c-gb',type=float,default=25.0,help='Minimum free space in GiB on the build output filesystem (default: 25.0)')
  a=ap.parse_args();assert a.jobs>=1,'--jobs must be >= 1';R=a.repo.resolve();B=a.build.resolve();O=a.output.resolve();git=['git','--git-dir='+str(R/'.git')]
  cache_dir=None if a.no_object_cache else (a.object_cache_dir.resolve() if a.object_cache_dir else object_cache.default_object_cache_dir(B))
- expected_ref=a.commit if a.allow_branch else 'integration/me1'
  C=subprocess.check_output(git+['rev-parse',a.commit],text=True).strip()
- assert subprocess.check_output(git+['rev-parse',expected_ref],text=True).strip()==C,'integration commit required'
+ if a.integration_ref and not a.allow_branch:
+  assert subprocess.check_output(git+['rev-parse',a.integration_ref],text=True).strip()==C,f'{a.integration_ref} commit required'
  cfg=configure.load_json_no_duplicates(subprocess.check_output(git+['show',C+':build/noncorpus/config.json'],text=True),source=f'{C}:build/noncorpus/config.json')
  try:
   selected=parse_variants(a.variants,configure.variant_names(cfg))
@@ -164,7 +127,7 @@ def main():
   ap.error(str(exc))
  has_async='async' in selected
  assert not O.exists(),'output must be fresh; preserve prior attempts'
- assert shutil.disk_usage('/mnt/c').free>a.min_free_c_gb*1024**3 and shutil.disk_usage('/mnt/v').free>40*1024**3
+ assert shutil.disk_usage(O.parent if O.parent.exists() else B.parent).free>a.min_free_c_gb*1024**3,'insufficient free space on build output filesystem'
  W=prepare_worktree(R,C,a.worktree_dir.resolve() if a.worktree_dir else None);HERE=W/'build/noncorpus'
  check_script=W/'tools/check_build_inputs.py'
  check_text=check_script.read_text(encoding='utf-8',errors='replace')

@@ -41,9 +41,12 @@ enum {
 
 enum {
     TUNE_MENU_PRESET_ORIGINAL    = 0,
-    TUNE_MENU_PRESET_PERFORMANCE = 1,
-    TUNE_MENU_PRESET_PORTABLE    = 2,
-    TUNE_MENU_PRESET_CUSTOM      = 3,
+    TUNE_MENU_PRESET_QUALITY     = 1,
+    TUNE_MENU_PRESET_BALANCED    = 2,
+    TUNE_MENU_PRESET_PERFORMANCE = 3,
+    TUNE_MENU_PRESET_HANDHELD    = 4,
+    TUNE_MENU_PRESET_CUSTOM      = 5,
+    TUNE_MENU_PRESET_PORTABLE    = TUNE_MENU_PRESET_HANDHELD,
 };
 
 typedef struct TuneMenuUiSection {
@@ -89,6 +92,7 @@ typedef struct TuneMenuUiSnapshot {
     uint8_t open;
     uint8_t hud_only;
     uint8_t active_preset;
+    char active_profile[24];
     uint8_t config_error;
     uint8_t ui_lang; /* 0 = English, 1 = Spanish */
     uint32_t diff_from_original_count;
@@ -127,6 +131,8 @@ typedef struct TuneMenuUiSnapshot {
 
 void tune_menu_bridge_init(const char* config_path, const char* heartbeat_path);
 void tune_menu_bridge_input(uint32_t buttons_held, double now_s);
+bool tune_menu_bridge_save_favorite(bool docked);
+void tune_menu_bridge_restore_defaults(void);
 bool tune_menu_bridge_captures_input(void);
 bool tune_menu_bridge_is_open(void);
 bool tune_menu_bridge_hud_only(void);

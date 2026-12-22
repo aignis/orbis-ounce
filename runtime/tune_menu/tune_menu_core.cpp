@@ -172,8 +172,10 @@ bool parse_float(const std::string& raw, float& out) {
 const char* preset_name(PresetKind p) {
     switch (p) {
         case PresetKind::Original: return "Original";
-        case PresetKind::Performance: return "Light";
-        case PresetKind::Portatil: return "Handheld";
+        case PresetKind::Quality: return "Quality";
+        case PresetKind::Balanced: return "Balanced";
+        case PresetKind::Performance: return "Performance";
+        case PresetKind::Handheld: return "Handheld";
         case PresetKind::Custom: return "Custom";
     }
     return "Custom";
@@ -524,9 +526,10 @@ bool TuneMenuCore::restore_setting(const std::string& key, double now_s) {
 
 PresetKind TuneMenuCore::active_preset() const {
     bool all_original = true;
+    bool all_quality = true;
+    bool all_balanced = true;
     bool all_perf = true;
-    bool any_port_def = false;
-    bool all_port = true;
+    bool all_handheld = true;
     for (const auto& s : settings_) {
         const float eps = (s.kind == SettingKind::Float && s.float_step > 0.0f)
                               ? std::max(1e-5f, s.float_step * 1e-3f)
@@ -534,26 +537,24 @@ PresetKind TuneMenuCore::active_preset() const {
         if (!values_equal(s.current_value, s.original_value, eps)) {
             all_original = false;
         }
+        const SettingValue& qv = s.has_quality_value ? s.quality_value : s.original_value;
+        const SettingValue& bv = s.has_balanced_value ? s.balanced_value : s.original_value;
+        const SettingValue& hv = s.has_handheld_value ? s.handheld_value
+            : (s.has_portable_value ? s.portable_value : s.original_value);
+        if (!values_equal(s.current_value, qv, eps)) all_quality = false;
+        if (!values_equal(s.current_value, bv, eps)) all_balanced = false;
         if (!values_equal(s.current_value, s.performance_value, eps)) {
             all_perf = false;
         }
-        if (s.has_portable_value) {
-            any_port_def = true;
-        }
-        const SettingValue& pv = s.has_portable_value ? s.portable_value : s.original_value;
-        if (!values_equal(s.current_value, pv, eps)) {
-            all_port = false;
-        }
+        if (!values_equal(s.current_value, hv, eps)) all_handheld = false;
     }
     if (all_original) {
         return PresetKind::Original;
     }
-    if (all_perf) {
-        return PresetKind::Performance;
-    }
-    if (any_port_def && all_port) {
-        return PresetKind::Portatil;
-    }
+    if (all_quality) return PresetKind::Quality;
+    if (all_balanced) return PresetKind::Balanced;
+    if (all_perf) return PresetKind::Performance;
+    if (all_handheld) return PresetKind::Handheld;
     return PresetKind::Custom;
 }
 
@@ -589,10 +590,15 @@ void TuneMenuCore::apply_preset(PresetKind preset, double now_s) {
         SettingValue target = s.current_value;
         if (preset == PresetKind::Original) {
             target = s.original_value;
+        } else if (preset == PresetKind::Quality) {
+            target = s.has_quality_value ? s.quality_value : s.original_value;
+        } else if (preset == PresetKind::Balanced) {
+            target = s.has_balanced_value ? s.balanced_value : s.original_value;
         } else if (preset == PresetKind::Performance) {
             target = s.performance_value;
-        } else if (preset == PresetKind::Portatil) {
-            target = s.has_portable_value ? s.portable_value : s.original_value;
+        } else if (preset == PresetKind::Handheld) {
+            target = s.has_handheld_value ? s.handheld_value
+                : (s.has_portable_value ? s.portable_value : s.original_value);
         } else if (preset == PresetKind::Custom) {
             if (!has_custom_snapshot_ || i >= custom_snapshot_.size()) {
                 continue;
@@ -612,26 +618,14 @@ void TuneMenuCore::apply_preset(PresetKind preset, double now_s) {
 }
 
 void TuneMenuCore::cycle_preset(double now_s) {
-    bool any_port_def = false;
-    for (const auto& s : settings_) {
-        if (s.has_portable_value) { any_port_def = true; break; }
-    }
     const PresetKind cur = active_preset();
-    if (cur == PresetKind::Original) {
-        apply_preset(PresetKind::Performance, now_s);
-    } else if (cur == PresetKind::Performance && any_port_def) {
-        apply_preset(PresetKind::Portatil, now_s);
-    } else if (cur == PresetKind::Performance || cur == PresetKind::Portatil) {
-        if (has_custom_snapshot_) {
-            apply_preset(PresetKind::Custom, now_s);
-            if (active_preset() != PresetKind::Custom) {
-                apply_preset(PresetKind::Original, now_s);
-            }
-        } else {
-            apply_preset(PresetKind::Original, now_s);
-        }
-    } else {
-        apply_preset(PresetKind::Original, now_s);
+    switch (cur) {
+        case PresetKind::Original: apply_preset(PresetKind::Quality, now_s); break;
+        case PresetKind::Quality: apply_preset(PresetKind::Balanced, now_s); break;
+        case PresetKind::Balanced: apply_preset(PresetKind::Performance, now_s); break;
+        case PresetKind::Performance: apply_preset(PresetKind::Handheld, now_s); break;
+        case PresetKind::Handheld: apply_preset(PresetKind::Original, now_s); break;
+        case PresetKind::Custom: apply_preset(PresetKind::Original, now_s); break;
     }
 }
 

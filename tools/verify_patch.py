@@ -137,7 +137,7 @@ def main():
     parser.add_argument("--flags", type=csv_list, default=[])
     parser.add_argument("--py", type=csv_list, default=[],
                         help="Python files relative to the script's checkout, or absolute paths")
-    parser.add_argument("--repo", type=Path, default=Path("/mnt/v/masseffect/me1-sw2"))
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     try:
         verify(args)

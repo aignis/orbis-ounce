@@ -111,11 +111,28 @@ long lift_arena_load_image(const char *path) {
 }
 
 extern void me1_threads_init(uint64_t tls_base);
+#ifdef LIFT_PROFILE_ME2
+const LiftTlsModule lift_tls_modules[] = {
+    {1, 0x2600060ULL, 0x0ULL, 0x20ULL, 0x8ULL, 0x20ULL},
+    {2, 0x27d4020ULL, 0x0ULL, 0x40ULL, 0x8ULL, 0x60ULL},
+    {3, 0x2a18020ULL, 0x180ULL, 0x480ULL, 0x10ULL, 0x4e0ULL},
+};
+const size_t lift_tls_module_count = sizeof lift_tls_modules / sizeof lift_tls_modules[0];
+#endif
 void lift_arena_init_state(void) {
     me1_threads_init(LIFT_TLS_OFF);
+#ifdef LIFT_PROFILE_ME2
+    /* Copy each initialized TLS image into its declared guest TLS offset. */
+    for (size_t i = 0; i < lift_tls_module_count; ++i) {
+        const LiftTlsModule *m = &lift_tls_modules[i];
+        if (m->init_size && m->image_offset + m->init_size <= LIFT_GUEST_SIZE &&
+            m->tls_offset + m->init_size <= 0x1000u)
+            memcpy(guest + LIFT_TLS_OFF + m->tls_offset, guest + m->image_offset, (size_t)m->init_size);
+    }
+#endif
     uint8_t *args = guest + LIFT_ARGS_OFF;
     uint64_t *argv = (uint64_t *)(void *)(guest + LIFT_ARGS_OFF + 0x40);
-    const char *nm = "/app0/ME1/LTCG-BioGame.elf";
+    const char *nm = LIFT_GUEST_ELF_PATH;
     memcpy(guest + LIFT_ARGS_OFF + 0x80, nm, strlen(nm) + 1);
     argv[0] = LIFT_ARGS_OFF + 0x80;
     argv[1] = 0;

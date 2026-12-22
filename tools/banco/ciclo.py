@@ -38,7 +38,7 @@ class CicloStepError(RuntimeError):
 
 
 def _to_wsl_path(path: Path) -> str:
-    """Convierte una ruta Windows (p. ej. V:\\...) a ruta WSL (/mnt/v/...)."""
+    """Convierte una ruta Windows (p. ej. V:\\...) a ruta WSL (/mnt/<drive>/...)."""
     resolved = str(path.resolve())
     if len(resolved) >= 2 and resolved[1] == ":":
         drive = resolved[0].lower()

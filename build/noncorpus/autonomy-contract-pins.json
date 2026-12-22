@@ -2,7 +2,7 @@
   "units": [
     {
       "name": "lift_capture_context.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3179/lift_capture_context.o.receipt.json",
+      "reference_receipt": "out/t3179/lift_capture_context.o.receipt.json",
       "reference_receipt_sha256": "a079ffef49890d4f638e863cc172a2b2405307020073a4b26327ccadcd16c368",
       "files": [
         {
@@ -33,7 +33,7 @@
     },
     {
       "name": "lift_off_bench.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3264/lift_off_bench.o.receipt.json",
+      "reference_receipt": "out/t3264/lift_off_bench.o.receipt.json",
       "reference_receipt_sha256": "6a6bfb62d00eb5d3c821400eee0cc3ba50b253415ed2b763d0e7f81bfb95c95c",
       "files": [
         {
@@ -70,7 +70,7 @@
     },
     {
       "name": "lift_capture_exit.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3216/lift_capture_exit.o.receipt.json",
+      "reference_receipt": "out/t3216/lift_capture_exit.o.receipt.json",
       "reference_receipt_sha256": "d70f3dbf58c62765262aa0d0f340f2dfd57c13a6b1576cf71b00236c9464ef5a",
       "files": [
         {
@@ -89,7 +89,7 @@
     },
     {
       "name": "runtime_lift.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3264/runtime_lift.o.receipt.json",
+      "reference_receipt": "out/t3264/runtime_lift.o.receipt.json",
       "reference_receipt_sha256": "6ea52c015b30de54f5e261947ca9570d4641eeba759fa9feba00fe021c8bbc5b",
       "files": [
         {
@@ -180,7 +180,7 @@
     },
     {
       "name": "lift_overlay.o",
-      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3556/lift_overlay.o.receipt.json",
+      "reference_receipt": "out/t3556/lift_overlay.o.receipt.json",
       "reference_receipt_sha256": "0e45f8d0467c95c6dd7fff1cf4935f521a6ebcad2cbe2a441ca0902d214a7ab3",
       "files": [
         {

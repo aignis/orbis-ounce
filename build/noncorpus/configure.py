@@ -567,8 +567,10 @@ def write_variant_config_header(build_dir, macros):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--repo', type=Path, default=Path('/mnt/v/masseffect/me1-sw2'))
-    ap.add_argument('--commit', default='integration/me1')
+    ap.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
+    ap.add_argument('--commit', default='HEAD')
+    ap.add_argument('--input-root', type=Path, default=os.environ.get('O2O_INPUT_ROOT'),
+                    help='Protected input directory (default: O2O_INPUT_ROOT or <repo>/NO-BORRAR)')
     ap.add_argument('--build', type=Path, required=True)
     ap.add_argument('--evidence', type=Path, required=True)
     ap.add_argument('--prepare', action='store_true')
@@ -973,7 +975,8 @@ def main():
             gen_flags = flags + ['-fprofile-generate', '-fprofile-info-section']
             recipe_flags = gen_flags
             # GCC matches profiles by function index and CFG, so the overlapped-frame sources need their own recording.
-            pgo_dir = root / 'NO-BORRAR' / 'pgo' / (
+            input_root = args.input_root.resolve() if args.input_root else root / 'NO-BORRAR'
+            pgo_dir = input_root / 'pgo' / (
                 'pgo-c2-merged' if 'earlyflip_c2' in enabled else
                 'pgo-rt-merged' if 'pgo_use_rt' in enabled else 'p431b-merged')
             assert pgo_dir.is_dir(), f'missing pgo profile dir: {pgo_dir}'

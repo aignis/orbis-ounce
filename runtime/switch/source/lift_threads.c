@@ -44,7 +44,11 @@ _Static_assert(THREAD_MAX + 1 == LIFT_HLE_OBSERVER_SLOTS, "observer slot coverag
 #endif
 #define GUEST_STACK_SIZE 0x100000u
 #define GUEST_STACK_BASE 0x06000000u
+#ifdef LIFT_PROFILE_ME2
+#define TLS_BLOCK 0x800u /* ME2 module 3 TLS extends through 0x660. */
+#else
 #define TLS_BLOCK 0x200u
+#endif
 enum { TH_FREE, TH_RUNNABLE, TH_RUNNING, TH_DONE };
 
 typedef struct { uint64_t gpr[12], sp, nzcv, vec[64], fpcr, fpsr; } ThreadCtx;
@@ -554,8 +558,19 @@ int me1_thread_create(uint64_t fn, uint64_t arg)
         if (t->state != TH_FREE) continue;
         uint64_t gsp = GUEST_STACK_BASE + (uint64_t)i * GUEST_STACK_SIZE + GUEST_STACK_SIZE - 0x200;
         uint64_t tls = g_tls_base + (uint64_t)(i + 1) * TLS_BLOCK;
-        if(gsp+0x1000>LIFT_GUEST_SIZE || tls+0x400>LIFT_GUEST_SIZE){lift_mutex_unlock(&thread_lock);return -1;}
+        if(gsp+0x1000>LIFT_GUEST_SIZE || tls+TLS_BLOCK>LIFT_GUEST_SIZE){lift_mutex_unlock(&thread_lock);return -1;}
         memset(guest + tls, 0, TLS_BLOCK);
+#ifdef LIFT_PROFILE_ME2
+        /* ME2 has three TLS modules whose initialized images belong in each
+         * guest thread's TLS block, matching the main-thread arena setup. */
+        for (size_t module = 0; module < lift_tls_module_count; ++module) {
+            const LiftTlsModule *m = &lift_tls_modules[module];
+            if (m->init_size && m->image_offset + m->init_size <= LIFT_GUEST_SIZE &&
+                m->tls_offset + m->init_size <= TLS_BLOCK)
+                memcpy(guest + tls + m->tls_offset, guest + m->image_offset,
+                       (size_t)m->init_size);
+        }
+#endif
         *(uint64_t *)(void *)(guest + tls) = tls;             /* FS:[0] TCB self pointer */
         *(uint64_t *)(void *)(guest + tls + 0x70) = tls;
         memset(&t->ctx, 0, sizeof t->ctx);

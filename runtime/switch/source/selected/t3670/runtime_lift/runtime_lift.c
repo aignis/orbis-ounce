@@ -185,6 +185,14 @@ static int nro_pad_sampler(Me1PadSample *s) {
 #endif
 
 extern void _fn_0x80(void);
+#ifdef LIFT_PROFILE_ME2
+/* libc.prx's first preloaded initializer runs __libc_init/_malloc_init.  ME2's
+ * static process parameter points at the game's malloc replacement, but this
+ * NRO entry path jumps straight to the game ELF entry and otherwise never
+ * runs the PRX init array.  Without this, libc's malloc state stays zero and
+ * the first allocation made through the guest libc allocator returns NULL. */
+extern void _fn_0x2900780(void);
+#endif
 extern int lift_patch_imports(void);
 extern uint64_t call_guest_prologue(void *fn, uint64_t base, uint64_t sp, uint64_t fs, uint64_t rdi, uint64_t rsi);
 extern _Thread_local unsigned lift_hle_calls;
@@ -628,8 +636,19 @@ static void runtime_thread(void *arg) {
     lift_trace("JUMP", "_fn_0x80", (uint64_t)(uintptr_t)&_fn_0x80, (uint64_t)(uintptr_t)guest);
     mark("LIFT_TRACE_JUMP_END");
     mark("LIFT_JUMP_FN80 (call_guest_prologue)");
+#ifdef LIFT_PROFILE_ME2
+    printf("LIFT_GUEST_ENTRY fn_0x80\n");
+    fflush(stdout);
+#endif
     { extern int me1_native_main_start(void);
       if(me1_native_main_start()){mark("LIFT_NATIVE_MAIN_FAILED");g_entry_done=1;return;} }
+#ifdef LIFT_PROFILE_ME2
+    mark("LIFT_ME2_LIBC_INIT_BEGIN");
+    (void)call_guest_prologue((void *)&_fn_0x2900780,
+                              (uint64_t)(uintptr_t)guest,
+                              LIFT_STACK_OFF, LIFT_TLS_OFF, 0, 0);
+    mark("LIFT_ME2_LIBC_INIT_END");
+#endif
     mark("LIFT_CALL_PROLOGUE_BEGIN");
     pf_switch_principal();
     pf_event(PF_ROOT,0,0);
@@ -914,7 +933,15 @@ int main(int argc, char **argv) {
 
     /* ---- step 2: guest image */
     mark("LIFT_IMAGE_BEGIN");
+#ifdef LIFT_PROFILE_ME2
+    long n = lift_arena_load_image("sdmc:/me2/guest_image.bin");
+#else
     long n = lift_arena_load_image("sdmc:/me1/guest_image.bin");
+#endif
+#ifdef LIFT_PROFILE_ME2
+    printf("LIFT_IMAGE bytes=%ld\n", n);
+    fflush(stdout);
+#endif
     markf("LIFT_IMAGE bytes=%ld", n, 0);                   /* bytes<0 = -errno */
     mark(n > 0 ? "LIFT_IMAGE OK" : "LIFT_IMAGE FAIL");
     if (n <= 0) goto idle;
@@ -923,6 +950,10 @@ int main(int argc, char **argv) {
     /* ---- step 3: init state + import patching */
     mark("LIFT_INIT_STATE_BEGIN");
     lift_arena_init_state();
+#ifdef LIFT_PROFILE_ME2
+    printf("LIFT_INIT_STATE_END\n");
+    fflush(stdout);
+#endif
     mark("LIFT_INIT_STATE_END");
     mark("LIFT_PATCH_IMPORTS_BEGIN");
     markf("LIFT_PATCH_IMPORTS rc=%ld", lift_patch_imports(), 0);

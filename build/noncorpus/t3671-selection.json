@@ -1,6 +1,6 @@
 {
   "t3039": {
-    "receipt": "/mnt/v/masseffect/me1-sw2/out/t3179/t3039_cpu_sample.o.receipt.json",
+    "receipt": "out/t3179/t3039_cpu_sample.o.receipt.json",
     "files": [
       {
         "path": "runtime/switch/source/selected/t3670/t3039/t2736/cpu_sample.cpp",

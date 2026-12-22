@@ -288,1409 +288,1409 @@
       "option": "-Wl,--wrap=pthread_create"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_000.o"
+      "corpus": "corpus/code_000.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_001.o"
+      "corpus": "corpus/code_001.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_002.o"
+      "corpus": "corpus/code_002.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_003.o"
+      "corpus": "corpus/code_003.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_004.o"
+      "corpus": "corpus/code_004.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_005.o"
+      "corpus": "corpus/code_005.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_006.o"
+      "corpus": "corpus/code_006.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_007.o"
+      "corpus": "corpus/code_007.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_008.o"
+      "corpus": "corpus/code_008.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_009.o"
+      "corpus": "corpus/code_009.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_010.o"
+      "corpus": "corpus/code_010.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_011.o"
+      "corpus": "corpus/code_011.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_012.o"
+      "corpus": "corpus/code_012.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_013.o"
+      "corpus": "corpus/code_013.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_014.o"
+      "corpus": "corpus/code_014.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_015.o"
+      "corpus": "corpus/code_015.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_016.o"
+      "corpus": "corpus/code_016.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_017.o"
+      "corpus": "corpus/code_017.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_018.o"
+      "corpus": "corpus/code_018.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_019.o"
+      "corpus": "corpus/code_019.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_020.o"
+      "corpus": "corpus/code_020.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_021.o"
+      "corpus": "corpus/code_021.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_022.o"
+      "corpus": "corpus/code_022.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_023.o"
+      "corpus": "corpus/code_023.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_024.o"
+      "corpus": "corpus/code_024.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_025.o"
+      "corpus": "corpus/code_025.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_026.o"
+      "corpus": "corpus/code_026.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_027.o"
+      "corpus": "corpus/code_027.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_028.o"
+      "corpus": "corpus/code_028.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_029.o"
+      "corpus": "corpus/code_029.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_030.o"
+      "corpus": "corpus/code_030.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_031.o"
+      "corpus": "corpus/code_031.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_032.o"
+      "corpus": "corpus/code_032.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_033.o"
+      "corpus": "corpus/code_033.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_034.o"
+      "corpus": "corpus/code_034.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_035.o"
+      "corpus": "corpus/code_035.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_036.o"
+      "corpus": "corpus/code_036.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_037.o"
+      "corpus": "corpus/code_037.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_038.o"
+      "corpus": "corpus/code_038.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_039.o"
+      "corpus": "corpus/code_039.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_040.o"
+      "corpus": "corpus/code_040.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_041.o"
+      "corpus": "corpus/code_041.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_042.o"
+      "corpus": "corpus/code_042.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_043.o"
+      "corpus": "corpus/code_043.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_044.o"
+      "corpus": "corpus/code_044.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_045.o"
+      "corpus": "corpus/code_045.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_046.o"
+      "corpus": "corpus/code_046.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_047.o"
+      "corpus": "corpus/code_047.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_048.o"
+      "corpus": "corpus/code_048.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_049.o"
+      "corpus": "corpus/code_049.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_050.o"
+      "corpus": "corpus/code_050.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_051.o"
+      "corpus": "corpus/code_051.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_052.o"
+      "corpus": "corpus/code_052.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_053.o"
+      "corpus": "corpus/code_053.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_054.o"
+      "corpus": "corpus/code_054.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_055.o"
+      "corpus": "corpus/code_055.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_056.o"
+      "corpus": "corpus/code_056.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_057.o"
+      "corpus": "corpus/code_057.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_058.o"
+      "corpus": "corpus/code_058.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_059.o"
+      "corpus": "corpus/code_059.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_060.o"
+      "corpus": "corpus/code_060.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_061.o"
+      "corpus": "corpus/code_061.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_062.o"
+      "corpus": "corpus/code_062.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_063.o"
+      "corpus": "corpus/code_063.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_064.o"
+      "corpus": "corpus/code_064.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_065.o"
+      "corpus": "corpus/code_065.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_066.o"
+      "corpus": "corpus/code_066.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_067.o"
+      "corpus": "corpus/code_067.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_068.o"
+      "corpus": "corpus/code_068.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_069.o"
+      "corpus": "corpus/code_069.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_070.o"
+      "corpus": "corpus/code_070.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_071.o"
+      "corpus": "corpus/code_071.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_072.o"
+      "corpus": "corpus/code_072.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_073.o"
+      "corpus": "corpus/code_073.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_074.o"
+      "corpus": "corpus/code_074.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_075.o"
+      "corpus": "corpus/code_075.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_076.o"
+      "corpus": "corpus/code_076.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_077.o"
+      "corpus": "corpus/code_077.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_078.o"
+      "corpus": "corpus/code_078.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_079.o"
+      "corpus": "corpus/code_079.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_080.o"
+      "corpus": "corpus/code_080.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_081.o"
+      "corpus": "corpus/code_081.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_082.o"
+      "corpus": "corpus/code_082.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_083.o"
+      "corpus": "corpus/code_083.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_084.o"
+      "corpus": "corpus/code_084.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_085.o"
+      "corpus": "corpus/code_085.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_086.o"
+      "corpus": "corpus/code_086.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_087.o"
+      "corpus": "corpus/code_087.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_088.o"
+      "corpus": "corpus/code_088.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_089.o"
+      "corpus": "corpus/code_089.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_090.o"
+      "corpus": "corpus/code_090.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_091.o"
+      "corpus": "corpus/code_091.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_092.o"
+      "corpus": "corpus/code_092.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_093.o"
+      "corpus": "corpus/code_093.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_094.o"
+      "corpus": "corpus/code_094.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_095.o"
+      "corpus": "corpus/code_095.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_096.o"
+      "corpus": "corpus/code_096.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_097.o"
+      "corpus": "corpus/code_097.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_098.o"
+      "corpus": "corpus/code_098.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_099.o"
+      "corpus": "corpus/code_099.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_100.o"
+      "corpus": "corpus/code_100.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_101.o"
+      "corpus": "corpus/code_101.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_102.o"
+      "corpus": "corpus/code_102.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_103.o"
+      "corpus": "corpus/code_103.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_104.o"
+      "corpus": "corpus/code_104.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_105.o"
+      "corpus": "corpus/code_105.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_106.o"
+      "corpus": "corpus/code_106.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_107.o"
+      "corpus": "corpus/code_107.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_108.o"
+      "corpus": "corpus/code_108.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_109.o"
+      "corpus": "corpus/code_109.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_110.o"
+      "corpus": "corpus/code_110.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_111.o"
+      "corpus": "corpus/code_111.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_112.o"
+      "corpus": "corpus/code_112.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_113.o"
+      "corpus": "corpus/code_113.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_114.o"
+      "corpus": "corpus/code_114.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_115.o"
+      "corpus": "corpus/code_115.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_116.o"
+      "corpus": "corpus/code_116.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_117.o"
+      "corpus": "corpus/code_117.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_118.o"
+      "corpus": "corpus/code_118.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_119.o"
+      "corpus": "corpus/code_119.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_120.o"
+      "corpus": "corpus/code_120.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_121.o"
+      "corpus": "corpus/code_121.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_122.o"
+      "corpus": "corpus/code_122.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_123.o"
+      "corpus": "corpus/code_123.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_124.o"
+      "corpus": "corpus/code_124.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_125.o"
+      "corpus": "corpus/code_125.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_126.o"
+      "corpus": "corpus/code_126.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_127.o"
+      "corpus": "corpus/code_127.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_128.o"
+      "corpus": "corpus/code_128.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_129.o"
+      "corpus": "corpus/code_129.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_130.o"
+      "corpus": "corpus/code_130.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_131.o"
+      "corpus": "corpus/code_131.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_132.o"
+      "corpus": "corpus/code_132.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_133.o"
+      "corpus": "corpus/code_133.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_134.o"
+      "corpus": "corpus/code_134.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_135.o"
+      "corpus": "corpus/code_135.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_136.o"
+      "corpus": "corpus/code_136.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_137.o"
+      "corpus": "corpus/code_137.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_138.o"
+      "corpus": "corpus/code_138.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_139.o"
+      "corpus": "corpus/code_139.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_140.o"
+      "corpus": "corpus/code_140.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_141.o"
+      "corpus": "corpus/code_141.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_142.o"
+      "corpus": "corpus/code_142.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_143.o"
+      "corpus": "corpus/code_143.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_144.o"
+      "corpus": "corpus/code_144.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_145.o"
+      "corpus": "corpus/code_145.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_146.o"
+      "corpus": "corpus/code_146.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_147.o"
+      "corpus": "corpus/code_147.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_148.o"
+      "corpus": "corpus/code_148.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_149.o"
+      "corpus": "corpus/code_149.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_150.o"
+      "corpus": "corpus/code_150.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_151.o"
+      "corpus": "corpus/code_151.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_152.o"
+      "corpus": "corpus/code_152.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_153.o"
+      "corpus": "corpus/code_153.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_154.o"
+      "corpus": "corpus/code_154.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_155.o"
+      "corpus": "corpus/code_155.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_156.o"
+      "corpus": "corpus/code_156.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_157.o"
+      "corpus": "corpus/code_157.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_158.o"
+      "corpus": "corpus/code_158.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_159.o"
+      "corpus": "corpus/code_159.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_160.o"
+      "corpus": "corpus/code_160.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_161.o"
+      "corpus": "corpus/code_161.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_162.o"
+      "corpus": "corpus/code_162.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_163.o"
+      "corpus": "corpus/code_163.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_164.o"
+      "corpus": "corpus/code_164.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_165.o"
+      "corpus": "corpus/code_165.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_166.o"
+      "corpus": "corpus/code_166.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_167.o"
+      "corpus": "corpus/code_167.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_168.o"
+      "corpus": "corpus/code_168.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_169.o"
+      "corpus": "corpus/code_169.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_170.o"
+      "corpus": "corpus/code_170.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_171.o"
+      "corpus": "corpus/code_171.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_172.o"
+      "corpus": "corpus/code_172.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_173.o"
+      "corpus": "corpus/code_173.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_174.o"
+      "corpus": "corpus/code_174.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_175.o"
+      "corpus": "corpus/code_175.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_176.o"
+      "corpus": "corpus/code_176.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_177.o"
+      "corpus": "corpus/code_177.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_178.o"
+      "corpus": "corpus/code_178.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_179.o"
+      "corpus": "corpus/code_179.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_180.o"
+      "corpus": "corpus/code_180.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_181.o"
+      "corpus": "corpus/code_181.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_182.o"
+      "corpus": "corpus/code_182.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_183.o"
+      "corpus": "corpus/code_183.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_184.o"
+      "corpus": "corpus/code_184.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_185.o"
+      "corpus": "corpus/code_185.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_186.o"
+      "corpus": "corpus/code_186.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_187.o"
+      "corpus": "corpus/code_187.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_188.o"
+      "corpus": "corpus/code_188.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_189.o"
+      "corpus": "corpus/code_189.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_190.o"
+      "corpus": "corpus/code_190.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_191.o"
+      "corpus": "corpus/code_191.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_192.o"
+      "corpus": "corpus/code_192.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_193.o"
+      "corpus": "corpus/code_193.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_194.o"
+      "corpus": "corpus/code_194.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_195.o"
+      "corpus": "corpus/code_195.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_196.o"
+      "corpus": "corpus/code_196.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_197.o"
+      "corpus": "corpus/code_197.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_198.o"
+      "corpus": "corpus/code_198.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_199.o"
+      "corpus": "corpus/code_199.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_200.o"
+      "corpus": "corpus/code_200.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_201.o"
+      "corpus": "corpus/code_201.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_202.o"
+      "corpus": "corpus/code_202.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_203.o"
+      "corpus": "corpus/code_203.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_204.o"
+      "corpus": "corpus/code_204.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_205.o"
+      "corpus": "corpus/code_205.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_206.o"
+      "corpus": "corpus/code_206.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_207.o"
+      "corpus": "corpus/code_207.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_208.o"
+      "corpus": "corpus/code_208.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_209.o"
+      "corpus": "corpus/code_209.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_210.o"
+      "corpus": "corpus/code_210.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_211.o"
+      "corpus": "corpus/code_211.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_212.o"
+      "corpus": "corpus/code_212.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_213.o"
+      "corpus": "corpus/code_213.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_214.o"
+      "corpus": "corpus/code_214.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_215.o"
+      "corpus": "corpus/code_215.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_216.o"
+      "corpus": "corpus/code_216.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_217.o"
+      "corpus": "corpus/code_217.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_218.o"
+      "corpus": "corpus/code_218.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_219.o"
+      "corpus": "corpus/code_219.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_220.o"
+      "corpus": "corpus/code_220.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_221.o"
+      "corpus": "corpus/code_221.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_222.o"
+      "corpus": "corpus/code_222.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_223.o"
+      "corpus": "corpus/code_223.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_224.o"
+      "corpus": "corpus/code_224.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_225.o"
+      "corpus": "corpus/code_225.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_226.o"
+      "corpus": "corpus/code_226.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_227.o"
+      "corpus": "corpus/code_227.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_228.o"
+      "corpus": "corpus/code_228.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_229.o"
+      "corpus": "corpus/code_229.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_230.o"
+      "corpus": "corpus/code_230.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_231.o"
+      "corpus": "corpus/code_231.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_232.o"
+      "corpus": "corpus/code_232.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_233.o"
+      "corpus": "corpus/code_233.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_234.o"
+      "corpus": "corpus/code_234.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_235.o"
+      "corpus": "corpus/code_235.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_236.o"
+      "corpus": "corpus/code_236.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_237.o"
+      "corpus": "corpus/code_237.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_238.o"
+      "corpus": "corpus/code_238.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_239.o"
+      "corpus": "corpus/code_239.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_240.o"
+      "corpus": "corpus/code_240.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_241.o"
+      "corpus": "corpus/code_241.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_242.o"
+      "corpus": "corpus/code_242.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_243.o"
+      "corpus": "corpus/code_243.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_244.o"
+      "corpus": "corpus/code_244.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_245.o"
+      "corpus": "corpus/code_245.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_246.o"
+      "corpus": "corpus/code_246.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_247.o"
+      "corpus": "corpus/code_247.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_248.o"
+      "corpus": "corpus/code_248.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_249.o"
+      "corpus": "corpus/code_249.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_250.o"
+      "corpus": "corpus/code_250.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_251.o"
+      "corpus": "corpus/code_251.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_252.o"
+      "corpus": "corpus/code_252.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_253.o"
+      "corpus": "corpus/code_253.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_254.o"
+      "corpus": "corpus/code_254.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_255.o"
+      "corpus": "corpus/code_255.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_256.o"
+      "corpus": "corpus/code_256.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_257.o"
+      "corpus": "corpus/code_257.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_258.o"
+      "corpus": "corpus/code_258.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_259.o"
+      "corpus": "corpus/code_259.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_260.o"
+      "corpus": "corpus/code_260.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_261.o"
+      "corpus": "corpus/code_261.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_262.o"
+      "corpus": "corpus/code_262.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_263.o"
+      "corpus": "corpus/code_263.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_264.o"
+      "corpus": "corpus/code_264.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_265.o"
+      "corpus": "corpus/code_265.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_266.o"
+      "corpus": "corpus/code_266.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_267.o"
+      "corpus": "corpus/code_267.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_268.o"
+      "corpus": "corpus/code_268.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_269.o"
+      "corpus": "corpus/code_269.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_270.o"
+      "corpus": "corpus/code_270.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_271.o"
+      "corpus": "corpus/code_271.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_272.o"
+      "corpus": "corpus/code_272.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_273.o"
+      "corpus": "corpus/code_273.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_274.o"
+      "corpus": "corpus/code_274.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_275.o"
+      "corpus": "corpus/code_275.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_276.o"
+      "corpus": "corpus/code_276.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_277.o"
+      "corpus": "corpus/code_277.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_278.o"
+      "corpus": "corpus/code_278.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_279.o"
+      "corpus": "corpus/code_279.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_280.o"
+      "corpus": "corpus/code_280.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_281.o"
+      "corpus": "corpus/code_281.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_282.o"
+      "corpus": "corpus/code_282.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_283.o"
+      "corpus": "corpus/code_283.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_284.o"
+      "corpus": "corpus/code_284.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_285.o"
+      "corpus": "corpus/code_285.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_286.o"
+      "corpus": "corpus/code_286.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_287.o"
+      "corpus": "corpus/code_287.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_288.o"
+      "corpus": "corpus/code_288.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_289.o"
+      "corpus": "corpus/code_289.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_290.o"
+      "corpus": "corpus/code_290.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_291.o"
+      "corpus": "corpus/code_291.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_292.o"
+      "corpus": "corpus/code_292.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_293.o"
+      "corpus": "corpus/code_293.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_294.o"
+      "corpus": "corpus/code_294.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_295.o"
+      "corpus": "corpus/code_295.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_296.o"
+      "corpus": "corpus/code_296.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_297.o"
+      "corpus": "corpus/code_297.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_298.o"
+      "corpus": "corpus/code_298.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_299.o"
+      "corpus": "corpus/code_299.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_300.o"
+      "corpus": "corpus/code_300.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_301.o"
+      "corpus": "corpus/code_301.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_302.o"
+      "corpus": "corpus/code_302.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_303.o"
+      "corpus": "corpus/code_303.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_304.o"
+      "corpus": "corpus/code_304.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_305.o"
+      "corpus": "corpus/code_305.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_306.o"
+      "corpus": "corpus/code_306.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_307.o"
+      "corpus": "corpus/code_307.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_308.o"
+      "corpus": "corpus/code_308.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_309.o"
+      "corpus": "corpus/code_309.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_310.o"
+      "corpus": "corpus/code_310.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_311.o"
+      "corpus": "corpus/code_311.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_312.o"
+      "corpus": "corpus/code_312.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_313.o"
+      "corpus": "corpus/code_313.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_314.o"
+      "corpus": "corpus/code_314.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_315.o"
+      "corpus": "corpus/code_315.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_316.o"
+      "corpus": "corpus/code_316.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_317.o"
+      "corpus": "corpus/code_317.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_318.o"
+      "corpus": "corpus/code_318.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_319.o"
+      "corpus": "corpus/code_319.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_320.o"
+      "corpus": "corpus/code_320.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_321.o"
+      "corpus": "corpus/code_321.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_322.o"
+      "corpus": "corpus/code_322.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_323.o"
+      "corpus": "corpus/code_323.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_324.o"
+      "corpus": "corpus/code_324.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_325.o"
+      "corpus": "corpus/code_325.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_326.o"
+      "corpus": "corpus/code_326.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_327.o"
+      "corpus": "corpus/code_327.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_328.o"
+      "corpus": "corpus/code_328.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_329.o"
+      "corpus": "corpus/code_329.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_330.o"
+      "corpus": "corpus/code_330.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_331.o"
+      "corpus": "corpus/code_331.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_332.o"
+      "corpus": "corpus/code_332.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_333.o"
+      "corpus": "corpus/code_333.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_334.o"
+      "corpus": "corpus/code_334.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_335.o"
+      "corpus": "corpus/code_335.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_336.o"
+      "corpus": "corpus/code_336.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_337.o"
+      "corpus": "corpus/code_337.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_338.o"
+      "corpus": "corpus/code_338.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_339.o"
+      "corpus": "corpus/code_339.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_340.o"
+      "corpus": "corpus/code_340.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_341.o"
+      "corpus": "corpus/code_341.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_342.o"
+      "corpus": "corpus/code_342.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_343.o"
+      "corpus": "corpus/code_343.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_344.o"
+      "corpus": "corpus/code_344.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_345.o"
+      "corpus": "corpus/code_345.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_346.o"
+      "corpus": "corpus/code_346.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_347.o"
+      "corpus": "corpus/code_347.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_348.o"
+      "corpus": "corpus/code_348.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_349.o"
+      "corpus": "corpus/code_349.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_350.o"
+      "corpus": "corpus/code_350.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_351.o"
+      "corpus": "corpus/code_351.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_352.o"
+      "corpus": "corpus/code_352.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_353.o"
+      "corpus": "corpus/code_353.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_354.o"
+      "corpus": "corpus/code_354.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_355.o"
+      "corpus": "corpus/code_355.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_356.o"
+      "corpus": "corpus/code_356.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_357.o"
+      "corpus": "corpus/code_357.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_358.o"
+      "corpus": "corpus/code_358.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_359.o"
+      "corpus": "corpus/code_359.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_360.o"
+      "corpus": "corpus/code_360.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_361.o"
+      "corpus": "corpus/code_361.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_362.o"
+      "corpus": "corpus/code_362.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_363.o"
+      "corpus": "corpus/code_363.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_364.o"
+      "corpus": "corpus/code_364.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_365.o"
+      "corpus": "corpus/code_365.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_366.o"
+      "corpus": "corpus/code_366.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_367.o"
+      "corpus": "corpus/code_367.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_368.o"
+      "corpus": "corpus/code_368.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_369.o"
+      "corpus": "corpus/code_369.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_370.o"
+      "corpus": "corpus/code_370.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_371.o"
+      "corpus": "corpus/code_371.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_372.o"
+      "corpus": "corpus/code_372.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_373.o"
+      "corpus": "corpus/code_373.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_374.o"
+      "corpus": "corpus/code_374.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_375.o"
+      "corpus": "corpus/code_375.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_376.o"
+      "corpus": "corpus/code_376.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_377.o"
+      "corpus": "corpus/code_377.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_378.o"
+      "corpus": "corpus/code_378.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_379.o"
+      "corpus": "corpus/code_379.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_380.o"
+      "corpus": "corpus/code_380.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_381.o"
+      "corpus": "corpus/code_381.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_382.o"
+      "corpus": "corpus/code_382.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_383.o"
+      "corpus": "corpus/code_383.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_384.o"
+      "corpus": "corpus/code_384.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_385.o"
+      "corpus": "corpus/code_385.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_386.o"
+      "corpus": "corpus/code_386.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_387.o"
+      "corpus": "corpus/code_387.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_388.o"
+      "corpus": "corpus/code_388.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_389.o"
+      "corpus": "corpus/code_389.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_390.o"
+      "corpus": "corpus/code_390.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_391.o"
+      "corpus": "corpus/code_391.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_392.o"
+      "corpus": "corpus/code_392.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_393.o"
+      "corpus": "corpus/code_393.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_394.o"
+      "corpus": "corpus/code_394.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_395.o"
+      "corpus": "corpus/code_395.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_396.o"
+      "corpus": "corpus/code_396.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_397.o"
+      "corpus": "corpus/code_397.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_398.o"
+      "corpus": "corpus/code_398.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_399.o"
+      "corpus": "corpus/code_399.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_400.o"
+      "corpus": "corpus/code_400.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_401.o"
+      "corpus": "corpus/code_401.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_402.o"
+      "corpus": "corpus/code_402.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_403.o"
+      "corpus": "corpus/code_403.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_404.o"
+      "corpus": "corpus/code_404.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_405.o"
+      "corpus": "corpus/code_405.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_406.o"
+      "corpus": "corpus/code_406.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_407.o"
+      "corpus": "corpus/code_407.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_408.o"
+      "corpus": "corpus/code_408.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_409.o"
+      "corpus": "corpus/code_409.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_410.o"
+      "corpus": "corpus/code_410.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_411.o"
+      "corpus": "corpus/code_411.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_412.o"
+      "corpus": "corpus/code_412.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_413.o"
+      "corpus": "corpus/code_413.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_414.o"
+      "corpus": "corpus/code_414.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_415.o"
+      "corpus": "corpus/code_415.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_416.o"
+      "corpus": "corpus/code_416.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_417.o"
+      "corpus": "corpus/code_417.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_418.o"
+      "corpus": "corpus/code_418.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_419.o"
+      "corpus": "corpus/code_419.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_420.o"
+      "corpus": "corpus/code_420.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_421.o"
+      "corpus": "corpus/code_421.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_422.o"
+      "corpus": "corpus/code_422.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_423.o"
+      "corpus": "corpus/code_423.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_424.o"
+      "corpus": "corpus/code_424.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_425.o"
+      "corpus": "corpus/code_425.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_426.o"
+      "corpus": "corpus/code_426.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_427.o"
+      "corpus": "corpus/code_427.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_428.o"
+      "corpus": "corpus/code_428.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_429.o"
+      "corpus": "corpus/code_429.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_430.o"
+      "corpus": "corpus/code_430.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_431.o"
+      "corpus": "corpus/code_431.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_432.o"
+      "corpus": "corpus/code_432.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_433.o"
+      "corpus": "corpus/code_433.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_434.o"
+      "corpus": "corpus/code_434.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_435.o"
+      "corpus": "corpus/code_435.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_436.o"
+      "corpus": "corpus/code_436.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_437.o"
+      "corpus": "corpus/code_437.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_438.o"
+      "corpus": "corpus/code_438.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_439.o"
+      "corpus": "corpus/code_439.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_440.o"
+      "corpus": "corpus/code_440.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_441.o"
+      "corpus": "corpus/code_441.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_442.o"
+      "corpus": "corpus/code_442.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_443.o"
+      "corpus": "corpus/code_443.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_444.o"
+      "corpus": "corpus/code_444.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_445.o"
+      "corpus": "corpus/code_445.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_446.o"
+      "corpus": "corpus/code_446.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_447.o"
+      "corpus": "corpus/code_447.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_448.o"
+      "corpus": "corpus/code_448.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_449.o"
+      "corpus": "corpus/code_449.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_450.o"
+      "corpus": "corpus/code_450.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_451.o"
+      "corpus": "corpus/code_451.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_452.o"
+      "corpus": "corpus/code_452.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_453.o"
+      "corpus": "corpus/code_453.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_454.o"
+      "corpus": "corpus/code_454.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_455.o"
+      "corpus": "corpus/code_455.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_456.o"
+      "corpus": "corpus/code_456.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_457.o"
+      "corpus": "corpus/code_457.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_458.o"
+      "corpus": "corpus/code_458.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_459.o"
+      "corpus": "corpus/code_459.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_460.o"
+      "corpus": "corpus/code_460.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_461.o"
+      "corpus": "corpus/code_461.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_462.o"
+      "corpus": "corpus/code_462.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_463.o"
+      "corpus": "corpus/code_463.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/code_464.o"
+      "corpus": "corpus/code_464.o"
     },
     {
-      "corpus": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/corpus/guest_modules_synth.o"
+      "corpus": "corpus/guest_modules_synth.o"
     },
     {
       "option": "-Wl,--whole-archive"
     },
     {
       "provider": "libguest_profiler_switch.a",
-      "reference_path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libguest_profiler_switch.a",
+      "reference_path": "providers/libguest_profiler_switch.a",
       "reference_sha256": "5ddb812774ca3a08b8af5760c6dd6d89a243701241a480866450768ea5b0e43d"
     },
     {
@@ -2049,7 +2049,7 @@
     },
     {
       "provider": "libgcc.a",
-      "reference_path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libgcc.a",
+      "reference_path": "providers/libgcc.a",
       "reference_sha256": "113017e65bddc224501a67188d91a72d6b3a9c2800a0643ccf84016c9698d630"
     },
     {
@@ -2155,7 +2155,7 @@
     },
     {
       "provider": "libouncevk.a",
-      "reference_path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libouncevk.a",
+      "reference_path": "providers/libouncevk.a",
       "reference_sha256": "5c1406181c27b6abc25d54c26acc05edd13ade85d721557f148623bdb012e6bb"
     },
     {

@@ -236,13 +236,13 @@ def store_cached_object(cache_dir, bucket, obj_path, receipt_path, receipt):
 def main():
     ap = argparse.ArgumentParser(description='Cache exact current-tree Git objects locally; preserve canonical repo identity.')
     ap.add_argument('--commit', required=True)
+    ap.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
     ap.add_argument('--cache', type=Path, required=True)
     a = ap.parse_args()
-    root = Path('/mnt/v/masseffect/me1-sw2')
+    root = a.repo.resolve()
     git = ['git', '--git-dir=' + str(root / '.git')]
     commit = subprocess.check_output(git + ['rev-parse', a.commit], text=True).strip()
     cache = a.cache.resolve()
-    assert cache.is_relative_to(Path('/home/icasula/me1-build'))
     cache.mkdir(parents=True, exist_ok=True)
     assert not (cache / 'receipt.json').exists(), 'immutable cache already exists'
     tree = subprocess.check_output(git + ['ls-tree', '-r', '-t', '-z', commit])

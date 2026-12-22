@@ -107,6 +107,13 @@ static void heap_notify_flush(const HeapNotifications *notes) {
 /* Return the sentinel before making changes whenever the normal HLE must run. */
 static uint64_t lift_fast_heap_malloc_locked(uint8_t *base, uint64_t n, uint64_t unused1, uint64_t unused2) {
     (void)unused1; (void)unused2;
+#ifdef LIFT_PROFILE_ME2
+    /* ME2 can enter the fast PLT path before a slow malloc-family dispatch has
+     * initialized the shared guest heap.  Initialize it here so the first
+     * allocation does not fall through to an uninitialized libc allocator. */
+    if (base == guest && !g_ready && lift_heap_enabled && !lift_heap_stats_on)
+        (void)heap();
+#endif
     if (base != guest || !g_ready || !lift_heap_enabled || lift_heap_stats_on) return UINT64_MAX;
     if (g_heap_zero) return UINT64_MAX;
     return lift_heap_malloc(&g_heap, n);

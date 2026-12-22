@@ -37,6 +37,7 @@ void lift_capture_sequence_abort(uint64_t now_ms, const char *reason);
 #include <setjmp.h>
 #include "lift_thread_state.h"
 #include "lift_guest_arena.h"
+#include "o2o_config.h"
 #include "lift_hle_io.h"
 #include "lift_rumble.h"
 #include "lift_exit_chord.h"
@@ -629,9 +630,11 @@ int main(int argc, char **argv) {
     if (!g_tanda_auto && remove("/switch/tanda/auto.flag") == 0) {
         g_tanda_auto = 1;
     }
+#ifndef LIFT_PROFILE_ME2
     if (!g_tanda_walk && access("sdmc:/switch/me1-walk.enable", F_OK) == 0) {
         g_tanda_walk = 1;
     }
+#endif
     lift_session_boot_trace("main.enter",0,0,NULL);
     lift_log_open_sd("sdmc:/" LIFT_STR(LIFT_NAME) ".log");
     if (g_tanda_auto) {
@@ -703,7 +706,11 @@ int main(int argc, char **argv) {
 
     /* ---- step 2: guest image */
     mark("LIFT_IMAGE_BEGIN");
-    long n = lift_arena_load_image("sdmc:/me1/guest_image.bin");
+    long n = lift_arena_load_image(LIFT_GUEST_IMAGE_PATH);
+#if defined(LIFT_PROFILE_ME2)
+    if (n > 0 && (uint64_t)n != LIFT_EXPECTED_IMAGE_SIZE)
+        markf("LIFT_IMAGE_SIZE_WARNING expected=0x%lx actual=0x%lx", (long)LIFT_EXPECTED_IMAGE_SIZE, n);
+#endif
     markf("LIFT_IMAGE bytes=%ld", n, 0);                   /* bytes<0 = -errno */
     mark(n > 0 ? "LIFT_IMAGE OK" : "LIFT_IMAGE FAIL");
     if (n <= 0) goto idle;

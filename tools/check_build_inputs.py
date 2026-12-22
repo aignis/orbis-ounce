@@ -13,8 +13,7 @@ import time
 import uuid
 
 TREE = Path(__file__).resolve().parents[1]
-CANONICAL = '/mnt/v/masseffect/me1-sw2/NO-BORRAR/'
-DEFAULT = Path('V:/masseffect/me1-sw2') if sys.platform == 'win32' else Path(CANONICAL).parent
+DEFAULT = TREE
 STRICT_RECIPES = frozenset({'build/noncorpus/corpus.json', 'build/noncorpus/providers.json'})
 # Stat cache lives outside NO-BORRAR (which rejects unexpected files) and .relevo
 # is git-ignored. Entries are only reused for a recent, exact stat match of a
@@ -124,7 +123,7 @@ def verify_archive(files, manifest_hash, recipes, report):
 
 
 def verify(repo, allow_unreviewed_recipes=False, full_verify=False, no_cache=False):
-    root = repo.resolve() / 'NO-BORRAR'
+    root = repo.resolve()
     pins = json.loads((TREE / 'tools/build_input_pins.json').read_text())
     # Fail closed on new dynamic filesystem reads, including computed paths.
     # An edited recipe must be reviewed before its source digest is updated.
@@ -243,9 +242,15 @@ def verify(repo, allow_unreviewed_recipes=False, full_verify=False, no_cache=Fal
         return json.loads((cfg / name).read_text(encoding='utf8'))
 
     def require(path, expected=None):
-        if not path.startswith(CANONICAL):
-            raise ValueError(f'External input: {path}')
-        name = path[len(CANONICAL):]
+        candidate = Path(path)
+        if candidate.is_absolute():
+            try:
+                name = candidate.resolve().relative_to(root.resolve()).as_posix()
+            except ValueError:
+                raise ValueError(f'External input: {path}') from None
+        else:
+            name = candidate.as_posix()
+        name = name.removeprefix('NO-BORRAR/')
         if name not in files or (expected and files[name] != expected):
             raise ValueError(f'Unpinned input: {name}')
 
@@ -266,7 +271,7 @@ def verify(repo, allow_unreviewed_recipes=False, full_verify=False, no_cache=Fal
     for name in files:
         if name.startswith('pgo/') and name.endswith('/manifest.json'):
             for entry in json.loads((root / name).read_text()).values():
-                require(CANONICAL + (Path(name).parent / entry).as_posix())
+                require((Path(name).parent / entry).as_posix())
     if dirty and not no_cache:
         save_cache(cache_file, cache)
     print(f'PASS protected build inputs: {len(files)} SHA-256, {len(objects)} corpus objects')
@@ -274,7 +279,10 @@ def verify(repo, allow_unreviewed_recipes=False, full_verify=False, no_cache=Fal
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--repo', type=Path, default=DEFAULT)
+    parser.add_argument('--repo', type=Path, default=DEFAULT,
+                        help='Project repository containing NO-BORRAR (default: this repository)')
+    parser.add_argument('--input-root', type=Path, default=os.environ.get('O2O_INPUT_ROOT'),
+                        help='Protected input directory (default: <repo>/NO-BORRAR or O2O_INPUT_ROOT)')
     parser.add_argument('--allow-unreviewed-recipes', action='store_true',
                         help='Warn instead of failing when a non-critical pinned recipe differs (candidate branch builds)')
     parser.add_argument('--full-verify', action='store_true',
@@ -283,7 +291,8 @@ if __name__ == '__main__':
                         help='Bypass the metadata cache completely (neither read nor write)')
     args = parser.parse_args()
     try:
-        verify(args.repo, allow_unreviewed_recipes=args.allow_unreviewed_recipes,
+        input_root = args.input_root or (args.repo / 'NO-BORRAR')
+        verify(input_root, allow_unreviewed_recipes=args.allow_unreviewed_recipes,
                full_verify=args.full_verify, no_cache=args.no_cache)
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f'FAIL build inputs: {error}')

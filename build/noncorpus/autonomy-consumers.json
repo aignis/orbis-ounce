@@ -1,7 +1,7 @@
 [
   {
     "name": "r0v3_capture",
-    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3224/switch/r0v3_capture.o.receipt.json",
+    "reference_receipt": "out/t3224/switch/r0v3_capture.o.receipt.json",
     "files": [
       {
         "path": "runtime/switch/source/selected/t3670/r0v3_capture/t2736/capture.cpp",
@@ -97,7 +97,7 @@
   },
   {
     "name": "t3187_frame",
-    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3228/t3187_frame.o.receipt.json",
+    "reference_receipt": "out/t3228/t3187_frame.o.receipt.json",
     "files": [
       {
         "path": "runtime/switch/source/selected/t3670/t3187_frame/t3187_frame.cpp",
@@ -133,7 +133,7 @@
   },
   {
     "name": "t3161_joint",
-    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3216/t3161_joint.o.receipt.json",
+    "reference_receipt": "out/t3216/t3161_joint.o.receipt.json",
     "files": [
       {
         "path": "runtime/switch/source/selected/t3670/t3161_joint/t3161_joint.cpp",

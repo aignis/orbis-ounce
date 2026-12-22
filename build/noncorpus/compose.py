@@ -5,6 +5,7 @@ import argparse
 import object_cache
 ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--repo',type=Path,required=True)
+ap.add_argument('--input-root',type=Path,default=Path(os.environ.get('O2O_INPUT_ROOT', '')) if os.environ.get('O2O_INPUT_ROOT') else None)
 ap.add_argument('--worktree',type=Path,required=True)
 ap.add_argument('--evidence',type=Path,required=True)
 ap.add_argument('--outputs',type=Path,required=True)
@@ -19,6 +20,7 @@ ap.add_argument('--patches',type=Path,default=Path(os.environ['O2O_COMPOSE_PATCH
 ap.add_argument('--light-evidence',action='store_true',help='Opt-in trial evidence mode: skip copying build/switch.elf and build/switch.map into evidence. Keeps delivery.json, source-link-inputs.json and switch-nx2.elf, which seal.py requires; seal.py/freeze.py still copy required receipts/objects themselves.')
 ap.add_argument('--min-free-c-gb',type=float,default=25.0)
 a=ap.parse_args();R=a.repo.resolve();W=a.worktree.resolve();O=a.evidence;B=a.outputs;C=a.commit
+INPUT_ROOT=(a.input_root or (R/'NO-BORRAR')).resolve()
 
 def load(p):return json.loads(Path(p).read_text())
 _sha_cache={};_resolved_paths={}
@@ -61,21 +63,15 @@ def run(cmd,name):
  assert p.returncode==0,(name,p.returncode)
 git=['git','--git-dir='+str(R/'.git')]
 C=subprocess.check_output(git+['rev-parse',C],text=True).strip()
-if sys.platform!='win32' and str(W).startswith(('/mnt/v/','/mnt/c/')):
- wt_git='/mnt/c/Program Files/Git/cmd/git.exe'
- wt_path=('V:/'+str(W)[7:]) if str(W).startswith('/mnt/v/') else ('C:/'+str(W)[7:])
-else:
- wt_git='git'
- wt_path=str(W)
+wt_git='git';wt_path=str(W)
 assert subprocess.check_output([wt_git,'-C',wt_path,'rev-parse','HEAD'],text=True).strip()==C
-# Match build_nro.py: Windows Git owns worktrees on mounted Windows drives; Linux git owns native WSL ext4 paths.
 assert not subprocess.check_output([wt_git,'-C',wt_path,'status','--porcelain'],text=True).strip()
-assert shutil.disk_usage('/mnt/c').free>a.min_free_c_gb*1024**3 and shutil.disk_usage('/mnt/v').free>40*1024**3
+assert shutil.disk_usage(B.parent if B.parent.exists() else W.parent).free>a.min_free_c_gb*1024**3
 m=load(O/'configured-inputs.json');assert m['source_commit']==C
 cfg=W/'build/noncorpus';link=load(cfg/'link.json')
 archive_names=load(cfg/'archives.json')['videocore']['members']
 units=validate_units(m,link,archive_names)
-ref_dir=a.reference_dir.resolve() if a.reference_dir is not None else ((R/'NO-BORRAR/reference') if (R/'NO-BORRAR/reference').is_dir() else None)
+ref_dir=a.reference_dir.resolve() if a.reference_dir is not None else ((INPUT_ROOT/'reference') if (INPUT_ROOT/'reference').is_dir() else None)
 checked=[];changes=[]
 old={}
 if ref_dir is not None and (ref_dir/'link-selection.json').is_file():
@@ -101,7 +97,7 @@ assert not providers['pending'] and len(archive['members'])==len(archive_names) 
 assert sha(archive['archive'])==archive['sha256']
 override_by_name={}
 if a.corpus_override is not None:
- allowed_root=a.corpus_override_root.resolve() if a.corpus_override_root is not None else ((R/'NO-BORRAR').resolve() if (R/'NO-BORRAR').exists() else None)
+ allowed_root=a.corpus_override_root.resolve() if a.corpus_override_root is not None else (INPUT_ROOT if INPUT_ROOT.exists() else None)
  if allowed_root is not None and not a.corpus_override.resolve().is_relative_to(allowed_root):raise ValueError('External corpus override')
  override_manifest=load(a.corpus_override)
  override_objs=override_manifest['objects']

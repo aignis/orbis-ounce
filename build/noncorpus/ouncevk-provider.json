@@ -1,7 +1,7 @@
 {
   "status": "PASS_OUNCEVK_BINDING_ONLY",
   "provider": {
-    "path": "/mnt/v/masseffect/me1-sw2/out/ouncevk-97d70925d/driver/lib/libouncevk.a",
+    "path": "out/ouncevk-97d70925d/driver/lib/libouncevk.a",
     "sha256": "59d4bbd9200d7ab43ec8f7c9c4d28ac62d7979c5f1e0ef55e5e204b8f87c1e11",
     "bytes": 23263500,
     "source_commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",

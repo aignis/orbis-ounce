@@ -1,7 +1,7 @@
 """Centralize the effective selected T3602 renderer configuration."""
-import hashlib, json
+import hashlib, json, os
 from pathlib import Path
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', Path(__file__).resolve().parents[2])).resolve()
 HERE = Path(__file__).resolve().parent
 p = HERE/'config.json'; config = json.loads(p.read_text())
 rp = R/'out/t3602/objects/backend.cpp.o.receipt.json'; rec = json.loads(rp.read_text())

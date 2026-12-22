@@ -1,7 +1,7 @@
 """Verify the existing T3639 build and bind it without rebuilding or testing graphics."""
-import ast, hashlib, json, struct, subprocess
+import ast, hashlib, json, os, struct, subprocess
 from pathlib import Path
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', Path(__file__).resolve().parents[2])).resolve()
 HERE = Path(__file__).resolve().parent
 O = R/'out/t3639/r4'; E = R/'out/t3622/r1'
 def load(p): return json.loads(Path(p).read_text())

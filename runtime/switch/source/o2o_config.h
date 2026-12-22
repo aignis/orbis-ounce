@@ -5,7 +5,11 @@
  * Override via compiler flags (e.g. -DO2O_DATA_ROOT='"sdmc:/mygame/"')
  * when building a different PS4 title. */
 #ifndef O2O_DATA_ROOT
+#ifdef LIFT_PROFILE_ME2
+#define O2O_DATA_ROOT "sdmc:/me2/"
+#else
 #define O2O_DATA_ROOT "sdmc:/me1/"
+#endif
 #endif
 
 #ifndef O2O_DATA_ROOT_LEN
@@ -13,11 +17,19 @@
 #endif
 
 #ifndef O2O_HOST_ROOT
+#ifdef LIFT_PROFILE_ME2
+#define O2O_HOST_ROOT O2O_DATA_ROOT "ME2/"
+#else
 #define O2O_HOST_ROOT O2O_DATA_ROOT "ME1/"
+#endif
 #endif
 
 #ifndef O2O_HOST_ROOT_NO_SLASH
+#ifdef LIFT_PROFILE_ME2
+#define O2O_HOST_ROOT_NO_SLASH O2O_DATA_ROOT "ME2"
+#else
 #define O2O_HOST_ROOT_NO_SLASH O2O_DATA_ROOT "ME1"
+#endif
 #endif
 
 #ifndef O2O_RUNS_DIR

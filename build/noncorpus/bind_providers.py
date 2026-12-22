@@ -1,7 +1,7 @@
 """Bind fresh T3637 provider builds and existing T3640 tests; never rerun QEMU."""
-import hashlib, json, subprocess
+import hashlib, json, os, subprocess
 from pathlib import Path
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', Path(__file__).resolve().parents[2])).resolve()
 HERE = Path(__file__).resolve().parent
 def sha(path):
     with Path(path).open('rb') as stream: return hashlib.file_digest(stream, 'sha256').hexdigest()

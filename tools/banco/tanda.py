@@ -263,7 +263,7 @@ def is_pid_alive(pid: int) -> bool:
     return True
 
 
-GLOBAL_TANDA_LOCK_PATH = Path(r"V:\masseffect\me1-sw2\.relevo\tanda.lock")
+GLOBAL_TANDA_LOCK_PATH = REPO_ROOT / ".relevo" / "tanda.lock"
 
 
 def _tanda_lock_path(out_root: Path) -> Path:
@@ -1381,7 +1381,7 @@ def _resolve_launcher_ref_path(candidates: tuple[str, ...]) -> Path:
     roots = [REPO_ROOT]
     if len(REPO_ROOT.parents) >= 2 and REPO_ROOT.parents[1] not in roots:
         roots.append(REPO_ROOT.parents[1])
-    main_repo = Path(r"V:\masseffect\me1-sw2")
+    main_repo = Path(os.environ.get("O2O_ROOT", REPO_ROOT)).resolve()
     if main_repo not in roots:
         roots.append(main_repo)
     searched: list[str] = []

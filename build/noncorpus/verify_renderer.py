@@ -1,13 +1,15 @@
 """Check compiled renderer configuration, dependency identity and selected ABI."""
-import argparse, hashlib, json, subprocess
+import argparse, hashlib, json, os, subprocess
 from pathlib import Path
 import object_cache
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', Path(__file__).resolve().parents[2])).resolve()
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--evidence', type=Path, default=R/'out/t3622/r1')
+parser.add_argument('--repo', type=Path, default=R)
+parser.add_argument('--evidence', type=Path, default=None)
 parser.add_argument('--delivery-ref', default='e2/t3622-source-build')
 args = parser.parse_args()
-O = args.evidence
+R = args.repo.resolve()
+O = args.evidence or R/'out/t3622/r1'
 def load(p): return json.loads(Path(p).read_text())
 def sha(p):
     with Path(p).open('rb') as f: return hashlib.file_digest(f, 'sha256').hexdigest()

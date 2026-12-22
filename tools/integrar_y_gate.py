@@ -1,4 +1,4 @@
-"""Fast-forward integration/me1, build an NRO batch and run its PC gates."""
+"""Fast-forward a selected branch, build an NRO batch and run its PC gates."""
 
 import argparse
 import json
@@ -8,8 +8,8 @@ import subprocess
 import sys
 
 
-DEFAULT_REPO = Path(r"V:\masseffect\me1-sw2")
-DEFAULT_BUILD = "/home/icasula/me1-build/t3622-r1"
+DEFAULT_REPO = Path(__file__).resolve().parents[1]
+DEFAULT_BUILD = str(DEFAULT_REPO / "out" / "t3622-r1")
 WSL = ["wsl", "-d", "Ubuntu", "--", "python3"]
 
 
@@ -39,6 +39,10 @@ def integrate(args, repo, worktree, output, variants):
     worktree_wsl = wsl_path(worktree)
     repo_wsl = wsl_path(repo)
     git = ["git", "-C", str(worktree)]
+    push_branch = args.push_branch or subprocess.check_output(
+        git + ["branch", "--show-current"], cwd=repo, text=True).strip()
+    if not args.skip_push and not push_branch:
+        raise ValueError("worktree is detached; pass --push-branch or --skip-push")
 
     if not args.skip_merge:
         head = run(git + ["rev-parse", "--verify", "HEAD"], cwd=repo, capture=True).strip()
@@ -58,7 +62,7 @@ def integrate(args, repo, worktree, output, variants):
 
     if not args.skip_push:
         run([sys.executable, str(worktree / "tools/git_push.py"), "--repo", str(worktree),
-             "--branch", "integration/me1"], cwd=repo, dry_run=args.dry_run)
+             "--branch", push_branch], cwd=repo, dry_run=args.dry_run)
 
     run(WSL + [f"{worktree_wsl}/build/build_nro.py", "--repo", repo_wsl,
                "--commit", args.commit, "--build", args.build_dir, "--output", output_wsl,
@@ -105,6 +109,7 @@ def main():
     parser.add_argument("--allow-headers", action="store_true", help="Allow changes to .h and selected/")
     parser.add_argument("--skip-merge", action="store_true")
     parser.add_argument("--skip-push", action="store_true")
+    parser.add_argument("--push-branch", default=None, help="Branch to push (default: current worktree branch)")
     parser.add_argument("--dry-run", action="store_true", help="Only run read-only Git checks")
     args = parser.parse_args()
     variants = [name.strip() for name in args.variants.split(",")]
@@ -117,7 +122,7 @@ def main():
         parser.error("--commit must be a Git commit hash")
 
     repo = args.repo.absolute()
-    worktree = args.worktree or repo / ".relevo/worktrees/t3794-integration-me1"
+    worktree = args.worktree or repo / ".relevo/worktrees/t3794-build"
     try:
         integrate(args, repo, worktree.absolute(), args.out.absolute(), variants)
     except subprocess.CalledProcessError as error:

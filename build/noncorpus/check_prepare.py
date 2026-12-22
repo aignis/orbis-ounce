@@ -1,9 +1,9 @@
 """Check graph preparation, deterministic reuse and the incomplete-control gate."""
-import hashlib, json, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from pathlib import Path
 script = Path(__file__).with_name('configure.py')
-b = Path('/home/icasula/me1-build/t3622')
-e = Path('/mnt/v/masseffect/me1-sw2/out/t3622')
+e = Path(os.environ.get('O2O_PREPARE_EVIDENCE', Path(__file__).resolve().parents[2] / 'out/t3622'))
+b = Path(os.environ.get('O2O_PREPARE_BUILD', e / 'build'))
 cmd = [sys.executable, str(script), '--build', str(b), '--evidence', str(e), '--prepare']
 subprocess.run(cmd, check=True)
 graph = b/'build.ninja'; initial = graph.stat().st_mtime_ns

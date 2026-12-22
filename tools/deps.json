@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "ps4recomp": {
+    "url": "https://github.com/aignis/PS4Recomp.git",
+    "branch": "main",
+    "commit": "cf1c15da9c802e2c7c7b602b8a739883a8027b7c",
+    "default_path": "deps/PS4Recomp"
+  }
+}

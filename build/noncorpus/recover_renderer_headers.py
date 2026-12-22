@@ -1,8 +1,8 @@
 """Freeze the remaining historical renderer dependency bytes, preserving licenses."""
-import hashlib, json, subprocess
+import hashlib, json, os, subprocess
 from pathlib import Path
 W = Path(__file__).resolve().parents[2]
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', W)).resolve()
 U = Path('/home/icasula/e3-t5-f952-20261123/upstream')
 rows = json.loads((R/'out/t1958-rebuild/final-inputs.json').read_text())['inputs']
 imported = {'glslang', 'sirit', 'spdlog', 'miniz'}

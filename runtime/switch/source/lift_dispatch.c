@@ -188,6 +188,9 @@ unsigned lift_hle_limit;
 /* Process-wide budget is touched only when the explicit HLE limit is enabled.
  * Diagnostic counters are OS-thread local and zero-initialized by native TLS. */
 static unsigned lift_hle_budget_calls;
+#ifdef LIFT_PROFILE_ME2
+static unsigned me2_hle_calls;
+#endif
 void lift_placeholder_hit(const char *what) {
     const char *last = last_shim_load();
     fprintf(stderr, "LIFT_PLACEHOLDER_HIT %s last_shim=%s\n", what, last ? last : "-");
@@ -286,6 +289,13 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
     if (nc_site[h] == site && nc_shim[h] == shim) { name = nc_name[h]; nid = nc_nid[h]; fl = nc_flags[h]; route=nc_route[h]; }
     else {
         name = resolve_name(shim, site, &nid);
+#ifdef LIFT_PROFILE_ME2
+        extern const char *me2_name_for(uint64_t);
+        /* ME2 exports are keyed by lifted guest function entry, not by a PLT
+         * slot or by the host shim address. Resolve the real imported name by
+         * guest site before the shared HLE routing below. */
+        if (!name) name = me2_name_for(site);
+#endif
 #ifdef ME1_AUDIO
         nc_audio[h] = (unsigned short)lift_audio_import_index(name);
         nc_audio_timing[h] = (unsigned char)lift_audio_timing_op(name);
@@ -328,6 +338,12 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
 #endif
         nc_site[h] = site; nc_shim[h] = shim; nc_name[h] = name; nc_nid[h] = nid; nc_flags[h] = (unsigned short)fl;
     }
+#ifdef LIFT_PROFILE_ME2
+    unsigned me2_call = __atomic_add_fetch(&me2_hle_calls, 1u, __ATOMIC_RELAXED);
+    fprintf(stderr, "ME2_HLE_CALL count=%u site=0x%llx name=%s\n", me2_call,
+            (unsigned long long)site, name ? name : "(unresolved)");
+    fflush(stderr);
+#endif
 #if LIFT_DIAG_MAIN_CPU
     if (out_name) *out_name = name;
     if (out_subsys) *out_subsys = (LiftDiagSubsys)nc_subsys[h];
@@ -360,8 +376,10 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
          * the guest registers from the failing frame. */
         uint64_t rbp = A[6], rsp = A[7], fs = A[18], local = 0, guardp = 0, guard = 0, ret = 0;
         if (rbp >= 0x30 && rbp - 0x30 + 8 <= LIFT_GUEST_SIZE) local = *(uint64_t *)(void *)(guest + rbp - 0x30);
+#ifndef LIFT_PROFILE_ME2
         if (UINT64_C(0x259ab00) + 8 <= LIFT_GUEST_SIZE) guardp = *(uint64_t *)(void *)(guest + 0x259ab00);
         if (guardp + 8 <= LIFT_GUEST_SIZE) guard = *(uint64_t *)(void *)(guest + guardp);
+#endif
         if (rsp + 8 <= LIFT_GUEST_SIZE) ret = *(uint64_t *)(void *)(guest + rsp);
         fprintf(stderr, "LIFT_STACK_CHK site=0x%llx rbp=0x%llx rsp=0x%llx x27=0x%llx local=0x%llx guardp=0x%llx guard=0x%llx ret=0x%llx slot=%d\n",
                (unsigned long long)site, (unsigned long long)rbp, (unsigned long long)rsp,
@@ -422,6 +440,15 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
         /* malloc family: lift_heap.c (split/coalescing allocator) in front of bare's bump+first-fit heap */
         extern int me1_sema_delete(int);
         extern int me1_math_dispatch_op(unsigned,const uint64_t *,uint64_t *,uint64_t,LiftHleResult *) __attribute__((weak));
+#ifdef LIFT_PROFILE_ME2
+        /* libc.prx's _malloc_init asks this kernel import for the process
+         * parameter before it calls the game's malloc_replace initializer.
+         * ME2's SceKernelProcessParam is statically linked at 0x2600000; leaving
+         * this import unresolved makes _malloc_init return early and malloc
+         * subsequently returns NULL. */
+        if (site == 0x29003a8ULL) call->result.value = 0x2600000ULL;
+        else
+#endif
         if (fl & F_SEMADEL) call->result.value = me1_sema_delete((int)A[5]) ? 0x80020003u : 0;
         else if ((fl & F_MATH) && me1_math_dispatch_op && me1_math_dispatch_op(route.operation, A, &vo_ret, LIFT_GUEST_SIZE, &call->result)) call->result.value = vo_ret;
         else if (route.provider && route.provider(route.operation,name,A,&vo_ret)) call->result.value=vo_ret;
@@ -776,6 +803,9 @@ static void recomp_imm_ic_init(void) {
         return;
     memset(recomp_imm_ic_tbl, 0, sizeof(recomp_imm_ic_tbl));
     unsigned max_probe = 0;
+#ifdef LIFT_PROFILE_ME2
+    unsigned table_full = 0;
+#endif
     for (size_t i = 0; i < recomp_dispatch_count; ++i) {
         uint64_t rip = recomp_dispatch_rows[i].guest_addr;
         uint64_t fn = (uint64_t)(uintptr_t)recomp_dispatch_rows[i].fn;
@@ -795,14 +825,43 @@ static void recomp_imm_ic_init(void) {
             if (cur == rip) break; /* keep first entry (matches lower_bound binary search) */
             ++probe;
             if (probe >= RECOMP_IMM_IC_SIZE) {
+#ifdef LIFT_PROFILE_ME2
+                table_full = 1;
+#else
                 max_probe = RECOMP_IMM_IC_MAX_PROBE + 1u;
+#endif
                 break;
             }
         }
     }
+#ifdef LIFT_PROFILE_ME2
+    if (!table_full)
+        __atomic_store_n(&recomp_imm_ic_ready, 1u, __ATOMIC_RELEASE);
+#else
     if (max_probe <= RECOMP_IMM_IC_MAX_PROBE)
         __atomic_store_n(&recomp_imm_ic_ready, 1u, __ATOMIC_RELEASE);
+#endif
 }
+
+#ifdef LIFT_PROFILE_ME2
+/* The ME2 generated bridge exports recomp_dispatch_rows, while indirect-call
+ * entry points in dispatch_guest.S reach this function to resolve guest VAs. */
+void *recomp_lookup_guest(uint64_t rip) {
+    recomp_imm_ic_init();
+    if (!__atomic_load_n(&recomp_imm_ic_ready, __ATOMIC_ACQUIRE))
+        return NULL;
+    uint64_t h = ((rip ^ (rip >> 16)) * 0x9E3779B97F4A7C15ULL) >>
+                 (64u - RECOMP_IMM_IC_BITS);
+    for (unsigned probe = 0; probe < RECOMP_IMM_IC_SIZE; ++probe) {
+        size_t idx = (size_t)((h + probe) & RECOMP_IMM_IC_MASK);
+        if (recomp_imm_ic_tbl[idx].guest_rip == rip)
+            return (void *)(uintptr_t)recomp_imm_ic_tbl[idx].host_fn;
+        if (recomp_imm_ic_tbl[idx].guest_rip == 0)
+            break;
+    }
+    return NULL;
+}
+#endif
 
 /* GOT/slot patching, same policy as pd3_entry.c patch_imports(). */
 int lift_patch_imports(void) {

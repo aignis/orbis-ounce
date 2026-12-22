@@ -1,7 +1,9 @@
 """Validate frozen corpus membership by existence and exact SHA-256."""
 import hashlib
 import json
+import os
 import sys
+import argparse
 from pathlib import Path
 
 
@@ -11,6 +13,9 @@ def sha256_file(path: Path) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input-root', type=Path, default=Path(os.environ.get('O2O_INPUT_ROOT', Path(__file__).resolve().parents[2] / 'NO-BORRAR')))
+    args = parser.parse_args()
     manifest_path = Path(__file__).with_name("corpus.json")
     corpus = json.loads(manifest_path.read_text(encoding="utf-8"))
     objects = corpus["objects"]
@@ -21,6 +26,8 @@ def main() -> int:
     verified = 0
     for raw_path, expected_sha in objects.items():
         obj_path = Path(raw_path)
+        if not obj_path.is_absolute():
+            obj_path = args.input_root / obj_path
         if not obj_path.is_file():
             print(f"FAIL: missing corpus member {obj_path}", file=sys.stderr)
             return 1

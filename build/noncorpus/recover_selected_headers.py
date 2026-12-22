@@ -1,8 +1,8 @@
 """Restore selected fallback headers; prove generated shader text in control objects."""
-import hashlib, json, re, subprocess
+import hashlib, json, os, re, subprocess
 from pathlib import Path
 W = Path(__file__).resolve().parents[2]
-R = Path('/mnt/v/masseffect/me1-sw2')
+R = Path(os.environ.get('O2O_ROOT', W)).resolve()
 U = Path('/home/icasula/e3-t5-f952-20261123/upstream')
 def sha(b): return hashlib.sha256(b).hexdigest()
 def git(*args): return subprocess.check_output(['git', '-C', str(U), *args])

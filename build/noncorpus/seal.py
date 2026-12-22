@@ -1,11 +1,12 @@
 """Freeze review receipts and describe binary differences without equivalence claims."""
-import json,hashlib,sys,subprocess
+import json,hashlib,os,sys,subprocess
 from pathlib import Path
 import argparse
 from freeze import freeze_unit
 ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--repo',type=Path,required=True);ap.add_argument('--worktree',type=Path,required=True);ap.add_argument('--evidence',type=Path,required=True)
-a=ap.parse_args();R=a.repo;W=a.worktree;O=a.evidence;REF=R/'NO-BORRAR/reference'
+ap.add_argument('--input-root',type=Path,default=Path(os.environ['O2O_INPUT_ROOT']) if os.environ.get('O2O_INPUT_ROOT') else None)
+a=ap.parse_args();R=a.repo;W=a.worktree;O=a.evidence;INPUT_ROOT=(a.input_root or (R/'NO-BORRAR')).resolve();REF=INPUT_ROOT/'reference'
 
 sys.path.insert(0,str(W/'scripts/t2041'));from elf import read
 load=lambda p:json.loads(Path(p).read_text())

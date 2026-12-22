@@ -17,10 +17,15 @@ enum class SettingKind : uint8_t {
 
 enum class PresetKind : uint8_t {
     Original = 0,
-    Performance = 1,
-    Ligero = 1,
-    Portatil = 2,
-    Custom = 3,
+    Quality = 1,
+    Calidad = 1,
+    Balanced = 2,
+    Equilibrado = 2,
+    Performance = 3,
+    Ligero = 3,
+    Handheld = 4,
+    Portatil = 4,
+    Custom = 5,
 };
 
 enum Button : uint32_t {
@@ -75,7 +80,13 @@ struct SettingDesc {
     bool hot_apply = true;
 
     SettingValue original_value{};
+    SettingValue quality_value{};
+    bool has_quality_value = false;
+    SettingValue balanced_value{};
+    bool has_balanced_value = false;
     SettingValue performance_value{};
+    SettingValue handheld_value{};
+    bool has_handheld_value = false;
     SettingValue portable_value{};
     bool has_portable_value = false;
     SettingValue current_value{};

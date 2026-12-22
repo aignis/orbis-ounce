@@ -818,7 +818,7 @@ def build_parser(sw2_mod) -> argparse.ArgumentParser:
         action="append",
         dest="local_roots",
         default=None,
-        help="Raiz local out/banco (repetible). Defecto: V:\\masseffect\\me1-sw2\\out\\banco y worktree f2c060",
+        help="Raiz local out/banco (repetible). Defecto: out/banco del repositorio y worktree f2c060",
     )
     p.add_argument(
         "--keep-hours",
