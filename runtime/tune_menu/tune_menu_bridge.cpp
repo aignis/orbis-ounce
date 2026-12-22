@@ -1,6 +1,6 @@
 #include "tune_menu_bridge.h"
 
-#include "me1_system_settings_table.h"
+#include "o2o_tune_hooks.h"
 #include "tune_menu_core.h"
 
 #include <algorithm>
@@ -14,6 +14,16 @@
 #include <vector>
 
 namespace {
+
+const tune_menu::O2oTuneGameHooks& game_hooks() {
+    static const tune_menu::O2oTuneGameHooks kEmpty{};
+    if (o2o_tune_get_game_hooks) {
+        if (const auto* h = o2o_tune_get_game_hooks()) {
+            return *h;
+        }
+    }
+    return kEmpty;
+}
 
 std::mutex g_mutex;
 std::atomic<bool> g_open{false};
@@ -47,7 +57,6 @@ std::atomic<uint64_t> g_revision{1};
 struct BridgeState {
     tune_menu::MenuConfig cfg;
     std::unique_ptr<tune_menu::TuneMenuCore> core;
-    tune_menu::Me1SweepController sweep;
     std::string scene = "IDLE";
     uint32_t prev_buttons = 0;
     bool config_save_error = false;
@@ -68,10 +77,15 @@ struct BridgeState {
 
     void rebuild_core() {
         core = std::make_unique<tune_menu::TuneMenuCore>(cfg);
-        tune_menu::me1_register_system_settings(*core);
+        const auto& hooks = game_hooks();
+        if (hooks.register_settings) {
+            hooks.register_settings(*core);
+        }
 
         core->set_on_change([this](const tune_menu::SettingDesc& changed) {
-            tune_menu::me1_enqueue_setting_write(changed.key, changed.current_value);
+            if (game_hooks().enqueue_write) {
+                game_hooks().enqueue_write(changed.key, changed.current_value);
+            }
             const auto avg = core->moving_average(core->config().moving_avg_window_s);
             last_change_key = changed.key;
             last_change_has_pre_ms = avg.sample_count > 0;
@@ -126,20 +140,32 @@ void tune_menu_bridge_init(const char* config_path, const char* heartbeat_path) 
         s.cfg.manual_flag_path = heartbeat_path;
     }
     s.rebuild_core();
-    tune_menu::me1_clear_pending_writes();
-    (void)tune_menu::me1_load_dynres_config();
-    // Load a single authoritative config: prefer tune-hot.cfg when present so
+    const auto& hooks = game_hooks();
+    if (hooks.clear_pending_writes) {
+        hooks.clear_pending_writes();
+    }
+    if (hooks.load_extra_config) {
+        hooks.load_extra_config();
+    }
+    // Load a single authoritative config: prefer hot cfg when present so
     // two config files can never diverge and merge stale settings at boot.
     bool found_hot = false;
-    (void)s.core->load_config(tune_menu::me1_default_hot_cfg_path(), &found_hot);
+    const char* hot_path = hooks.default_hot_cfg_path ? hooks.default_hot_cfg_path() : "";
+    if (hot_path && hot_path[0] != '\0') {
+        (void)s.core->load_config(hot_path, &found_hot);
+    }
     if (!found_hot) {
         bool found_base = false;
         (void)s.core->load_config("", &found_base);
     }
-    tune_menu::me1_enqueue_modified_settings(*s.core);
+    if (hooks.enqueue_modified) {
+        hooks.enqueue_modified(*s.core);
+    }
     s.core->capture_boot_values();
-    s.sweep.init();
-    const bool sweep_active = s.sweep.is_active();
+    if (hooks.sweep_init) {
+        hooks.sweep_init();
+    }
+    const bool sweep_active = hooks.sweep_is_active ? hooks.sweep_is_active() : false;
     g_sweep_active.store(sweep_active, std::memory_order_relaxed);
 #ifdef ME1_TUNE_MENU
     g_auto_show_ready_s = -1.0;
@@ -187,7 +213,9 @@ void tune_menu_bridge_input(uint32_t buttons_held, double now_s) {
     }
     if (s.core->config_dirty()) {
         s.config_save_error = !s.core->save_config();
-        (void)tune_menu::me1_save_hot_config(*s.core);
+        if (game_hooks().save_hot_config) {
+            (void)game_hooks().save_hot_config(*s.core);
+        }
     }
     sync_atomics(s);
 
@@ -269,13 +297,18 @@ int me1_tune_sweep_is_active(void) {
 
 int me1_tune_sweep_is_finished(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
-    return state().sweep.is_finished() ? 1 : 0;
+    return game_hooks().sweep_is_finished ? (game_hooks().sweep_is_finished() ? 1 : 0) : 1;
 }
 
 void me1_tune_present_tick(uint64_t pub_seq, double now_s, double ms, double draws,
                            double cpu_main_ms, double cpu_cp_ms, double gpu_ms) {
-    (void)tune_menu::me1_flush_pending_writes(pub_seq);
-    tune_menu::me1_dynres_feed_tick(ms, pub_seq);
+    const auto& hooks = game_hooks();
+    if (hooks.flush_pending_writes) {
+        (void)hooks.flush_pending_writes(pub_seq);
+    }
+    if (hooks.dynres_feed_tick) {
+        hooks.dynres_feed_tick(ms, pub_seq);
+    }
     const bool visible = tune_menu_bridge_is_visible();
     const bool sweep_active = g_sweep_active.load(std::memory_order_relaxed);
 #ifdef ME1_TUNE_MENU
@@ -310,9 +343,11 @@ void me1_tune_present_tick(uint64_t pub_seq, double now_s, double ms, double dra
     sample.cpu_cp_ms = static_cast<float>(cpu_cp_ms);
     sample.gpu_ms = static_cast<float>(gpu_ms);
     s.core->push_telemetry(sample);
-    if (s.sweep.is_active()) {
-        s.sweep.tick(*s.core, now_s, draws, ms, pub_seq);
-        g_sweep_active.store(s.sweep.is_active(), std::memory_order_relaxed);
+    if (hooks.sweep_is_active && hooks.sweep_is_active()) {
+        if (hooks.sweep_tick) {
+            hooks.sweep_tick(*s.core, pub_seq, now_s, ms, draws);
+        }
+        g_sweep_active.store(hooks.sweep_is_active(), std::memory_order_relaxed);
     }
     if (visible) {
         bump_rev();
@@ -346,7 +381,7 @@ bool tune_menu_bridge_snapshot(TuneMenuUiSnapshot* out, double now_s) {
         default: out->active_preset = TUNE_MENU_PRESET_CUSTOM; break;
     }
     out->config_error = s.config_save_error ? 1u : 0u;
-    out->ui_lang = tune_menu::me1_effective_ui_lang_is_es();
+    out->ui_lang = game_hooks().effective_ui_lang_is_es ? game_hooks().effective_ui_lang_is_es() : 0u;
     const bool es = (out->ui_lang == 1u);
     out->diff_from_original_count = static_cast<uint32_t>(core.diff_from_original_count());
     out->pending_reload_count = static_cast<uint32_t>(core.pending_reload_count());
@@ -422,15 +457,16 @@ bool tune_menu_bridge_snapshot(TuneMenuUiSnapshot* out, double now_s) {
                     std::snprintf(dst.value_str, sizeof(dst.value_str), "%.2f", src.current_value.f);
                 }
             }
-            if (es && !(src.key == "DynResFixedPct" && std::strcmp(dst.value_str, "AUTO") == 0)) {
-                tune_menu::me1_localize_ui_text(true, src.key.c_str(),
-                                                dst.label, sizeof(dst.label),
-                                                dst.description, sizeof(dst.description),
-                                                dst.enum_labels, dst.enum_count);
-            } else if (es) {
-                tune_menu::me1_localize_ui_text(true, src.key.c_str(),
-                                                dst.label, sizeof(dst.label),
-                                                nullptr, 0, nullptr, 0);
+            if (es && game_hooks().localize_ui_text &&
+                !(src.key == "DynResFixedPct" && std::strcmp(dst.value_str, "AUTO") == 0)) {
+                game_hooks().localize_ui_text(true, src.key.c_str(),
+                                              dst.label, sizeof(dst.label),
+                                              dst.description, sizeof(dst.description),
+                                              dst.enum_labels, dst.enum_count);
+            } else if (es && game_hooks().localize_ui_text) {
+                game_hooks().localize_ui_text(true, src.key.c_str(),
+                                              dst.label, sizeof(dst.label),
+                                              nullptr, 0, nullptr, 0);
             }
 
             if (s.last_change_key == src.key && (now_s - s.last_change_time_s) >= 0.0 &&

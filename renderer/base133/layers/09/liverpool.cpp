@@ -125,7 +125,7 @@ void me1_ue3_bp_active_on_barrier(void);
 #if defined(ME1_UE3_NATIVE_DEPTH_PASS) && ME1_UE3_NATIVE_DEPTH_PASS
 extern "C" void me1_ue3_native_depth_on_dcb_token(void* rasterizer_ptr, uint32_t batch_id, uint32_t seq);
 #endif
-extern "C" void me1_ue3_native_occl_on_dcb_token(void* rasterizer_ptr, uint32_t batch_id, uint32_t seq);
+extern "C" __attribute__((weak)) void me1_ue3_native_occl_on_dcb_token(void* rasterizer_ptr, uint32_t batch_id, uint32_t seq);
 #if ME1_ORBIS_RHI_B1_SHADOW
 #include <algorithm>
 #include <cstdint>
@@ -1341,7 +1341,8 @@ Liverpool::Task Liverpool::ProcessGraphics(std::span<const u32> dcb, std::span<c
                     }
 #endif
                     if (nop->header.count.Value() >= 2 &&
-                        nop->data_block[0] == 0x5545334Fu) {
+                        nop->data_block[0] == 0x5545334Fu &&
+                        me1_ue3_native_occl_on_dcb_token) {
                         me1_ue3_native_occl_on_dcb_token(rasterizer, nop->data_block[1],
                                                          nop->data_block[2]);
                     }
@@ -4204,7 +4205,8 @@ Liverpool::Task Liverpool::ProcessGraphics(std::span<const u32> dcb, std::span<c
                     }
 #endif
                     if (nop->header.count.Value() >= 2 &&
-                        nop->data_block[0] == 0x5545334Fu) {
+                        nop->data_block[0] == 0x5545334Fu &&
+                        me1_ue3_native_occl_on_dcb_token) {
                         me1_ue3_native_occl_on_dcb_token(rasterizer, nop->data_block[1],
                                                          nop->data_block[2]);
                     }
