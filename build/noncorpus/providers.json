@@ -1,0 +1,53 @@
+{
+  "status": "PASS_THREE_PROVIDER_BINDINGS_ONLY",
+  "providers": {
+    "libguest_profiler_switch.a": {
+      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libguest_profiler_switch.a",
+      "sha256": "5ddb812774ca3a08b8af5760c6dd6d89a243701241a480866450768ea5b0e43d",
+      "scope": "Four fresh compiled members; loaded sections and exports equal control OFF profiler",
+      "source_commits": [
+        "7b03bfb361cdf2e60a0d4323da28db232cdb5483",
+        "9f3e300b5535c1493ac01b1fd783204652d9791f"
+      ],
+      "bytes": 56850
+    },
+    "libgcc.a": {
+      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libgcc.a",
+      "sha256": "113017e65bddc224501a67188d91a72d6b3a9c2800a0643ccf84016c9698d630",
+      "scope": "Fresh unwind-dw2.o; 407 unmodified installed SDK members explicitly frozen",
+      "changed_member_sha256": "588e7f462093ff5d7bdb1100bfaadef570925ccfa1980ea7b5248c4ea5378303",
+      "installed_sdk_sha256": "0e3e6fcb85dc96548fc6421f0b756c7b55776c360300e83795e6280b3475f2db",
+      "bytes": 8725206
+    },
+    "libouncevk.a": {
+      "path": "/mnt/v/masseffect/me1-sw2/NO-BORRAR/providers/libouncevk.a",
+      "sha256": "5c1406181c27b6abc25d54c26acc05edd13ade85d721557f148623bdb012e6bb",
+      "bytes": 23286852,
+      "source_commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",
+      "recipe": "build/ouncevk/rebuild.py",
+      "scope": "T6101 OunceVK 97d70925d + inflight-32 + [NVK_INFLIGHT] log + SETUP_RING_ENTRY_COUNT=32"
+    }
+  },
+  "build_recipe": "scripts/t3637/build.py",
+  "rebuild_recipe_commit": "27269f451372c3245ba1ea8195eb983d2fc41f78",
+  "build_receipt": {
+    "sha256": "39b6fb831a683b1e2300bf4fc19d0d15fa716ff501bd20efb28bca49220fc100"
+  },
+  "unwinder_tests": {
+    "sha256": "7476c20627c0165ca6331e14102ac9a19a438fd19a33ec581405ba846a8f707d",
+    "commit": "5ba5efde3b08322497d666c17216cbf128882d90",
+    "repeated": false
+  },
+  "pending": [],
+  "full_build": false,
+  "ouncevk_binding": {
+    "sha256": "ef2887f975035c3a5afb380c261fc2c6b41f364b9ee7c9aa88ca3e5badd5dab0",
+    "previous_provider": {
+      "sha256": "1a0e403877203c890f5ee05b30c441f7e3fc143cd7922bc4d1b90a302dfdd437",
+      "bytes": 23261772,
+      "source_commit": "39150df119e7549fcea57f92182952e0b7f3c8d9",
+      "recipe": "build/ouncevk/rebuild.py",
+      "scope": "T4183 OunceVK 20261118 build from release-20261118 with T4181 cache sync and T4183 VA/profile symbols"
+    }
+  }
+}

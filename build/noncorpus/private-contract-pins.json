@@ -1,0 +1,222 @@
+{
+  "units": [
+    {
+      "name": "lift_threads.o",
+      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_threads.o.receipt.json",
+      "reference_receipt_sha256": "ecb1989036382f255359ca5dc92bc4e5b273f4ac6eedf589445fce9294f25d41",
+      "files": [
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_threads.c",
+          "upstream_path": "runtime/switch/source/lift_threads.c",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "c602c947192706a8a080fc5fed24ec41b80ce5f8177dc752f15bda4af2cb9476"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/partial-mode.h",
+          "upstream_path": "runtime/switch/source/partial-mode.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "16786ce949500b745f1c886d4b239c5b9ba69ff5407d94081680960a20b1de24"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_terminal_runtime.h",
+          "upstream_path": "runtime/switch/source/lift_terminal_runtime.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "5e8afe1e8dde9a6a9a5506abbb090877068b309275eb1c5b95e346ad5fc8926b"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/terminal_record.h",
+          "upstream_path": "runtime/switch/source/terminal_record.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "8904dfadbf8d3220947203fcb29786b50d9e9a01e20eea407dec18a5b1ca5b46"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/profiler.h",
+          "upstream_path": "runtime/switch/profiler/profiler.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "433f49f75941f0c57fe2db619c87eedca1dfdf0a81d2f6fda353eafa0bd7b882"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_2c0.h",
+          "upstream_path": "runtime/switch/source/lift_2c0.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "b6d49caa2779753b4ebd0786f3aef5bd4d185b2aa484008c32bad2ea4fb1b890"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_affinity_policy.h",
+          "upstream_path": "runtime/switch/source/lift_affinity_policy.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "b88c601f75cde0028847cab7694ae5ab8be4b3af55cc0d1974d2c74d8c3fbb97"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_thread_cpu_fmt.h",
+          "upstream_path": "runtime/switch/source/lift_thread_cpu_fmt.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "7dca8da127898539a7a9fcd98666b72f2c93469b795677b268c8ac2f4a767136"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/guest_context.h",
+          "upstream_path": "runtime/bare/guest_context.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "e169e474f36e5912a0b8cc39d838542344ade2e80fb5e92374ee5a6443894270"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/guest_context_abi.h",
+          "upstream_path": "runtime/bare/guest_context_abi.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "0cf384106028e72b4c06b0b65e015082295f8e7492ec549593695c8243f89a7c"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_thread_state.h",
+          "upstream_path": "runtime/switch/source/lift_thread_state.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "0e4cada7173da416ac96958dfbbbe04a2cb52ce6a5d2c4afb4acf29749b90a2c"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_sync.h",
+          "upstream_path": "runtime/switch/source/lift_sync.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "bd9540bcbbb1eec2ddb5961193bb56463dcb66089c02869fa778fcea33b9f29a"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_frame_accounting.h",
+          "upstream_path": "runtime/switch/source/lift_frame_accounting.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "420f633a47d7a17c98029a03767e84c58e24795eac37943bd8e77633680bd494"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_service_owner.h",
+          "upstream_path": "runtime/switch/source/lift_service_owner.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "39322d4d41c9f9a7c6bf97684e42ea1889f3301b42362720fc0069b421804f3d"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_wait_graph.h",
+          "upstream_path": "runtime/switch/source/lift_wait_graph.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "eb855127c9b1c66cdf77bacd3276e0c4f46c702ddbbe065b2889f5d122284804"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_diag.h",
+          "upstream_path": "runtime/switch/source/lift_diag.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "c706138a2dff48d5554f5f5f17c99222ebd212bb3aeb6792e4519da3e220aefc"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_wait_profile.h",
+          "upstream_path": "runtime/switch/source/lift_wait_profile.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "d4c7111cb3a8c58e6b3dca65b7dfe28eacdba8d1ece551e9f0750295e25f2faa"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/t3192_join.h",
+          "upstream_path": "runtime/switch/source/t3192_join.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "665b30552e619a4087c00cab1de42335513d404e43b3de1bae0c6a12f176040d"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_audio_timing.h",
+          "upstream_path": "runtime/switch/source/lift_audio_timing.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "acb211d63c0ba0b0d865521261e5c0fb1337c55401889df5ec2ab87d7945c987"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_hle_observer.h",
+          "upstream_path": "runtime/switch/source/lift_hle_observer.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "0e164bbc40d99f41e0092f3a6d1e5e3f6d63eeac7d6902cea9f6b04ac3e2e56e"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_guest_arena.h",
+          "upstream_path": "runtime/switch/source/lift_guest_arena.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "4578bbf0db7907a2262619fa2e4e84969634d596a6c2942edb8059744af60aac"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/lift_joint_capture.h",
+          "upstream_path": "runtime/switch/source/lift_joint_capture.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "3717cd7e5c4cf64d1df7287d576ae0e5ee164c06dac3020ee8abf3c035c7907c"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_threads/t3192_registry.h",
+          "upstream_path": "runtime/switch/source/t3192_registry.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "ef82a103a2da0083e9bebbb4e4e3992fb8063e741c652d088dd73af05e64d982"
+        }
+      ],
+      "trace": 0,
+      "private_quoted_includes": true
+    },
+    {
+      "name": "lift_vc_pthread_stack.o",
+      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_vc_pthread_stack.o.receipt.json",
+      "reference_receipt_sha256": "d25f835c3a99aa525d6d5d6e9e2d02914d406793c02cbe6ad6cc77418f509f60",
+      "files": [
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_vc_pthread_stack/lift_vc_pthread_stack.c",
+          "upstream_path": "runtime/switch/source/lift_vc_pthread_stack.c",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "bd7c6eba2cc9f6151ed4e62acf392432c19fe95dd5859187b011b3a6b11c5b79"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_vc_pthread_stack/lift_frame_accounting.h",
+          "upstream_path": "runtime/switch/source/lift_frame_accounting.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "420f633a47d7a17c98029a03767e84c58e24795eac37943bd8e77633680bd494"
+        }
+      ],
+      "trace": 0,
+      "private_quoted_includes": true
+    },
+    {
+      "name": "lift_calibration.o",
+      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3179/lift_calibration.o.receipt.json",
+      "reference_receipt_sha256": "99f45507c8dc0b5c2e18130db31d0de5bd3d481abe9151837f159cca2af10b26",
+      "files": [
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_calibration/lift_calibration.c",
+          "upstream_path": "runtime/switch/source/lift_calibration.c",
+          "commit": "74a4f16aaecb601c365e3b412446fa0b5e565aa1",
+          "sha256": "88fa5beed81617f5402cdf21bb27be2744bb239ad2d996d31352b5b760714619"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_calibration/lift_calibration.h",
+          "upstream_path": "runtime/switch/source/lift_calibration.h",
+          "commit": "74a4f16aaecb601c365e3b412446fa0b5e565aa1",
+          "sha256": "468d39c4291a225c4e3248155c02f6e1f8bd590d98030a163ce6fcfc8406c301"
+        }
+      ],
+      "trace": 1,
+      "private_quoted_includes": true
+    },
+    {
+      "name": "lift_2c0.o",
+      "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3192-build/lift_2c0.o.receipt.json",
+      "reference_receipt_sha256": "7b65049bedf0aa3026d5eb929900a3ea6986fd475df1db5e3ce1463040e4f8b0",
+      "files": [
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_2c0/lift_2c0.c",
+          "upstream_path": "runtime/switch/source/lift_2c0.c",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "be4b7a6d2a5dcb90ab9973c5987fbe393eb4272609d6a84256ce4e816947173e"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_2c0/lift_2c0.h",
+          "upstream_path": "runtime/switch/source/lift_2c0.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "b6d49caa2779753b4ebd0786f3aef5bd4d185b2aa484008c32bad2ea4fb1b890"
+        },
+        {
+          "path": "runtime/switch/source/selected/t3666/lift_2c0/lift_affinity_policy.h",
+          "upstream_path": "runtime/switch/source/lift_affinity_policy.h",
+          "commit": "a3ea225993a167e599244c1c30b05b4ed867bc50",
+          "sha256": "b88c601f75cde0028847cab7694ae5ab8be4b3af55cc0d1974d2c74d8c3fbb97"
+        }
+      ],
+      "trace": 0,
+      "private_quoted_includes": true
+    }
+  ],
+  "shared_headers_modified": false,
+  "shared_joint_event_done_preserved": true
+}

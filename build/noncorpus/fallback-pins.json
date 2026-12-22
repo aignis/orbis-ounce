@@ -1,0 +1,55 @@
+{
+  "task": "T3650",
+  "recommendation": "T3646",
+  "files": [
+    {
+      "path": "renderer/base133/fallback-f952/video_core/amdgpu/pm4_cmds.h",
+      "sha256": "51cf906fd4b552cb3d05b444bc0fa12803773f11b2987f9ab245e0338e97a85e",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/video_core/amdgpu/pm4_cmds.h",
+      "upstream_blob": "abf58ad897daeed2bc9226e8ea81850dd2523b0d",
+      "license_preserved": true
+    },
+    {
+      "path": "renderer/base133/fallback-f952/video_core/amdgpu/pm4_opcodes.h",
+      "sha256": "a71baef526b8051cb38fb89438c79a70a3e055ad0810a48bef0873e7d5274152",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/video_core/amdgpu/pm4_opcodes.h",
+      "upstream_blob": "4a5f2be4e12aa3afdd89fa51bc280a0763a15012",
+      "license_preserved": true
+    },
+    {
+      "path": "renderer/base133/fallback-f952/common/uint128.h",
+      "sha256": "c9c9db2b0b619da394e9f9f3c5c8f30607c9fc455d88a5258498a773b3d1f44b",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/common/uint128.h",
+      "upstream_blob": "77c4a271d6e106072b5586a9977ab976c2c98575",
+      "license_preserved": true
+    },
+    {
+      "path": "renderer/base133/fallback-f952/video_core/buffer_cache/memory_tracker.h",
+      "sha256": "dc9b27baee79fc3544f71684c118989d5df4899d8c78741cfa649a5638abdecc",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/video_core/buffer_cache/memory_tracker.h",
+      "upstream_blob": "a093be8dd4ba74946f132a43fc4d4f3b3e5f47f1",
+      "license_preserved": true
+    },
+    {
+      "path": "renderer/base133/fallback-f952/video_core/buffer_cache/region_manager.h",
+      "sha256": "5fc52d6b9c62134a9c19013fc651c803c246bdc7ab9e058cc788be8db1d157fa",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/video_core/buffer_cache/region_manager.h",
+      "upstream_blob": "742268753999f236b47ad33aedadeff37a6203af",
+      "license_preserved": true
+    },
+    {
+      "path": "renderer/base133/fallback-f952/common/adaptive_mutex.h",
+      "sha256": "922ae9defd9da0cfb09deb9c5b918c31d895fab57deb9b29cab57a537e2db576",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/common/adaptive_mutex.h",
+      "upstream_blob": "bdc10b9966fc961b516964e77acf1ef5685eb0a3",
+      "license_preserved": true
+    }
+  ],
+  "scope": "Exact six-header final fallback for the two unresolved translation units. Existing include order, defines, injection and providers unchanged."
+}

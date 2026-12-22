@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "path": "renderer/base133/base/common/scope_exit.h",
+      "sha256": "268ee463a3511bd4f8dcc8d6428f059d17737b5f0b28e3ac13cda73369c14fa3",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/common/scope_exit.h",
+      "upstream_blob": "e8c70903111b26c888461cff9e459daa272b4e73",
+      "basis": "Exact committed fallback header from the selected upstream source root; source root present in T3602 effective command"
+    },
+    {
+      "path": "renderer/base133/base/core/platform.h",
+      "sha256": "c098adc0f58c86d78ab64dcaecc278cbafb36071a9432d00876fd1c4395605f3",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/core/platform.h",
+      "upstream_blob": "bdb50701bf28621938df4b5a7a0cd1044850f32d",
+      "basis": "Exact committed fallback header from the selected upstream source root; source root present in T3602 effective command"
+    },
+    {
+      "path": "renderer/base133/base/video_core/renderer_vulkan/vk_shader_hle.h",
+      "sha256": "b1f4e6e5ae888705a382415cf2c10374aa73b90408b951fdd9a624eadbe6d9c1",
+      "upstream_commit": "f952ac205b8b31f52e47c37a15e0b22b9558f2aa",
+      "upstream_path": "src/video_core/renderer_vulkan/vk_shader_hle.h",
+      "upstream_blob": "393ef29cc9278f9746214d09575753747f771d2d",
+      "basis": "Exact committed fallback header from the selected upstream source root; source root present in T3602 effective command"
+    },
+    {
+      "path": "third_party/noncorpus/generated/host-shaders/include/video_core/host_shaders/fault_buffer_process_comp.h",
+      "sha256": "8cf499006550c62beb498ff1f5f8ba452b64c512c40bb7a387fda011dc4cc55e",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/src/video_core/host_shaders/include/video_core/host_shaders/fault_buffer_process_comp.h",
+      "selected_git": null,
+      "selected_control_archive_sha256": "b4f1e59da5616abdd3db8c703cdae129618f020196ba68ffb7bb4c58c87b5d04",
+      "control_member": "src__video_core__buffer_cache__fault_manager.cpp.o",
+      "control_member_sha256": "8eda2c49debd56b8929b7ab09e8991832bf306581588cc9ae16ff34e3cb77e40",
+      "embedded_shader_bytes": 1006,
+      "embedded_shader_sha256": "11d9a833980058a009ee48cd428fb8f75b6e323857895c41080d17cac50d15cf",
+      "embedded_shader_identical": true
+    },
+    {
+      "path": "third_party/noncorpus/generated/host-shaders/include/video_core/host_shaders/tiling_comp.h",
+      "sha256": "aa3f8885fc7f74eef2abb01289637627ac96a738a54d52a8cadb37a4af616405",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/src/video_core/host_shaders/include/video_core/host_shaders/tiling_comp.h",
+      "selected_git": {
+        "commit": "8d73a6c6d2eb1a9baa54eedb59288c86528b81f9",
+        "path": "renderer/switch_videocore/nro32/include/video_core/host_shaders/tiling_comp.h"
+      },
+      "selected_control_archive_sha256": "b4f1e59da5616abdd3db8c703cdae129618f020196ba68ffb7bb4c58c87b5d04",
+      "control_member": "src__video_core__texture_cache__tile_manager.cpp.o",
+      "control_member_sha256": "0c7a616d5d8b0bb5f8df5c32d248a1aa1ef7f408675e6307a78183803078698d",
+      "embedded_shader_bytes": 15331,
+      "embedded_shader_sha256": "5979d7f6692dcff8849e633656f6c91e815f89c1de440ae08c28042ddcbc18d1",
+      "embedded_shader_identical": true
+    }
+  ],
+  "regenerated": false,
+  "substituted_versions": false
+}

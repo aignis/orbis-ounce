@@ -1,0 +1,188 @@
+[
+  {
+    "name": "r0v3_capture",
+    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3224/switch/r0v3_capture.o.receipt.json",
+    "files": [
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t2736/capture.cpp",
+        "sha256": "b047d742e04d7a9ac2dad8137a46d6194f309c02428924a3bcf021df1a5aade4",
+        "upstream": "runtime/switch/source/t2736/capture.cpp",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t8_guest_memory.h",
+        "sha256": "a872a75b814d3313946e7f52de0e4c885a4375cf248635e3e9a5c319c879541b",
+        "upstream": "renderer/base133/layers/02/t8_guest_memory.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3077_admission.h",
+        "sha256": "93c2ed38e4a89b2f2efe08cf5c3a31e84558d54a5dbed36610ad1ea6699e564e",
+        "upstream": "renderer/base133/layers/01/t3077_admission.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t2736_hooks.h",
+        "sha256": "e164c9d8d5b31aab356fd4bfeb6890fb7250996bab49b77cfa0d465518ad7f42",
+        "upstream": "renderer/base133/layers/01/t2736_hooks.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/lift_videocore_abi.h",
+        "sha256": "17bb494f6ad58ef4ed5330e99f8784d091f4faeb4a64e1577e8bfa1f7cb69c6f",
+        "upstream": "renderer/base133/layers/01/lift_videocore_abi.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3018_profile.h",
+        "sha256": "d104264da0229ab4696de9fd06bcbb61088bd4b72d78de8e7a2d8e71bc5f0f80",
+        "upstream": "renderer/base133/layers/01/t3018_profile.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3039_sample.h",
+        "sha256": "cb9efa132ed0dbe4e0beee7b702fd085be33443cf9649775f3dba1362fbc0151",
+        "upstream": "renderer/base133/layers/01/t3039_sample.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3157_hooks.h",
+        "sha256": "89270fcbf6d3c5d10d879d66da72d05b8affcb977116934361f817e3f0eb1287",
+        "upstream": "renderer/base133/layers/01/t3157_hooks.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3157_accounting.h",
+        "sha256": "787fe83e9e3056047a26c171dcf3909172ab719a48d07d3279073fae2ef0d0d1",
+        "upstream": "renderer/base133/layers/01/t3157_accounting.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3116_segments.h",
+        "sha256": "d06b37e422d67057423e4dc8de805629ec7fc86e59124be91a483667d5e329ad",
+        "upstream": "renderer/base133/layers/01/t3116_segments.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t3147_capture.h",
+        "sha256": "580c23f88c68a911d6b0b2e1a50dae678b75cdaad7dde1dc4c2b0b2f900cad12",
+        "upstream": "renderer/base133/layers/01/t3147_capture.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/lift_joint_capture.h",
+        "sha256": "3717cd7e5c4cf64d1df7287d576ae0e5ee164c06dac3020ee8abf3c035c7907c",
+        "upstream": "runtime/switch/source/lift_joint_capture.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/lift_capture_context.h",
+        "sha256": "20fd9ada8b4b24b31ebf467b44af92f88942e984b6869a5eb5c9d8ac4d83d995",
+        "upstream": "runtime/switch/source/lift_capture_context.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/lift_capture_exit.h",
+        "sha256": "a36baab58110d90fa2dfeee79fb51850a98b2fd4f96a05429efe35a87912f16c",
+        "upstream": "runtime/switch/source/lift_capture_exit.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/r0v3_capture/t2736/v2_primitives.h",
+        "sha256": "4593b9f3820c1c1b8007d60b7657ef511a82326b3431d024a157fae44eb498d3",
+        "upstream": "runtime/switch/source/t2736/v2_primitives.h",
+        "commit": "034781d134d53df15a88cfded2477379a4748428"
+      }
+    ]
+  },
+  {
+    "name": "t3187_frame",
+    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3228/t3187_frame.o.receipt.json",
+    "files": [
+      {
+        "path": "runtime/switch/source/selected/t3670/t3187_frame/t3187_frame.cpp",
+        "sha256": "c555490ab63fbe4476710c44b8ec034afa3460ed7cd07e687c712b3b1321380b",
+        "upstream": "runtime/switch/source/t3187_frame.cpp",
+        "commit": "bbdcfd6ef2e023b0c0def34485dee47c5422ace9"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3187_frame/t8_guest_memory.h",
+        "sha256": "a872a75b814d3313946e7f52de0e4c885a4375cf248635e3e9a5c319c879541b",
+        "upstream": "renderer/base133/layers/02/t8_guest_memory.h",
+        "commit": "bbdcfd6ef2e023b0c0def34485dee47c5422ace9"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3187_frame/lift_capture_exit.h",
+        "sha256": "a36baab58110d90fa2dfeee79fb51850a98b2fd4f96a05429efe35a87912f16c",
+        "upstream": "runtime/switch/source/lift_capture_exit.h",
+        "commit": "bbdcfd6ef2e023b0c0def34485dee47c5422ace9"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3187_frame/t3187_ledger.h",
+        "sha256": "36a9023e7b83896a682613e77c15f99550e10f26a34214ba354146137ce8031e",
+        "upstream": "runtime/switch/source/t3187_ledger.h",
+        "commit": "bbdcfd6ef2e023b0c0def34485dee47c5422ace9"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3187_frame/lift_frame_accounting.h",
+        "sha256": "420f633a47d7a17c98029a03767e84c58e24795eac37943bd8e77633680bd494",
+        "upstream": "runtime/switch/source/lift_frame_accounting.h",
+        "commit": "bbdcfd6ef2e023b0c0def34485dee47c5422ace9"
+      }
+    ]
+  },
+  {
+    "name": "t3161_joint",
+    "reference_receipt": "/mnt/v/masseffect/me1-sw2/out/t3216/t3161_joint.o.receipt.json",
+    "files": [
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/t3161_joint.cpp",
+        "sha256": "4d86aadabd8879806adf0876aad158af9a6a241e7e4ab66f236556ed883e0c56",
+        "upstream": "runtime/switch/source/t3161_joint.cpp",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/t8_guest_memory.h",
+        "sha256": "a872a75b814d3313946e7f52de0e4c885a4375cf248635e3e9a5c319c879541b",
+        "upstream": "renderer/base133/layers/02/t8_guest_memory.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/lift_capture_context.h",
+        "sha256": "20fd9ada8b4b24b31ebf467b44af92f88942e984b6869a5eb5c9d8ac4d83d995",
+        "upstream": "runtime/switch/source/lift_capture_context.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/lift_capture_exit.h",
+        "sha256": "a36baab58110d90fa2dfeee79fb51850a98b2fd4f96a05429efe35a87912f16c",
+        "upstream": "runtime/switch/source/lift_capture_exit.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/lift_frame_accounting.h",
+        "sha256": "bcb2eab0f347b04b13f4589d0c7ee649ae0c274215e0ba1ab853a057a25f421a",
+        "upstream": "runtime/switch/source/lift_frame_accounting.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/t3161_joint.h",
+        "sha256": "f2cab5cc2eb796df80ac86c4cd2bb454743576e6ec10ed8bd41dbb2bb1bcb568",
+        "upstream": "runtime/switch/source/t3161_joint.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/lift_joint_capture.h",
+        "sha256": "3717cd7e5c4cf64d1df7287d576ae0e5ee164c06dac3020ee8abf3c035c7907c",
+        "upstream": "runtime/switch/source/lift_joint_capture.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      },
+      {
+        "path": "runtime/switch/source/selected/t3670/t3161_joint/lift_vc_profile.h",
+        "sha256": "53c47a2aa06a9f4ace87f8c78d32a745c8261829c1d3c4d3d3553c1654631817",
+        "upstream": "runtime/switch/source/lift_vc_profile.h",
+        "commit": "2dcb7b4b54d526ffb22e112ff700e5763982fc05"
+      }
+    ]
+  }
+]

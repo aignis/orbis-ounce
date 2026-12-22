@@ -1,0 +1,6 @@
+
+# T3624 preserve recovered auxiliary source hashes
+lift_trace_capture.c -text
+lift_trace_capture.h -text
+lift_trace_capture_switch.c -text
+lift_scene_switch.c -text

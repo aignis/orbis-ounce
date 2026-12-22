@@ -1,0 +1,53 @@
+{
+  "status": "PASS_OUNCEVK_BINDING_ONLY",
+  "provider": {
+    "path": "/mnt/v/masseffect/me1-sw2/out/ouncevk-97d70925d/driver/lib/libouncevk.a",
+    "sha256": "59d4bbd9200d7ab43ec8f7c9c4d28ac62d7979c5f1e0ef55e5e204b8f87c1e11",
+    "bytes": 23263500,
+    "source_commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",
+    "recipe": "build/ouncevk/rebuild.py",
+    "scope": "T5302 OunceVK 97d70925d (20261123.1) + 4 ME1 patches; fresh cache identity"
+  },
+  "cache_identity": {
+    "config": {
+      "mesa_source_commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",
+      "MESA_GIT_SHA1": " (git-63a89822e7)",
+      "NVK_HORIZON_BUILD_STAMP": "1797428516756851825",
+      "evidence": "Freshly generated during T5302 build from 63a89822e7b2c4ea9100a9363c7993984dbe27a0"
+    },
+    "generated": {
+      "src/git_sha1.h": {
+        "content": "#define MESA_GIT_SHA1 \" (git-63a89822e7)\"",
+        "sha256": "4ce10e56b3881b054391a03887859f96ec9990df974ebc17e4c7564b114a1b68"
+      },
+      "src/nouveau/vulkan/nvk_horizon_build_stamp.h": {
+        "content": "#define NVK_HORIZON_BUILD_STAMP \"1797428516756851825\"\n",
+        "sha256": "cf1fcdec6bb8fe483b62a03a2fe9cc5ad89921af0fe25743ca5f3f34a306a56d"
+      }
+    },
+    "source_blobs_modified": false,
+    "build_graph_pinned": false
+  },
+  "build_result": {
+    "commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",
+    "library_sha256": "59d4bbd9200d7ab43ec8f7c9c4d28ac62d7979c5f1e0ef55e5e204b8f87c1e11",
+    "library_bytes": 23263500,
+    "seconds": 319.03000593185425,
+    "exports_identical": false,
+    "git_sha1": "#define MESA_GIT_SHA1 \" (git-63a89822e7)\"",
+    "old_git_sha1": "#define MESA_GIT_SHA1 \" (git-a904c24b81)\"",
+    "limits": [
+      "SDK pinned by bytes; SDK source commit unavailable",
+      "Host generators rebuilt from the declared driver commit; system LLVM and SDK retained by hash"
+    ]
+  },
+  "artifacts": {
+    "result.json": "575779a490439626ff3fbbe1422aefd06bfc2d17c1ec86e8689f76f9958707f4",
+    "compile-receipts.json": "194e340a3f3225c43fa3f131bdaf5ca9fa7aeabee93bc5b1122b749108df8caa",
+    "sources.json": "e1d1636baa5df975e25dc99e6c4c35e1f46d0d805a0159f47750bbf6b0d588ac",
+    "inputs.json": "1a0cf15064d3415e6bd41867fac936cea530b07b5f579ef2f32397d998dc0e0c",
+    "commands.json": "687d43d881570ac55131e3a5afc5a2aa58a151716b1a6936cd24d4ef05db455c",
+    "exports.json": "bf1c48aa964c6d460367c1708a62d4ae1164c922a883c11f008b0806aa8a100e",
+    "cache-contract.json": "9ca1aac50041eb60f7b72beed006346c1893ad6164a5a3e60e8152c617e24b15"
+  }
+}

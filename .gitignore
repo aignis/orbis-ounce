@@ -1,0 +1,41 @@
+# Build outputs & binaries
+out/
+dist/
+build/out/
+*.nro
+*.elf
+*.bin
+*.map
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# Game assets & dumps (never commit)
+*.pkg
+*.xxx
+*.tfc
+*.pcc
+*.upk
+*.prx
+*.sprx
+*.sfo
+*.bik
+*.at9
+*.wav
+*.isb
+*.sav
+
+# Profiling & temp
+*.profdata
+*.profraw
+*.gcda
+*.gcno
+*.log
+*.partial
+__pycache__/
+*.pyc
+.relevo/
+.DS_Store
+Thumbs.db

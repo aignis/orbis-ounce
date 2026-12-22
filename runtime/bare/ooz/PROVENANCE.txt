@@ -1,0 +1,1 @@
+Copied from https://github.com/powzix/ooz (GPL-3.0), kraken.cpp lines 1-4151 (decoder only, CLI removed). stdafx.h here is our portable replacement.

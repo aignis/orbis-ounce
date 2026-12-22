@@ -1,0 +1,4 @@
+build/
+*.nso
+*.elf
+*.map

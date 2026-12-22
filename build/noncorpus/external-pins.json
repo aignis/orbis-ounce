@@ -1,0 +1,2330 @@
+{
+  "upstream_pins": {
+    "glslang": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+    "sirit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+    "spdlog": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+    "miniz": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+    "SPIRV-Headers": "2acb319af38d43be3ea76bfabf3998e5281d8d12"
+  },
+  "files": [
+    {
+      "path": "third_party/noncorpus/glslang/LICENSE.txt",
+      "sha256": "adb783e734e906d1f46db5df29991dbde84bdb0ceab502ac2febb44fe3c2b5f4",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "LICENSE.txt"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/CInterface/spirv_c_interface.cpp",
+      "sha256": "9d0fe5d27fe206996582346449987feebc51b8e29266ca78244d1000435cd2e3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/CInterface/spirv_c_interface.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.AMD.h",
+      "sha256": "28b306c7d15734d5e91ea771118beb70009a8469d97333964a3f50fb4a877a42",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.AMD.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.ARM.h",
+      "sha256": "68ed4ff2826d5797c9cf39597cc56bf63039f4bb766c6432add016b62e40fb47",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.ARM.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.EXT.h",
+      "sha256": "52158b42204ceb9ed46dfd59b68a83fbba2e689d87dc976a6cdb0c570ab3f57d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.EXT.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.KHR.h",
+      "sha256": "4e5557bde001b22c445cad8892be1f5494295b66a8f90f45c7643d6a0029604d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.KHR.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.NV.h",
+      "sha256": "339a9b177a55f07fb1227718720009927ab9281aeec6aa17a3380db4fb044bdd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.NV.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.ext.QCOM.h",
+      "sha256": "f3d18848447c537f5357976a20079df3fd1dbc56da672a78b035adeab7bc7f64",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.ext.QCOM.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GLSL.std.450.h",
+      "sha256": "5624630f79e4ca38e51c1bec8d8eb835ab4784cfcbd4930ef88cc507f2e4551b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GLSL.std.450.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GlslangToSpv.cpp",
+      "sha256": "d2ec85638e27635268ea8495716a83e02b82ef4effe0847954346a2acb3c211b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GlslangToSpv.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/GlslangToSpv.h",
+      "sha256": "f8285c9ac1e62bc4d74e03f69a5577f2d71c7bcbc78b3d9c27de5e23ccca4fc6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/GlslangToSpv.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/InReadableOrder.cpp",
+      "sha256": "b61abd1ff35717a55eeb0a76541ca90bcb2d745b11f7c214c15a87b81f1571f3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/InReadableOrder.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/Logger.cpp",
+      "sha256": "86719c99fc5b248601cbff0e444c22c6b0be7b8a7165858785af9db9ed27dd22",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/Logger.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/Logger.h",
+      "sha256": "0a6a1f0a8c50e8dabb01e0d5c4047e3d0976d3a5a968e26a03224c882d40664f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/Logger.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/NonSemanticDebugPrintf.h",
+      "sha256": "df2648aced548b7f72a95420406ebe54ad9c6b459c67a5f5222a769ca0c0ca8a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/NonSemanticDebugPrintf.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/NonSemanticShaderDebugInfo100.h",
+      "sha256": "10cd22eb1eac70cb4eb79cc47eb6bea909f7b0bc7c08836701067f08f0778372",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/NonSemanticShaderDebugInfo100.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SPVRemapper.h",
+      "sha256": "c0f66790bc85f657a711938e3e37e94ad95de917a6dbbf70c302ada4ca55d61e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SPVRemapper.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SpvBuilder.cpp",
+      "sha256": "bc588c859f00f246f0c657a70f466e690a5ca6b13b212c2a1dd6b4e14d1a7918",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SpvBuilder.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SpvBuilder.h",
+      "sha256": "6c5b0350c0245f7f1690ff9a28a188ef5bffed8dcc08289693ac7782a9c85035",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SpvBuilder.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SpvPostProcess.cpp",
+      "sha256": "0646e939326e7724e239808d7eb92e98944e2b57e165b6f0b6e3024f294b4df2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SpvPostProcess.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SpvTools.cpp",
+      "sha256": "2f70cbe9ff799b7195bcb6945e5dc21e6039dd9d0a5d7533a043f10ae75595c7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SpvTools.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/SpvTools.h",
+      "sha256": "4016a66e43c6d016b28393f8eec85cccf69311900b719ac093239cb10954e745",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/SpvTools.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/bitutils.h",
+      "sha256": "82df79b2b848b2aa86cd7f973a7bb076eb4ba4db21a6abe5aca35baf6488bd31",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/bitutils.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/disassemble.cpp",
+      "sha256": "4907cc1fba42de184649ee3ffa54af6ab7dd335908c8bc465d35680dd47f4f5a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/disassemble.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/disassemble.h",
+      "sha256": "eac9c7213408196d29fed8517fb97515411e8a2eed2880daafb75bfce578eb1c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/disassemble.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/doc.cpp",
+      "sha256": "b80d3e434166e058e5bbdac598777dc8d4177323943fa9684e9541ffeee206a0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/doc.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/doc.h",
+      "sha256": "76df7e02a2007348bc7bb82e1bcc7520adcbab6f530ad5e32382f993ef48bfb6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/doc.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/hex_float.h",
+      "sha256": "6cfa79dbad6a395b96b75f70a73eac5df03f06b9c7579af8d6029da6bb10b055",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/hex_float.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/spirv.hpp",
+      "sha256": "d902194101b26d97a2733affe6cf261aebbbb60c8fae63a247265d25ecd93955",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/spirv.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/SPIRV/spvIR.h",
+      "sha256": "50dab38a6b750971b5719857a8b04fd005d81e5700aeb5e3367ac0e8c2ee0178",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "SPIRV/spvIR.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/StandAlone/DirStackFileIncluder.h",
+      "sha256": "3cc6be9c97c543f8f60d5ba191e8db43d5afe9863f3ed9ef2602a150f45c5134",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "StandAlone/DirStackFileIncluder.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/StandAlone/Worklist.h",
+      "sha256": "f010800b4bf21e0f0606c6aa3fe838eeeb1e1f822d1d835ea25f0708d1a10193",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "StandAlone/Worklist.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/bar.h",
+      "sha256": "f9f528163ce320c516348a8a16fba526d8eb35499a9739e1b60db29fd8fd24e1",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/bar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/foo.h",
+      "sha256": "328a6243e61129d1116062a57bbc865dec68f6aa8106123a1ff6010c0240c81d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/foo.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/i1.h",
+      "sha256": "c6fb6b4fe706be1b25b6a7aadf8a0f58f729a0a63500db1d03905b35640ef90f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/i1.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/badInc.h",
+      "sha256": "c4b81f91e2b1aa92c4524477decfc91e8fb1c79a7f851c7de0f538dfd58feede",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/badInc.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/bar.h",
+      "sha256": "d402c20b9a39e5a12d786d900b194f568e64076a16f98921bff4a351128aa339",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/bar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/foo.h",
+      "sha256": "7a9d7c42afe841adb4cd96c16660fa3ee2dc9df8c3973f6d24996cc1473ef801",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/foo.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path1/bar.h",
+      "sha256": "cc233668db0bb7aebb7fd5ce02812a1e996291264e2118deab258bc3408149a5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path1/bar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path1/local.h",
+      "sha256": "c8737cfe9c3f393cdcd8c308024978806d0791ca715cf86e52c0ecf4310ab678",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path1/local.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path1/notHere.h",
+      "sha256": "c11ea5bdbd343d607a2f33f4619e5701016da1cde94beffb10d692b6f29caba2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path1/notHere.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path2/bar.h",
+      "sha256": "cc233668db0bb7aebb7fd5ce02812a1e996291264e2118deab258bc3408149a5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path2/bar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path2/notHere.h",
+      "sha256": "0311ddf3510bbc269e069464e326cebe4ca65c34bc7bcb2419b5702ffe724838",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path2/notHere.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc1/path2/remote.h",
+      "sha256": "7c9b57c5cd2e1c519b902eded1adf8905c4e4ee14aef5846a1cc921b5f057947",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc1/path2/remote.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc2/bar.h",
+      "sha256": "4e138d5394c1ccdc4d129300de6054a595da8ada0e2be20bf24ac981a87e3e0d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc2/bar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/inc2/foo.h",
+      "sha256": "b9a1b5497c3a0e1d1ec0c182f38c18a2708378ebae576a6fb4da3c7899be8319",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/inc2/foo.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/parent.h",
+      "sha256": "7786c58bec9226b7988e854767b6d8f1a67402e10e5efda30c6fabe61786c44d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/parent.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/Test/spv.debuginfo.include.glsl.h",
+      "sha256": "40ba7ac9424831190cf3ce7a6b2e70470ef5ade8d500672dc5996c744a305a85",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "Test/spv.debuginfo.include.glsl.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/CInterface/glslang_c_interface.cpp",
+      "sha256": "5e0a78e5b4b0bcd399f693b47b7f3a37c70d40ebf8b9f95f4ec11074e14c5488",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/CInterface/glslang_c_interface.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/GenericCodeGen/CodeGen.cpp",
+      "sha256": "aa12d225b9af8749f8504821c59a3ef34358409b7ae62cb81851a024a6b94a65",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/GenericCodeGen/CodeGen.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/GenericCodeGen/Link.cpp",
+      "sha256": "9673b7cb23a15be82fe54d3ae2f5b7b031603110f4cbb183b8e352d93270b2bd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/GenericCodeGen/Link.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslAttributes.h",
+      "sha256": "94a28534961e659d0f5514cf3b98656f0a85ee1f563b98d038538ab305c203c5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslAttributes.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslGrammar.h",
+      "sha256": "4da3c69880804ed5911c2931132d1d62129ae5837df6a5a6a022bc1f90944df0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslGrammar.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslOpMap.h",
+      "sha256": "896cad548a57e96340550e368d878e98a96db2e2d88e887874bb74fddb0911a9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslOpMap.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslParseHelper.h",
+      "sha256": "f313df5918c7df68a06263d3205fbe85a6453a7c064d55f6eae5cebca4cc4885",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslParseHelper.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslParseables.h",
+      "sha256": "3220743695faf837f90a0edd22dd7f986838e506b651883676c024a81207a54e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslParseables.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslScanContext.h",
+      "sha256": "7aa2a5ce7d26357030b456ec5cccc78263575d6975fadf81c6819a5b3844a4ab",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslScanContext.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslTokenStream.h",
+      "sha256": "2b9bdd2a57d7b63adc127bca36a9bc77e61c8c9dc8256f449a132f55aed47df1",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslTokenStream.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/hlslTokens.h",
+      "sha256": "4f2ff3a7e2b9f0087a86e2914b0d8cf8a5e477ff91d8e07fb25471a7cf73cb79",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/hlslTokens.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/HLSL/pch.h",
+      "sha256": "2482840ce912d58ef94c2fbe11b8dadefea04ee10e91d0a234fde767e81eb4a8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/HLSL/pch.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/BaseTypes.h",
+      "sha256": "3c6b8a63e12f4ef654aeb24f02c07d3447e9901940a7c0971571273bebb31831",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/BaseTypes.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/Common.h",
+      "sha256": "9fabe3a6436367346ce6848f614cb45cbd5311ad2ce0b428ea645049c70ddbd5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/Common.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/ConstantUnion.h",
+      "sha256": "e81561a9a36ba6529772b5efad4c9488436cea1631282d6f82de1800a15be78c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/ConstantUnion.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/InfoSink.h",
+      "sha256": "aea60072e044166fdc400693519886baf5c8a218858e4337b442cb78ddf4f18e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/InfoSink.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/InitializeGlobals.h",
+      "sha256": "eeac08283179fff8fb2e17ee26d1b7dc97c11b7d3d98d839787258b01436f0f9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/InitializeGlobals.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/PoolAlloc.h",
+      "sha256": "731661200145ddec738e0d509f7c609ca8fd55557b76b83445e4ace9384e7282",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/PoolAlloc.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/ResourceLimits.h",
+      "sha256": "a8b162ebbbf953334ee86464c5020bb606be7def97e2bc2edc7dbb435c9560af",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/ResourceLimits.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/ShHandle.h",
+      "sha256": "6ce947e0b96b5bfcc2d5e7534cde20dcd8d989ddadebbff9a2c333d30d5e3b0e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/ShHandle.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/SpirvIntrinsics.h",
+      "sha256": "f80e06dfee3ee720e17572b35886e85d0b5e457851ca918185d7d4d3cb0df9f5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/SpirvIntrinsics.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/Types.h",
+      "sha256": "66365720bff05fd38ae8865b47a16c91d4d4860d179efd2fb934c67b973bcf99",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/Types.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/arrays.h",
+      "sha256": "499b9976d718e2c9fc89c632eefaee212b64e89ae23a7dc7b2f75e0132742b43",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/arrays.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/glslang_c_interface.h",
+      "sha256": "7826cf1bed2b1ba80272c50218461489270e2bf49478aa5038277387543537e9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/glslang_c_interface.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/glslang_c_shader_types.h",
+      "sha256": "910bb901ffad559a62d77081273d2d7d6caabc8aa8a5c1275046c82412472fed",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/glslang_c_shader_types.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/intermediate.h",
+      "sha256": "a0a686ab3e8339a4d447eb49681344cdfd0ae0fb804a2821200aecf5560248c8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/intermediate.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Include/visibility.h",
+      "sha256": "21389faded378509bf950fd9630c9cd6acc7e8126f29afafeb06f463dbabd52a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Include/visibility.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Constant.cpp",
+      "sha256": "d5a09f79f64b2fbdf94c9befd62a941f9bab7ea16ccc9cabc54affe27d5c63cc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Constant.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/InfoSink.cpp",
+      "sha256": "9a985aa95af8c21246db0fd3a396764154e7ec4a1608196275def1a78927963c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/InfoSink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Initialize.cpp",
+      "sha256": "e516d2e1f3f11be15767f20337ce24c16d898d0e42be83dedf5bba3e4f0b6b95",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Initialize.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Initialize.h",
+      "sha256": "41644d0782f291d3a4080a1fd5c79f50b3145767c61e2dc2c286a73414107f65",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Initialize.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/IntermTraverse.cpp",
+      "sha256": "3f4e1b844b3458077c53b0e86a26ef7803a3f4498eceb137e0d46238684570a6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/IntermTraverse.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Intermediate.cpp",
+      "sha256": "fb32210b0affc1bc5c07d1a5000f3807425c20c9f3df0b08bf77e5b935886020",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Intermediate.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/LiveTraverser.h",
+      "sha256": "8fcc2cf8a6fb490049a45cc7ae35420ebb21663ee294663c8b4c6f3898d629ae",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/LiveTraverser.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/ParseContextBase.cpp",
+      "sha256": "b76c98e688cb0bb710bdb63dfb0b08f785f9e05b68ba75baae97b08ce4345797",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/ParseContextBase.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/ParseHelper.cpp",
+      "sha256": "c5e2609dd4b97cc24d20d85720f6ead11e524d11a5c3c75bc2f6387c8925e794",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/ParseHelper.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/ParseHelper.h",
+      "sha256": "7500c0c6772c103509bf7dbf293c1c1731f4b9e06d8c757da89714c32ec924ef",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/ParseHelper.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/PoolAlloc.cpp",
+      "sha256": "9eba9c5fa4f46b875568a6b5e9805a4fca5b53ba74aceed1337d1db3739b3a4d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/PoolAlloc.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/RemoveTree.cpp",
+      "sha256": "49a63761b9ce172e958c63f9de69147b05041888b6584a46f9ed7a9e03937697",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/RemoveTree.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/RemoveTree.h",
+      "sha256": "6dce992fb1571f40c4142c62e5eb8f134fe48528cdfc042a87e6f7aa1bdf418a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/RemoveTree.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Scan.cpp",
+      "sha256": "879272c2f1152f0eadb2b96674b2a9f7f1bef040d96bdd763b06d54e22d14cc3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Scan.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Scan.h",
+      "sha256": "d0862d8bf5ffc9cce435f18b5135883dda3b15e104729d7e4b2e9ac14d1d25ca",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Scan.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/ScanContext.h",
+      "sha256": "734d90d588fb4810bddaddd4e4571cec491688296f46eae5269975d066260759",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/ScanContext.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/ShaderLang.cpp",
+      "sha256": "83104c2075d163371efe0a646bdbae72b7c311beb405c1c64dde3befa43c369e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/ShaderLang.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/SpirvIntrinsics.cpp",
+      "sha256": "0ae0548b38780d97438083bbc571c2212a3ba9d677f62d60bf2c5548727f0135",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/SpirvIntrinsics.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/SymbolTable.cpp",
+      "sha256": "486716d04dd703d2c099374a960563257ce6a61039100764849a075d333ddef4",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/SymbolTable.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/SymbolTable.h",
+      "sha256": "3f97c76e254649701599ac4a3381c24ac7416fdae9d0a0ac39f15b207a394db4",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/SymbolTable.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Versions.cpp",
+      "sha256": "75164d4969073076702c7080a8ebf07e97102b8073dfaf70ddeda0351c5e3dbd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Versions.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/Versions.h",
+      "sha256": "1245439e2f1124845e7fb8a5b693374fa8d98cf583b4bc409fd029578bbcd55e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/Versions.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/attribute.cpp",
+      "sha256": "cf9ccaea3ac0c714efb58a4de30a1662c4206a4b23b82f440b42454b644f6855",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/attribute.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/attribute.h",
+      "sha256": "5e34e8f5937d80bce7eb88e553a0256b3495d40c17decae86778ebc5836d2b39",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/attribute.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/gl_types.h",
+      "sha256": "f5f31cbb457a6ae11eb42dd14773c5ab6d39fe06dc6bbab52df5f663f1c5cdba",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/gl_types.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/glslang_tab.cpp",
+      "sha256": "0ef6cde34b42e5cd3d5b29358a54703a8b436fb0fbb695a3268562aa37336bf5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/glslang_tab.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/glslang_tab.cpp.h",
+      "sha256": "c86745d1a8c0e80bb3d272f88383aa4472f570f83e19227c212a9add97ffedea",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/glslang_tab.cpp.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/intermOut.cpp",
+      "sha256": "9f1941e4f134c92cfde7abf11ed38476f68712ec8aeab88e444a52e93398ca3f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/intermOut.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/iomapper.cpp",
+      "sha256": "1d2ee9772f6a34f1a8cd89e6d61e14d261067003e8bf1f752441802d0d3f2aa2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/iomapper.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/iomapper.h",
+      "sha256": "2b821398566a049c950d40cb48ad5b9b00f61f766d137a669737140c978f4a6e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/iomapper.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/limits.cpp",
+      "sha256": "e1b90c274890e2c9daca2f8985628062f196419de634ad326622fa6a13fb2d9e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/limits.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/linkValidate.cpp",
+      "sha256": "0213c42b9757dd47cd5f751233234f6027803c3fc367e0fb68474750edf539ae",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/linkValidate.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/localintermediate.h",
+      "sha256": "fb70f92cb8ad91aafaa581218cf41fee3414f2c75a4e51afa0b4588e23fba666",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/localintermediate.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/parseConst.cpp",
+      "sha256": "58d56254edc9a8a3155f1ab47cf1892ab9b8130308f457810963929ec074175d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/parseConst.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/parseVersions.h",
+      "sha256": "1fee97bcfe7c95174dfe606e373469941e738b4df7c91a49a3b0b4f3c176d207",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/parseVersions.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/pch.h",
+      "sha256": "c67ca4f0988c3dfb7f805b68e69734d5eabdb038ee4c2645e263d14d69bdbf69",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/pch.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/Pp.cpp",
+      "sha256": "643167091970612c644f475956977ace28bd8630a04fc9d70d5509ac0142b679",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/Pp.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpAtom.cpp",
+      "sha256": "8e4a98e95edf1987f61bef44585cd4fade98132f44300b6d192ffd041e880694",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpAtom.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpContext.cpp",
+      "sha256": "6670a5ef8ce268b8e0af4ba7b72523bd7936a06d469a27b2a73c7c47e7eafb27",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpContext.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpContext.h",
+      "sha256": "669203daa13810b0934225905477a2a73a9f8f0a6d22e9882cb69360f78af66a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpContext.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpScanner.cpp",
+      "sha256": "32705ff46d4280239cdc61c96b2887e4dca66e96fed8521262bdc6a743fb3224",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpScanner.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpTokens.cpp",
+      "sha256": "cc8d0019194b5ed4ca609ad69c3270e70d41705b89cea4cdf43621e7cc0d5eaf",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpTokens.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/preprocessor/PpTokens.h",
+      "sha256": "ca7b6eb90e315180c6fba8914ff710e4ba09a2e6f7dfb63f29cd3492d233f7fc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/preprocessor/PpTokens.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/propagateNoContraction.cpp",
+      "sha256": "c3654bee0d98d86a9eed801c2c744944c8e500d0c31162d94ac0f7a5e24ef37f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/propagateNoContraction.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/propagateNoContraction.h",
+      "sha256": "88163075bf358ca0a98640ae7ee7c3ebe522da8076dcc2dcd3c3ad38cee79250",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/propagateNoContraction.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/reflection.cpp",
+      "sha256": "ee60ea7791f9f52432ac1d2c98df2b07642aab8771ed66e3835972f268535a99",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/reflection.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/reflection.h",
+      "sha256": "5cab11f4aab88ec6f069599a26aef365dbbea7c7bc390cf51dc5070be654c0a9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/reflection.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/MachineIndependent/span.h",
+      "sha256": "0e378a8a47857fcbb2ae96d80fc33143fc1971ec9f3ec622891da6ec802ec1c0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/MachineIndependent/span.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/OSDependent/osinclude.h",
+      "sha256": "e5ce75f34c3c122b437d4e6e360a26268639138a337257a71af5016043cd6fc2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/OSDependent/osinclude.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Public/ResourceLimits.h",
+      "sha256": "addf6ae69ffe48712320011beb8375d3f912461709709e2bad2fe1c8a7b8cda7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Public/ResourceLimits.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Public/ShaderLang.h",
+      "sha256": "3407f364ede4c43deefb37c894ea2322c93efcdda6751d395ae6d02ff3dd37f5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Public/ShaderLang.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/Public/resource_limits_c.h",
+      "sha256": "5ece6b272f3300ce3ff81d3f1e345deebfaa3dfe7e4680a909ce3451b7cc5e32",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/Public/resource_limits_c.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/ResourceLimits/ResourceLimits.cpp",
+      "sha256": "d6c42ce3ee5fc7f9ee8a8870cedbe2ef99f964f0f4df4eb5701b524056a97c63",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/ResourceLimits/ResourceLimits.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/glslang/ResourceLimits/resource_limits_c.cpp",
+      "sha256": "00d64998d3e9854b2dde0ee8bb98077866d0584c9a71044e6ed201bbb76f0536",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "glslang/ResourceLimits/resource_limits_c.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/gtests/Initializer.h",
+      "sha256": "04904aa174d550d63314a590f3eeb4a68864068da33f76666cc3ae5d96bc1d28",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "gtests/Initializer.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/gtests/Settings.h",
+      "sha256": "aab7c3e4a4c39ad409f96c6eaa63c6b274629411cd6fc5086649a88a12908688",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "gtests/Settings.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/gtests/TestFixture.h",
+      "sha256": "93a3921d0ba28576ab9960bf8853168f1ab8cd62143b8734f22909e8e831da6e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "gtests/TestFixture.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/gtests/pch.h",
+      "sha256": "2940873c10bf525df47b173b53f19c9c9dd06aaab8bfc8c4a0730b8b2b786c84",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "gtests/pch.h"
+    },
+    {
+      "path": "third_party/noncorpus/glslang/license-checker.cfg",
+      "sha256": "e6ead88c5894007be86546cfd24d6c0b9fafcbf832fc27d8330eb7d46cedc84a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/glslang",
+      "upstream_commit": "ba1640446f3826a518721d1f083f3a8cca1120c3",
+      "upstream_path": "license-checker.cfg"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/LICENSE.txt",
+      "sha256": "85037eeef55658177becb552477576a41bbc933705534b529c4c4818bb490480",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "LICENSE.txt"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/include/sirit/sirit.h",
+      "sha256": "095501f2d87a683c9e2d29306e304167ed1c365a3286f5c432a3dcd33390a145",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "include/sirit/sirit.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/common_types.h",
+      "sha256": "5cd0a34fadb913dda0704e676aeabd70763f073654aca8bb6c7600ae3504c4a2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/common_types.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/annotation.cpp",
+      "sha256": "325f9196420afbc889345b433f16d8826997a35ff9627ef362033f88f5548da3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/annotation.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/arithmetic.cpp",
+      "sha256": "cb06457bb7e0b6ad63cb4ef0b68a467e6cdfe1fe1b69edaf2e235b1d3c588bc3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/arithmetic.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/atomic.cpp",
+      "sha256": "961fc5beda6efbe1246c4ff41d95bc3be90ef4495e5d06e3fb135627b5490fdd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/atomic.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/barrier.cpp",
+      "sha256": "ddb10716f9a8651d969c16bc709bcd735cc0d04590fbce7ea3ead1a93eb24c71",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/barrier.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/bit.cpp",
+      "sha256": "768d9c67c4e20ddeb7c76a3494d0535ef2e9a590815f2eb74852c7367778b1b4",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/bit.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/constant.cpp",
+      "sha256": "3a7ac38195153f576b6ae2f38849108b829890adcbb5bb8aee7bfb8c14052f86",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/constant.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/conversion.cpp",
+      "sha256": "9e9b4444a6908fbd4764b420b019ada974e6b1a0a55a5e187ca13b1644ffb9a0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/conversion.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/debug.cpp",
+      "sha256": "9ed389f4d5f6e38371edc46b4a3e178018c62b565e7f5ae6b4a90d4af9e9859b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/debug.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/derivatives.cpp",
+      "sha256": "d044f5484f2a0784c67778226d9653c9b955a565d0d4211b2b01e735b888182b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/derivatives.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/extension.cpp",
+      "sha256": "b5de7c9c78609681cd2ac879160d0589632c07260259daca21a4dfb39ead65e9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/extension.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/flow.cpp",
+      "sha256": "ae0f5b6eee208c0bf179e6cfdc131295a08b3d99c3796f0c6c4f5f7fc45d7bf7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/flow.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/function.cpp",
+      "sha256": "203dd0419d38322d0b255a64d94d265b02ee0c2a7f5d9bdeee7814931dc7f5ec",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/function.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/group.cpp",
+      "sha256": "bab8caa625a92b36b65a940d348b102463f950289723f2f57dac662ecf264753",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/group.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/image.cpp",
+      "sha256": "d24d5fd8f72f598ca58ba885838b84a0b5c8a5f1864e9384cf07437c0d510a87",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/image.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/logical.cpp",
+      "sha256": "480bad7a0f14e7638e4b1044aac450901f1ea18e7e30d7f37bcbba16245797e3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/logical.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/memory.cpp",
+      "sha256": "ca17bdf556c2a1615b7282e43d93e0626458cdd9034e827067f4fb741228bb3c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/memory.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/misc.cpp",
+      "sha256": "b3f70a65f29ae45e66a1a8e9109f9586a694b11ff8232c6699d177ee22eb8e47",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/misc.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/instructions/type.cpp",
+      "sha256": "67a37d429884575e81b2c7b2b3d6771e59ec5b8464f812e84cff35c6bb0d1a19",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/instructions/type.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/sirit.cpp",
+      "sha256": "456b4cfd2a147fe4a7b761f4bf18b3565e1366364277c156e2c37662d28a99cc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/sirit.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/stream.cpp",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/stream.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/src/stream.h",
+      "sha256": "070d2ccf34abf0a8ad5509bc21d170b36a38d40367f412dd2e210ce5c71a9ee2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit",
+      "upstream_commit": "282083a595dcca86814dedab2f2b0363ef38f1ec",
+      "upstream_path": "src/stream.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/LICENSE",
+      "sha256": "4ccecab18d1ff0b61174fe3d6c430541625d3ddb865b0d5887db296f883c76e7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "LICENSE"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/bench/utils.h",
+      "sha256": "40b989fdf039395ef7b25fb7c23aff67c5e7936cfa35f835eada9a869aec0357",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "bench/utils.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/bin_to_hex.h",
+      "sha256": "389f00256fa2dcd952e776f5e9cf9092fc6a7191adab7435fca5d5b60421c7e9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/bin_to_hex.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/common.h",
+      "sha256": "53bc280bf256588b39247c9bd2e6bf9f2ed01b811f33b5f79142341b2b423f13",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/common.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/async_log_msg.h",
+      "sha256": "01952843970f5414c42e2da31f203b645079217a59e315da750d220d388d21e7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/async_log_msg.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/circular_q.h",
+      "sha256": "d3f46f8f1d20e841550abcebb2d81c7b091bed542bcdbc025169156283bef26b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/circular_q.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/err_helper.h",
+      "sha256": "462f42212a53a384c8bbf55b15909be1ede0cb1b44c4e81655b3d0f734889a4b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/err_helper.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/file_helper.h",
+      "sha256": "53f7ce9c522761ea0f3e4cf2a4193be556a0e49d2c51e44653dba2d08a1d0cbf",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/file_helper.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/fmt_helper.h",
+      "sha256": "0f444b0da8062fc2f8ed24db195fa4893eb9d5c0090ba01e4565dcca7f757766",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/fmt_helper.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/log_msg.h",
+      "sha256": "4cb0bfb93e0d952b1efbfc93fac034349b810e3e5abb99b832cfff61df083835",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/log_msg.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/mpmc_blocking_q.h",
+      "sha256": "8ac21fbaca82566c9bb0c58e99a5eae50ffb73523dea8c8c1ff3865218ce35cf",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/mpmc_blocking_q.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/null_mutex.h",
+      "sha256": "ed0443a80d44d5b7dc4d574d58c360056d3f1ff0e5d3fee029bb8dc42cba55d7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/null_mutex.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/os.h",
+      "sha256": "9bd8eb65c3c632c096e13478a8e6d9c6348d3c785d2698aa0ad6f104310cf740",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/os.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/tcp_client_unix.h",
+      "sha256": "38326a01c01b420d629bd560212e8754f4e37c343bf609c8b6d1a5e29b43f8b2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/tcp_client_unix.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/tcp_client_windows.h",
+      "sha256": "662464edb83ee7e0042e40c2b802eb0634e2a83cee479f5d435c5ea2f12ce53b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/tcp_client_windows.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/udp_client_unix.h",
+      "sha256": "f6326b90535d58926096ab9b22a7702c50a290c6dc391cba659e927a8c0ba3f3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/udp_client_unix.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/udp_client_windows.h",
+      "sha256": "3cc1f8b177f2c3d8f4fb595d77f1683f08734b29ba64bb12843c08296e2444dc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/udp_client_windows.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/details/windows_include.h",
+      "sha256": "aaedb3b90bd662563d82887fedaf338167c951254f45f9ebfef27adade2bd186",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/details/windows_include.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/file_event_handlers.h",
+      "sha256": "eddd7c08a99782fb083317140923ceaf4c9e54987825bf3bbed9f3e8abe4c5ca",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/file_event_handlers.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/filename_t.h",
+      "sha256": "af7142ca22e0d52f7e2a9f386d784cd92051f99ff5871f88941bad3f22c3bfc0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/filename_t.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/formatter.h",
+      "sha256": "8e71bbb2cac5f5e0e63589b078bc8e8fdd5bf25b0afd44475b893048fc0fb751",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/formatter.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/fwd.h",
+      "sha256": "664938145370713afb85955a79c89ec91715cd4c8945ec69c96c7fd380f62a2b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/fwd.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/logger.h",
+      "sha256": "d59d1c17e04ab1e5c01edc10a7dcdca5bf765216a079e088927781edce25efb9",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/logger.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/pattern_formatter.h",
+      "sha256": "3ce0c59350d5cbc51af33757a196d30dff0f58d80a80edb0c12013d650429394",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/pattern_formatter.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/android_sink.h",
+      "sha256": "865437205f6a0e109a2fe9ca5bf4e61df109bc78f13fd8d07fe54e2034f51e4f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/android_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/ansicolor_sink.h",
+      "sha256": "ad896d6ac2128bbf81526c3b66c8bf50a98f83855aac84c75ce2bbb4de09ef90",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/ansicolor_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/async_sink.h",
+      "sha256": "f8d7c003e4ff58446913d58745cc22918b7a94264a3001e9036b1646e99919b3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/async_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/base_sink.h",
+      "sha256": "04e47d7d7d56bd298f1b8900e71677d161ed2ca259f0c5065ece5504eaf9e648",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/base_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/basic_file_sink.h",
+      "sha256": "56cf951977e0068b80ba5f6d1747fd49f28b5077dd80f7a2772e21545b975bc2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/basic_file_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/callback_sink.h",
+      "sha256": "f6feaa9cbea1a31bebeab128e71b12fbe7796c3e4522bb6d4bf8057387626c08",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/callback_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/daily_file_sink.h",
+      "sha256": "fb4c6bdf957fffbb92c705b75db5ee40fe58701d50d1736cc6d5e88326b98439",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/daily_file_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/dist_sink.h",
+      "sha256": "6326f2783f05e877cfa0644ab20afcbf64b7def79231b2d04dee651bdfd4a620",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/dist_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/dup_filter_sink.h",
+      "sha256": "87e1cc915da520c525093303b2e6f2d90d4219aea79bdb257362bed53692c39f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/dup_filter_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/hourly_file_sink.h",
+      "sha256": "540dc94898ae0e6f46d4d904b7071afc3da881be18939803fba34e04b4f4b26a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/hourly_file_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/kafka_sink.h",
+      "sha256": "02ac25e16adce743efd97a10174d9654b8723319377a50e7bd5687b71df42669",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/kafka_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/mongo_sink.h",
+      "sha256": "27f0b82da2bdb362955efbf4436a84210d50be1dc08b9dd5be2862b39875e6ee",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/mongo_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/msvc_sink.h",
+      "sha256": "2d944b62aac1974bf6545588e7c2f4f8cb00c2efd5d6976f510d6d62603517c1",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/msvc_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/null_sink.h",
+      "sha256": "5fabe4521ec61d44d98eeb9aedc9dc5edf4099374a44adbbc0330c5bf71554cb",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/null_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/ostream_sink.h",
+      "sha256": "7d5ec682e385e9a376981e5d8a48354ccb32a72b6385e322c7c729cffe4b5cfa",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/ostream_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/qt_sinks.h",
+      "sha256": "bba07259a857f72713bbc47e8344a0900b4ff07a2de8a4f4e4806661fc595759",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/qt_sinks.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/ringbuffer_sink.h",
+      "sha256": "30d274e45e6e188d525862a514bc9f5c03610809ae0310bde724a2c4d478e0e1",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/ringbuffer_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/rotating_file_sink.h",
+      "sha256": "c111601be29f181fb2b5114b2da74c3ef3445152ae5d75cccf637520e648236c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/rotating_file_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/sink.h",
+      "sha256": "09516f8c2f7eecd923f9878c5f46c822a46d3e8f1a7ab660eccf9df5fff21723",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/stdout_color_sinks.h",
+      "sha256": "8e96b3c878095443941ad1990b5a68be3871f69bb8313f7609430933490f3de5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/stdout_color_sinks.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/stdout_sinks.h",
+      "sha256": "35f8dd5440e9371490a24b9cc86d5b7f05c8e9e21a9dbf79068ef21cc8560177",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/stdout_sinks.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/syslog_sink.h",
+      "sha256": "46f727a6ac39065a39ea0fbf34dce59bf7915f4f7e662df37dc125904178647b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/syslog_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/systemd_sink.h",
+      "sha256": "cb8841196e8d7422c2066249e8f3c99f3f027ee116914f68c94c92623b9f9638",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/systemd_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/tcp_sink.h",
+      "sha256": "b659cbe548312d393c11223865cbfcc660fa42a282beaa78e7491845548c52c2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/tcp_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/udp_sink.h",
+      "sha256": "004b17ad43ee4995dc921db692af2c6ebce646ff659af2108ee56f3ebae910ca",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/udp_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/win_eventlog_sink.h",
+      "sha256": "ce931113059eed7436e90d0d10f3f791b145f5e1005767a6e7d3956460341825",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/win_eventlog_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/sinks/wincolor_sink.h",
+      "sha256": "2806289ef81241491dc9a9c65b11c2e3b261fe23f2fa532b258845f85b2897d2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/sinks/wincolor_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/source_loc.h",
+      "sha256": "0a7375584c8885db7032cbd75a187de5aa1eb960a85c7913a2e067c986ea32b0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/source_loc.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/spdlog.h",
+      "sha256": "7f65787c6129a4fff569be7a7e0047c788e1fa70173c5f89c6eaa217028502a1",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/spdlog.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/stopwatch.h",
+      "sha256": "80cfcb30b1071f31b90e8ec189d11f4fc0d8fc6cff1406431bc14048e615422a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/stopwatch.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/include/spdlog/version.h",
+      "sha256": "70a596efb135c88de89f12396c6fe40fcc45d8e072b9b16d575578016301b6e8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "include/spdlog/version.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/common.cpp",
+      "sha256": "c9e5b4a101e7c32eaea2fef48339ac04f5645f1cfc702265a79300291b1be4eb",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/common.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/async_log_msg.cpp",
+      "sha256": "9328b0f1abf3f7fa56b547b893d90c2647e2df8699bdebca6bc07e219ed2894f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/async_log_msg.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/err_helper.cpp",
+      "sha256": "804e99ea88de39c73702dc55797d2766601d629e983eab18d61f8d2304bf6589",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/err_helper.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/file_helper.cpp",
+      "sha256": "83e58e1d9f7857daea23165302822a9eacf2f088f0fd5c843b5939966a775011",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/file_helper.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/log_msg.cpp",
+      "sha256": "d86f1ea4ad74621fd43b53d5b24d8aad13fcb3b361db2d223ff9f31ba308e328",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/log_msg.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/os_filesystem.cpp",
+      "sha256": "4a2a7dcfc6dabddd374d30e22c4f50f77c3742e93aca573c4aa3762e58b5e5ed",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/os_filesystem.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/details/os_unix.cpp",
+      "sha256": "ad7bd13c7bb146cf0c5f5ea3dd7697ab538cd61080088621bd7453d29729622b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/details/os_unix.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/logger.cpp",
+      "sha256": "0cc1d2f8648017cc0cdc7cc09580b6c76d16d2952570910358fd512dbaab5894",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/logger.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/pattern_formatter.cpp",
+      "sha256": "b2024d4e2f40cfaaa64fff9f981e27640b8b507142f1aeb1924eea1e94b5366d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/pattern_formatter.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/ansicolor_sink.cpp",
+      "sha256": "28d0ebee13e2b7575b68887d6f4fc2766d38b2828843847292a09e14443755a0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/ansicolor_sink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/async_sink.cpp",
+      "sha256": "789393e16cac759514dde4a763af0ec688e8ee5ca5af8a3ca4dae153e83ee4da",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/async_sink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/base_sink.cpp",
+      "sha256": "32e9c3eef964a6aa2b3d64bf0a90414581a67fcfffbe0b332e1bdbafe6741bbc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/base_sink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/basic_file_sink.cpp",
+      "sha256": "ed26c729ecdf1076a188e98b015bb86ff9982867a686eaba7744128b6d012e30",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/basic_file_sink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/rotating_file_sink.cpp",
+      "sha256": "c3bdf4d67018b8707decf1b99cfd438eb6fd16801a65efd20a67b28f1bd4942c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/rotating_file_sink.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/sinks/stdout_sinks.cpp",
+      "sha256": "64ff2f143e536aa5b81d1c73210f63b995a608e8735cc8df5997eeacecbe367e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/sinks/stdout_sinks.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/src/spdlog.cpp",
+      "sha256": "69242daddfa5a16bea733b80fa517856581191b57986cb632a81b8cc02be7ebc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "src/spdlog.cpp"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/tests/includes.h",
+      "sha256": "8e291aa59708fcc0baebdb2e0e31f877326655834f688e5fd9bb0b544ae93d89",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "tests/includes.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/tests/test_sink.h",
+      "sha256": "4b0404433001bf150634c6e4f6523b90591c1bb68745ee931bfe2752b54f7e2c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "tests/test_sink.h"
+    },
+    {
+      "path": "third_party/noncorpus/spdlog/tests/utils.h",
+      "sha256": "3dbd3892aa33f11a7201903115fba6916cf2fbdb6614417c5c308009c2601abc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/spdlog",
+      "upstream_commit": "b8944a4bcd478ee03375c9c50dc8d6c741f43f7b",
+      "upstream_path": "tests/utils.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/LICENSE",
+      "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "LICENSE"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz.c",
+      "sha256": "f23204efee2bfaffb72a974d2e28c64c3c1d9787144b5c5890f129c465e467bd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz.c"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz.h",
+      "sha256": "232abb0b807fd4962a8e61822459dd49baecb61d0e557f23497732978640f6a7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_common.h",
+      "sha256": "6320fa10a5d21db9f78594d92745bc27593c1e6bed657104c22da0a9bd687b49",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_common.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_tdef.c",
+      "sha256": "30aa8bf68ebcd6d15f03e1db3c7e72d70a038d4a44e74e69193185ea9187ecd0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_tdef.c"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_tdef.h",
+      "sha256": "d62da02953c3834dfcbde4db026c6d9345013ef9b0e53185131016a3a4e48c33",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_tdef.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_tinfl.c",
+      "sha256": "ff9cc5426df23a78070b5b8fa2dcb7aea68faac466169a883b4ffb8727532350",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_tinfl.c"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_tinfl.h",
+      "sha256": "da4850920fdf09f8877d9affabe1ebba1852ce4b1ebbd121f2ba7a7ea8e57e5d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_tinfl.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_zip.c",
+      "sha256": "3c1f90797c02ddc9d6bfcdf7079f5ea6f6212f257ed8745f2334dd021d697669",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_zip.c"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/miniz_zip.h",
+      "sha256": "b062a5def545445c73fd1d664e35a89165dfb0d996ab848f507244e819cfcf04",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "miniz_zip.h"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/tests/catch_amalgamated.hpp",
+      "sha256": "bc734753c5697ab8cbea01b414f953dc27a6a68a24c6cbbddd09e4b128415e74",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "tests/catch_amalgamated.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/miniz/tests/timer.h",
+      "sha256": "dd48b88a80d68410cdf6a8764cd2999989fb094ce6efb718db9c112af803749a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/miniz",
+      "upstream_commit": "174573d60290f447c13a2b1b3405de2b96e27d6c",
+      "upstream_path": "tests/timer.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/LICENSE",
+      "sha256": "ff04ae7e6a468587fe59434fee2e67c0e2a749b592c794b764ff80f30b94a084",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "LICENSE"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/GLSL.std.450.h",
+      "sha256": "20f32378793c5f416bc0704f44345c2a14c99cba3f411e3beaf1bcea372d58ba",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/GLSL.std.450.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/OpenCL.std.h",
+      "sha256": "1bf64f1224a5368b7ae8182a5f9ebb29ebda56c43ddf1a387220c248a4963e49",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/OpenCL.std.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/extinst.glsl.std.450.grammar.json",
+      "sha256": "3bcf78c13b71a9ebba51e890c55f41a5e0f47ba283bc7c08fd7e1344ea5f47a6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/extinst.glsl.std.450.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/extinst.opencl.std.100.grammar.json",
+      "sha256": "b6be3248af8e6150332ec5d9df2e578b364d588c762533831b7550f607a73ff8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/extinst.opencl.std.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.core.grammar.json",
+      "sha256": "0ee6f4207abffdfb13cd0ef3f3166eb56c58282df970325f87371538b98c2b55",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.core.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.cs",
+      "sha256": "7ae09b3799f6d533765d1f321a4f2e2fce46e48ded27308d5bd3adffb1b4ec42",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.cs"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.h",
+      "sha256": "2d5012f7c72d90550f288d9a8f7d8bf4fab85522d42b9e25240d68bac5bbda7b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.hpp",
+      "sha256": "6a788efe40b59ae770bed56072b9c65cb2d998a0ccc706e849082835ecf7ab26",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.hpp11",
+      "sha256": "a7d79fd03dd5a8e7a2b543415e804d0f47fa0c68d13bc3b2163caadcf7a5c938",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.hpp11"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.json",
+      "sha256": "0d65e97a7ddb2e987fef1e58bf0ff32de2c9475c1e9aa7557c88dd7b37906206",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.lua",
+      "sha256": "02828ad5fba2cb80313cbc888ab8e5a97bb46071b078073c5e5c48ae8ec6d6a0",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.lua"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.0/spirv.py",
+      "sha256": "f26b9f9ed7df9c95004953662547c26b63ccda8a04e4260a883a6c891e4e1be5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.0/spirv.py"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/GLSL.std.450.h",
+      "sha256": "20f32378793c5f416bc0704f44345c2a14c99cba3f411e3beaf1bcea372d58ba",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/GLSL.std.450.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/OpenCL.std.h",
+      "sha256": "1bf64f1224a5368b7ae8182a5f9ebb29ebda56c43ddf1a387220c248a4963e49",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/OpenCL.std.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/extinst.glsl.std.450.grammar.json",
+      "sha256": "3bcf78c13b71a9ebba51e890c55f41a5e0f47ba283bc7c08fd7e1344ea5f47a6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/extinst.glsl.std.450.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/extinst.opencl.std.100.grammar.json",
+      "sha256": "b6be3248af8e6150332ec5d9df2e578b364d588c762533831b7550f607a73ff8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/extinst.opencl.std.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.core.grammar.json",
+      "sha256": "1c1fdaf1c7f5a5e43368e9058158f9dfa8818fa2af9690969479eafdd3a312e8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.core.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.cs",
+      "sha256": "35b7d6589f7af7ddfc7cb767087ed91bc995e9cbdcd10720c87ff017908ade9e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.cs"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.h",
+      "sha256": "bff97d2f7597ed7e7e179cd989e92746e3baba2244b4845cf81fc3a1e0199475",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.hpp",
+      "sha256": "ad8ba5758ef28fc5cecbc2a7b794f3ee6f3aa06f4b5c05c6bd07e65ae0c14395",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.hpp11",
+      "sha256": "56600c2401e908e17828fcba3a5a6605116e7050892d171978318a7d5097d22f",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.hpp11"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.json",
+      "sha256": "ca2fcda12f1f74521a0be893fbf21c286ed492f0052f48fb5b9f656dcd3c2550",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.lua",
+      "sha256": "7c3799f2b35d7ef50f601f921373bf41774d4ba5d6d5b6f07e77e876d4970150",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.lua"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.1/spirv.py",
+      "sha256": "80b42128a214bb2639f3f459a2550347dec71eedd96028f48d5c529fb1d063aa",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.1/spirv.py"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/GLSL.std.450.h",
+      "sha256": "20f32378793c5f416bc0704f44345c2a14c99cba3f411e3beaf1bcea372d58ba",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/GLSL.std.450.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/OpenCL.std.h",
+      "sha256": "1bf64f1224a5368b7ae8182a5f9ebb29ebda56c43ddf1a387220c248a4963e49",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/OpenCL.std.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/extinst.glsl.std.450.grammar.json",
+      "sha256": "3bcf78c13b71a9ebba51e890c55f41a5e0f47ba283bc7c08fd7e1344ea5f47a6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/extinst.glsl.std.450.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/extinst.opencl.std.100.grammar.json",
+      "sha256": "b6be3248af8e6150332ec5d9df2e578b364d588c762533831b7550f607a73ff8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/extinst.opencl.std.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.core.grammar.json",
+      "sha256": "3e04cd2830b382dbbc58bed98bec73d0a90937208fc3219a9a57b3a1149c1d52",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.core.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.cs",
+      "sha256": "2a8650a17c7684cf7c7331555c58d6a66a2600fd9b0b8eda8ab0c24b7ca1f422",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.cs"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.h",
+      "sha256": "6ded440f20b37749d24b5381580e8fc2399131b7eaeafdab620c131c70f751f5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.hpp",
+      "sha256": "112cbd9795fbc1a200f6945192c37bbad44d87b26a7f3d03e5eb1e8a47431168",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.hpp11",
+      "sha256": "c57d150216560dd5d960efedda1ee410b15d6730574e2156651de6a93a8bea6b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.hpp11"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.json",
+      "sha256": "c305c77c0a57f1abeaae3cd016e2abfb00399931de13453716bb8a65c1524e37",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.lua",
+      "sha256": "51f16765ddd90f66f7a08dc29e4fb0d182634b76a1dc2216915d3794d8e3e155",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.lua"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/1.2/spirv.py",
+      "sha256": "bd950f3969acb714f97d39a7139e5143ad476bd4337fae9a3aac835f387d9aa6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/1.2/spirv.py"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/spir-v.xml",
+      "sha256": "be2f24e3fa051ae3e04f0a3a4eaadbd1c27353db0cc7b17a915d282157967c9e",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/spir-v.xml"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/AMD_gcn_shader.h",
+      "sha256": "4a96133110a8af1a6b2b9f406e5e9b6f8bebcbaf6724fa35cf248ccee30e72a5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/AMD_gcn_shader.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/AMD_shader_ballot.h",
+      "sha256": "490a6c939fe5bab522ef9f19eb02db59b5b8e787afa02d150fc1659b3891481d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/AMD_shader_ballot.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/AMD_shader_explicit_vertex_parameter.h",
+      "sha256": "a0941f660b24547f189c04ca915e93516f057e01612c689e42e92dfeed5ed3e7",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/AMD_shader_explicit_vertex_parameter.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/AMD_shader_trinary_minmax.h",
+      "sha256": "a3f71c268f3aa7c75cfc8a652e5d9c939fa43acd1fe88f72d13c8316f9a343ee",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/AMD_shader_trinary_minmax.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/DebugInfo.h",
+      "sha256": "8322942ed8d1a61779f486c4b19d3641404204d6ad8ed36907353360f32d1b79",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/DebugInfo.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/GLSL.std.450.h",
+      "sha256": "8bca15bf3e149e5927e366adfe048c00535273e81dd21e3f0f0bc1f58fd9f293",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/GLSL.std.450.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/NonSemanticClspvReflection.h",
+      "sha256": "bd17bd1ef71cbcaddbcaadae2b4fde6f08ab1079f0e1ba41a4dfb163956813c2",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/NonSemanticClspvReflection.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/NonSemanticDebugBreak.h",
+      "sha256": "12a1fb15d3f30c08c631f5465fbab359198738b991512b5e6a9ee1aa54ef8646",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/NonSemanticDebugBreak.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/NonSemanticDebugPrintf.h",
+      "sha256": "7f74b5d06fc0e92861b3cc7561bc34f465750aa08400673b6c5703e4246f0f1c",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/NonSemanticDebugPrintf.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/NonSemanticShaderDebugInfo100.h",
+      "sha256": "f22e8ce116c326c81ad4d0cc99b8da7b95f8fb800de77c11f7129bd04d251299",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/NonSemanticShaderDebugInfo100.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/NonSemanticVkspReflection.h",
+      "sha256": "48a43871d49558e2c9b658fe5351033e22c111b22f725a6664e5bd404d2fb463",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/NonSemanticVkspReflection.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/OpenCL.std.h",
+      "sha256": "b2ba3fa9c4368e979addc6885b6255da0f2e797d32dd9a3dfce448f995e5e4c8",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/OpenCL.std.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/OpenCLDebugInfo100.h",
+      "sha256": "e159af6efe64db36cc526c178b657d15e25be29dfd1dddf0e02c278865928586",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/OpenCLDebugInfo100.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.debuginfo.grammar.json",
+      "sha256": "a24c296b55ce91a96a8314278dedd1f73dec690c0c595bc210e412083d631e14",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.debuginfo.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.glsl.std.450.grammar.json",
+      "sha256": "d211843d2d7f253e2b4b4e56f2afe546f6e4abbdedebca78b1cd8cfdb0ec69a5",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.glsl.std.450.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.nonsemantic.clspvreflection.grammar.json",
+      "sha256": "372a42af2d9b11453aa2f2a5769647a963deef14af46afb6c5a6e1a0d7b0c7c6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.nonsemantic.clspvreflection.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.nonsemantic.debugbreak.grammar.json",
+      "sha256": "1d30fb3a054592f8d749dff42ad4aa4f695bd5f0d4a9cadc70694a1d0cafe23b",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.nonsemantic.debugbreak.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.nonsemantic.debugprintf.grammar.json",
+      "sha256": "cee40052315c2eb05472f8eaf6b89a2103924f60960de38b91176daa676a0b06",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.nonsemantic.debugprintf.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.nonsemantic.shader.debuginfo.100.grammar.json",
+      "sha256": "b8fdafe12dba77e9f0da0d4650f2c4ad4a291ac2d2428d2159dda2a8f0bff1fe",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.nonsemantic.shader.debuginfo.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.nonsemantic.vkspreflection.grammar.json",
+      "sha256": "5d6e4cf2f040f5dc36b56033a9599b62bf70b4645d40588f72e6f0c9a3b3e8bc",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.nonsemantic.vkspreflection.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.opencl.debuginfo.100.grammar.json",
+      "sha256": "19c119a9a4acc25099d4c333b081b841a2fd6ce95b7cba86a11c0a90bad46a97",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.opencl.debuginfo.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.opencl.std.100.grammar.json",
+      "sha256": "3b35d875c91910b0a57a3dd0e22c5fbcd40757a128bcf77d740ce02e1c0d7b52",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.opencl.std.100.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.spv-amd-gcn-shader.grammar.json",
+      "sha256": "7b972dba987f7c1fbe45576b6c8519e44ceca376e72149cce6ced715036ea931",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.spv-amd-gcn-shader.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.spv-amd-shader-ballot.grammar.json",
+      "sha256": "e157110872680641caf4f0c85a87c4fd6f938cf44ee2e86aed08e1ad05e10239",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.spv-amd-shader-ballot.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.spv-amd-shader-explicit-vertex-parameter.grammar.json",
+      "sha256": "bc1a31468a8bc0f0181f1f9df5670c681a73508e6f5b20c15542afda84e1e9fa",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.spv-amd-shader-explicit-vertex-parameter.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/extinst.spv-amd-shader-trinary-minmax.grammar.json",
+      "sha256": "c00616ee0b00eeec3710fd32dbc26959fcaee50ae7ce3add4d216755c1d48efa",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/extinst.spv-amd-shader-trinary-minmax.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.bf",
+      "sha256": "601b057610b0bfbc1561ee2c9871291d233e9358617a7be34127593dfd9a0b97",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.bf"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.core.grammar.json",
+      "sha256": "3271431cae091be1abcafebab9dd740dc0ef0640ba66f8a4bfdcf63be581c4d6",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.core.grammar.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.cs",
+      "sha256": "583e247f03c315182a8be5e14ded9eab78c3c4d3716c704ed5c1f5de9a607452",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.cs"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.h",
+      "sha256": "d3f42f4caa6cfdfaabd873a451aed7cd5522ea6691b322c51d919a0525d6eb34",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.h"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.hpp",
+      "sha256": "34a43eacd90bde86a6c535c7c988866de6ed4212ea5a75cec61a7b4bb8510575",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.hpp"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.hpp11",
+      "sha256": "0e7b917af1dcb38eda3bb20162455b1e1be0af73f97392e745989cb1553217dd",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.hpp11"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.json",
+      "sha256": "8ac435455fdfc2b9d1bfb363d7abe1e5cf13a429fe6b5d8eee0115d98e7fa397",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.json"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.lua",
+      "sha256": "0ebd864a64511f7a63dacc7e8ffc2a312e515f53126e7b8d7d501173696e377a",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.lua"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spirv.py",
+      "sha256": "072a68d78433ad4957e95cfad0e325c178c52881fdad48522c14620c010eb8f3",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spirv.py"
+    },
+    {
+      "path": "third_party/noncorpus/sirit/externals/SPIRV-Headers/include/spirv/unified1/spv.d",
+      "sha256": "5f4021308544d833f5cc8aa30680d41ec3a1d5347d815ebbb726a2f9e46a1c5d",
+      "upstream_repo": "/home/icasula/e3-t5-f952-20261123/upstream/externals/sirit/externals/SPIRV-Headers",
+      "upstream_commit": "2acb319af38d43be3ea76bfabf3998e5281d8d12",
+      "upstream_path": "include/spirv/unified1/spv.d"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/base.h",
+      "sha256": "73ba80ca15c02d6826a611d1651ca6f1495ec127815e257a5d6552d6f6ad313e",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/base.h",
+      "historical_sha256": "73ba80ca15c02d6826a611d1651ca6f1495ec127815e257a5d6552d6f6ad313e",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/chrono.h",
+      "sha256": "f8e2a69bd97bc5b90c9af7fb87e010775b695d487a77e8d8cbe624e57bd2f9bf",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/chrono.h",
+      "historical_sha256": "f8e2a69bd97bc5b90c9af7fb87e010775b695d487a77e8d8cbe624e57bd2f9bf",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/color.h",
+      "sha256": "f88bf0c4833caed3a7f01b6d633c7b259741a26119e84c651ac1e31cfc980b72",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/color.h",
+      "historical_sha256": "f88bf0c4833caed3a7f01b6d633c7b259741a26119e84c651ac1e31cfc980b72",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/format-inl.h",
+      "sha256": "e7baf108b84e89b29915bb35733540f8f4262cd8f4b41c15754eed4d2f185f61",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/format-inl.h",
+      "historical_sha256": "e7baf108b84e89b29915bb35733540f8f4262cd8f4b41c15754eed4d2f185f61",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/format.h",
+      "sha256": "b4c65350362bf40e76a8e6b450587d912c7081b6eafeafaf3d7bcf53153e17fc",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/format.h",
+      "historical_sha256": "b4c65350362bf40e76a8e6b450587d912c7081b6eafeafaf3d7bcf53153e17fc",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/ostream.h",
+      "sha256": "742416a6a88286609887fa512c4423820764aafbb723a42a825f3193cb52b4f0",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/ostream.h",
+      "historical_sha256": "742416a6a88286609887fa512c4423820764aafbb723a42a825f3193cb52b4f0",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/ranges.h",
+      "sha256": "ccaf61c9b5937e0fa97737fb047121c5fca9db34de516b8edfc1d913583e3c8e",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/ranges.h",
+      "historical_sha256": "ccaf61c9b5937e0fa97737fb047121c5fca9db34de516b8edfc1d913583e3c8e",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/include/fmt/xchar.h",
+      "sha256": "f0903d522c64faaee2c374a0b2063ac3e43d0b5006dfd3411f0e5dccd8ff6062",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/include/fmt/xchar.h",
+      "historical_sha256": "f0903d522c64faaee2c374a0b2063ac3e43d0b5006dfd3411f0e5dccd8ff6062",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/generated/original/cmake_pch.hxx",
+      "sha256": "ce6824558fe22d6ab89e97efd0c8044a19c34019b465a0233ae4847e04eb3213",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/externals/glslang/glslang/CMakeFiles/glslang.dir/cmake_pch.hxx",
+      "historical_sha256": "ce6824558fe22d6ab89e97efd0c8044a19c34019b465a0233ae4847e04eb3213"
+    },
+    {
+      "path": "third_party/noncorpus/generated/include/glslang_pch.hxx",
+      "sha256": "b49f3eb11c9907cc1bb1106f2c7647f9d06dc71a3ebf8cb0bfad0723bf7fe943",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/externals/glslang/glslang/CMakeFiles/glslang.dir/cmake_pch.hxx",
+      "historical_sha256": "ce6824558fe22d6ab89e97efd0c8044a19c34019b465a0233ae4847e04eb3213",
+      "transformation": "absolute glslang include prefix removed"
+    },
+    {
+      "path": "third_party/noncorpus/generated/include/miniz_export.h",
+      "sha256": "38b4578bd3e8f749e674ec0549487f521bb89cc6b68640b464fa1a6c13329a4f",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/externals/miniz/miniz_export.h",
+      "historical_sha256": "38b4578bd3e8f749e674ec0549487f521bb89cc6b68640b464fa1a6c13329a4f",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/generated/include/glslang/build_info.h",
+      "sha256": "9b527eb2566541d0ecfaa83127bc73516d1c786df5b86042020f5c62e59958ec",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/include/glslang/build_info.h",
+      "historical_sha256": "9b527eb2566541d0ecfaa83127bc73516d1c786df5b86042020f5c62e59958ec",
+      "transformation": "exact bytes"
+    },
+    {
+      "path": "third_party/noncorpus/fmt/LICENSE",
+      "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+      "historical_path": "/home/icasula/e3-t5-f952-20261123/build/_deps/fmt-src/LICENSE"
+    }
+  ],
+  "selected_units": 82,
+  "historical_header_pins_checked": 178,
+  "special_inputs": 11,
+  "fmt_headers": 8,
+  "corpus_regenerated": false
+}
