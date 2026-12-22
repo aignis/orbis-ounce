@@ -35,7 +35,9 @@ class GameProfile:
     orbis_ounce_dir: Path
     patch_manifest: Path | None
     icon_extractor: Path | None
+    dump_hint: str = "Carpeta raíz del dump de PS4 (donde está eboot.bin / .elf)"
     dump_required_paths: list[str] = field(default_factory=list)
+    dump_elf_candidates: list[str] = field(default_factory=list)
 
 
 def _read_version(cfg: dict, game_root: Path) -> str:
@@ -76,7 +78,9 @@ def load_profile(config_path: Path) -> GameProfile:
         orbis_ounce_dir=o2o_dir,
         patch_manifest=(game_root / pm).resolve() if pm else None,
         icon_extractor=(game_root / ie).resolve() if ie else None,
+        dump_hint=str(cfg.get("dump_hint", "Carpeta raíz del dump de PS4 (donde está eboot.bin / .elf)")),
         dump_required_paths=list(cfg.get("dump_required_paths", [])),
+        dump_elf_candidates=list(cfg.get("dump_elf_candidates", ["eboot.bin", "Image0/eboot.bin"])),
     )
 
 
@@ -117,16 +121,41 @@ def _to_wsl_path(p: Path) -> str:
     return s.replace("\\", "/")
 
 
-def validate_dump(profile: GameProfile, dump_dir: Path) -> tuple[bool, list[str]]:
+def find_dump_elf(profile: GameProfile, dump_dir: Path) -> Path | None:
     if not dump_dir.is_dir():
-        return False, [f"No existe la carpeta de dump: {dump_dir}"]
+        return None
+    for rel in profile.dump_elf_candidates:
+        cand = dump_dir / rel
+        if cand.is_file():
+            return cand
+    for pattern in ("*.elf", "eboot.bin"):
+        for depth_glob in (pattern, f"*/{pattern}", f"*/*/{pattern}"):
+            matches = sorted(dump_dir.glob(depth_glob))
+            if matches:
+                return matches[0]
+    return None
+
+
+def validate_dump(profile: GameProfile, dump_dir: Path) -> tuple[bool, list[str], list[str]]:
+    if not dump_dir.is_dir():
+        return False, [], [f"No existe la carpeta de dump: {dump_dir}"]
+    info: list[str] = []
+    issues: list[str] = []
+    elf = find_dump_elf(profile, dump_dir)
+    if elf is not None:
+        size_mb = elf.stat().st_size / (1024 * 1024)
+        info.append(f"Ejecutable detectado: {elf.relative_to(dump_dir)} ({size_mb:.1f} MB)")
+    else:
+        issues.append("No se encontró ningún eboot.bin ni .elf (profundidad <= 2)")
     missing: list[str] = []
     for rel in profile.dump_required_paths:
-        if not (dump_dir / rel).exists():
+        if (dump_dir / rel).exists():
+            info.append(f"Carpeta requerida OK: {rel}")
+        else:
             missing.append(rel)
     if missing:
-        return False, [f"Faltan entradas esperadas en el dump: {', '.join(missing)}"]
-    return True, []
+        issues.append(f"Faltan entradas esperadas en el dump: {', '.join(missing)}")
+    return len(issues) == 0, info, issues
 
 
 def build_nacp(profile: GameProfile, out_nacp: Path, log: Callable[[str], None]) -> bool:
@@ -174,12 +203,14 @@ def run_pipeline(
 
     if dump_dir is not None:
         step(40, "[3/5] Validando carpeta de dump…")
-        ok, errs = validate_dump(profile, dump_dir)
+        ok, info_lines, errs = validate_dump(profile, dump_dir)
+        for line in info_lines:
+            log(f"[ok] dump         -> {line}")
         if not ok:
             for e in errs:
                 log(f"[err] dump         -> {e}")
             return 1
-        log(f"[ok] dump         -> {dump_dir}")
+        log(f"[ok] dump         -> válido ({dump_dir})")
     else:
         log("[info] dump         -> no seleccionado (solo comprobación)")
 
@@ -221,8 +252,8 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
 
     root = tk.Tk()
     root.title(f"orbis-ounce Builder · Profile: {profile.game_tag}")
-    root.geometry("690x430")
-    root.minsize(620, 390)
+    root.geometry("740x455")
+    root.minsize(660, 410)
 
     style = ttk.Style(root)
     try:
@@ -246,19 +277,33 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
     dump_var = tk.StringVar(value=initial_dump)
     out_var = tk.StringVar(value=initial_out or str(profile.game_root / "out" / "wizard"))
 
-    ttk.Label(folders, text="Dump del juego (PS4)").grid(row=0, column=0, columnspan=2, sticky="w")
+    ttk.Label(folders, text=profile.dump_hint).grid(row=0, column=0, columnspan=3, sticky="w")
     ttk.Entry(folders, textvariable=dump_var).grid(row=1, column=0, sticky="ew", pady=(2, 8))
-    ttk.Button(
-        folders, text="Examinar…",
-        command=lambda: (p := filedialog.askdirectory(title="Seleccionar carpeta de dump")) and dump_var.set(p),
-    ).grid(row=1, column=1, padx=(6, 0), pady=(2, 8))
 
-    ttk.Label(folders, text="Carpeta de salida").grid(row=2, column=0, columnspan=2, sticky="w")
+    def pick_dump_dir() -> None:
+        p = filedialog.askdirectory(title="Seleccionar carpeta raíz del dump")
+        if p:
+            dump_var.set(p)
+            on_check_dump()
+
+    def pick_elf_file() -> None:
+        p = filedialog.askopenfilename(
+            title="Seleccionar eboot.bin o archivo .elf",
+            filetypes=[("PS4 Executable", "*.elf eboot.bin"), ("Todos los archivos", "*.*")],
+        )
+        if p:
+            dump_var.set(str(Path(p).parent))
+            on_check_dump()
+
+    ttk.Button(folders, text="Carpeta…", command=pick_dump_dir).grid(row=1, column=1, padx=(6, 0), pady=(2, 8))
+    ttk.Button(folders, text="Elegir .elf…", command=pick_elf_file).grid(row=1, column=2, padx=(4, 0), pady=(2, 8))
+
+    ttk.Label(folders, text="Carpeta de salida").grid(row=2, column=0, columnspan=3, sticky="w")
     ttk.Entry(folders, textvariable=out_var).grid(row=3, column=0, sticky="ew", pady=(2, 0))
     ttk.Button(
         folders, text="Examinar…",
         command=lambda: (p := filedialog.askdirectory(title="Seleccionar carpeta de salida")) and out_var.set(p),
-    ).grid(row=3, column=1, padx=(6, 0), pady=(2, 0))
+    ).grid(row=3, column=1, columnspan=2, sticky="ew", padx=(6, 0), pady=(2, 0))
 
     meta = ttk.LabelFrame(top, text="Metadatos del NRO", padding=10)
     meta.grid(row=0, column=1, sticky="nsew")
@@ -301,8 +346,28 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
     def set_progress(pct: int, msg: str) -> None:
         root.after(0, lambda: (pbar.configure(value=pct), status_var.set(msg)))
 
+    def on_check_dump() -> None:
+        dump_text = dump_var.get().strip()
+        if not dump_text:
+            append_log("[warn] Selecciona primero la carpeta del dump o un .elf/eboot.bin.")
+            return
+        dump_path = Path(dump_text)
+        ok, info_lines, errs = validate_dump(profile, dump_path)
+        append_log(f"--- Comprobación de dump: {dump_path} ---")
+        for line in info_lines:
+            append_log(f"[ok] {line}")
+        for e in errs:
+            append_log(f"[err] {e}")
+        if ok:
+            status_var.set("Dump válido. Listo para generar NRO.")
+            pbar.configure(value=100)
+        else:
+            status_var.set("El dump no cumple los requisitos. Revisa el registro.")
+            pbar.configure(value=0)
+
     def on_generate() -> None:
         gen_btn.configure(state="disabled")
+        chk_btn.configure(state="disabled")
         dump_text = dump_var.get().strip()
         out_text = out_var.get().strip()
         dump_path = Path(dump_text) if dump_text else None
@@ -321,12 +386,14 @@ def launch_gui(profile: GameProfile, initial_dump: str = "", initial_out: str = 
                 if rc != 0:
                     set_progress(0, "Error en la comprobación. Revisa el registro.")
             finally:
-                root.after(0, lambda: gen_btn.configure(state="normal"))
+                root.after(0, lambda: (gen_btn.configure(state="normal"), chk_btn.configure(state="normal")))
 
         threading.Thread(target=worker, daemon=True).start()
 
+    chk_btn = ttk.Button(action_row, text="Comprobar dump", command=on_check_dump)
+    chk_btn.grid(row=0, column=1, rowspan=2, sticky="ns", padx=(0, 6))
     gen_btn = ttk.Button(action_row, text="Generar NRO", command=on_generate)
-    gen_btn.grid(row=0, column=1, rowspan=2, sticky="ns")
+    gen_btn.grid(row=0, column=2, rowspan=2, sticky="ns")
 
     append_log(f"orbis-ounce wizard listo · perfil={profile.game} v{profile.version} ({profile.author})")
     append_log("Selecciona la carpeta del dump de PS4 y pulsa 'Generar NRO'.")
