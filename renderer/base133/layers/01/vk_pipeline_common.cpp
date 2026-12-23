@@ -39,8 +39,10 @@ std::atomic<uint64_t> descriptor_cache_misses{};
 uint64_t handle_bits(auto handle) {
     if constexpr (std::is_pointer_v<decltype(handle)>)
         return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(handle));
-    else
+    else if constexpr (std::is_integral_v<decltype(handle)>)
         return static_cast<uint64_t>(handle);
+    else
+        return handle_bits(static_cast<typename decltype(handle)::CType>(handle));
 }
 
 bool descriptor_payload(const Pipeline::DescriptorWrites& writes, std::vector<uint64_t>& out) {

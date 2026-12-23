@@ -119,7 +119,15 @@ def original_plt(data: bytes, segments: list[dict], slots: dict[int, dict]) -> d
     return found
 
 
-def connect_imports(data: bytes, segments: list[dict], imports: list[dict], stubs: list[dict], names: dict[str, str]) -> dict:
+def in_exec_segment(segments: list[dict], address: int) -> bool:
+    for s in segments:
+        if s["type"] in (1, 0x61000010) and s["flags"] & 1 and s["vaddr"] <= address:
+            if (address - s["vaddr"]) + 6 <= s["file_size"]:
+                return True
+    return False
+
+
+def connect_imports(data: bytes, segments: list[dict], imports: list[dict], stubs: list[dict], names: dict[str, str], *, ignore_external_stubs: bool = False) -> dict:
     slots = {}
     for item in imports:
         require(item["vaddr"] not in slots, f"duplicate import target 0x{item['vaddr']:x}")
@@ -129,6 +137,8 @@ def connect_imports(data: bytes, segments: list[dict], imports: list[dict], stub
     decoded = original_plt(data, segments, slots)
     emitted = {}
     for stub in stubs:
+        if ignore_external_stubs and not in_exec_segment(segments, stub["guest_entry"]):
+            continue
         slot = plt_slot(data, segments, stub["guest_entry"])
         require(slot in slots, f"0x{stub['guest_entry']:x}: PLT slot 0x{slot:x} missing from package")
         require(decoded.get(stub["guest_entry"]) == slot, "emitted entry differs from canonical PLT stub")
@@ -186,7 +196,7 @@ def assign_identities(report: dict, symbol_info: dict[int, dict]) -> None:
     report["object_slots"] = sorted(objects, key=lambda row: row["vaddr"])
 
 
-def build(source: Path, manifest_path: Path, corpus: Path, names_path: Path) -> dict:
+def build(source: Path, manifest_path: Path, corpus: Path, names_path: Path, *, ignore_external_stubs: bool = False) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     require(manifest["format"] == "me1-sw2.guest-image" and manifest["version"] == 1, "unsupported guest package")
     exe = PS4Executable(str(source))
@@ -216,7 +226,7 @@ def build(source: Path, manifest_path: Path, corpus: Path, names_path: Path) -> 
     segments = [dict(type=s.p_type, flags=struct.unpack_from("<I", data, phoff + i * phsize + 4)[0],
                      vaddr=s.p_vaddr, file_size=s.p_filesz, offset=s.p_offset)
                 for i, s in enumerate(exe.rep.segments)]
-    result = connect_imports(data, segments, expected, scan_stubs(corpus), load_names(names_path))
+    result = connect_imports(data, segments, expected, scan_stubs(corpus), load_names(names_path), ignore_external_stubs=ignore_external_stubs)
     symbol_info = {index: dict(type=data[exe._symtab + index * 24 + 4] & 15, size=size)
                    for index, _, _, _, size in symbols}
     assign_identities(result, symbol_info)
@@ -354,11 +364,12 @@ def main() -> int:
     ap.add_argument("manifest", type=Path)
     ap.add_argument("corpus", type=Path)
     ap.add_argument("--names", type=Path, default=Path(__file__).resolve().parents[1] / "data/aerolib.csv")
+    ap.add_argument("--ignore-external-stubs", action="store_true", help="Skip emitted shim stubs outside the main ELF (e.g. linked PRX modules)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     try:
         require(not args.out.exists(), f"output already exists: {args.out}")
-        report = build(args.elf, args.manifest, args.corpus, args.names)
+        report = build(args.elf, args.manifest, args.corpus, args.names, ignore_external_stubs=args.ignore_external_stubs)
         args.out.mkdir(parents=True)
         (args.out / "import_map.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         (args.out / "import_map.h").write_text(HEADER, encoding="utf-8")

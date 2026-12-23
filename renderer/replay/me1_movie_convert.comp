@@ -1,0 +1,13 @@
+#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,rgba32ui) readonly uniform uimage2D src;
+#ifdef CHROMA
+layout(set=0,binding=1,rg8) writeonly uniform image2D dst;
+#else
+layout(set=0,binding=1,r8) writeonly uniform image2D dst;
+#endif
+void main(){ ivec2 p=ivec2(gl_GlobalInvocationID.xy); if(any(greaterThanEqual(p,imageSize(dst)))) return; uvec4 v=min(imageLoad(src,p),uvec4(255));
+#ifdef CHROMA
+ v.rg=(v.rg+uvec2(128))&uvec2(255);
+#endif
+ imageStore(dst,p,vec4(v)*(1.0/255.0)); }

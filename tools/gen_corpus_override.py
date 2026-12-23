@@ -83,6 +83,20 @@ def generate(lift_dir: Path, output: Path, base_corpus: Path, assemble_sources: 
     missing = sorted(set(expected_names) - found_names)
     if missing:
         raise ValueError(f"corpus is incomplete: found {len(objects)} of 465 required code_*.o objects; first missing: {missing[0]}")
+    # Include any extra emitted code_*.o chunks (e.g. newer PS4Recomp emitting 494+ chunks)
+    # and guest_modules_synth.o when present alongside the required 465 base slots.
+    seen_basenames = {Path(name).name for name in found_names}
+    for directory in search_dirs:
+        if not directory.is_dir():
+            continue
+        extras = sorted(directory.glob("code_*.o"))
+        synth = directory / "guest_modules_synth.o"
+        if synth.is_file():
+            extras.append(synth)
+        for path in extras:
+            if path.name not in seen_basenames:
+                objects[str(path.resolve())] = sha256(path.resolve())
+                seen_basenames.add(path.name)
     manifest = {"reference_sha256": reference_sha, "objects": objects}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

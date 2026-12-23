@@ -1,0 +1,16 @@
+--- a/libgcc/config/aarch64/value-unwind.h
++++ b/libgcc/config/aarch64/value-unwind.h
+@@ -33,10 +33,9 @@
+ static inline int
+ aarch64_vg (void)
+ {
+-  register int vg asm ("x0");
+-  /* CNTD X0.  */
+-  asm (".inst 0x04e0e3e0" : "=r" (vg));
+-  return vg;
++  /* This destination has neither SVE nor SME.  Saved VG values retain
++     precedence in _Unwind_GetGR; a live VG request cannot be satisfied.  */
++  abort ();
+ }
+ 
+ /* Lazily provide a value for VG, so that we don't try to execute SVE

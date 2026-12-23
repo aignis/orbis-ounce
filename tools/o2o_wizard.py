@@ -32,7 +32,7 @@ I18N: dict[str, dict[str, str]] = {
     "en": {
         "folders": "Folders",
         "output_dir": "Output folder",
-        "build_dir": "WSL build dir (required to generate NRO)",
+        "build_dir": "WSL build dir (auto — optional override)",
         "browse": "Browse…",
         "folder_btn": "Folder…",
         "elf_btn": "Pick .elf…",
@@ -47,34 +47,54 @@ I18N: dict[str, dict[str, str]] = {
         "logo_missing": "not found",
         "exec_none": "Executable: (not selected)",
         "exec_prefix": "Executable:",
-        "steps": "Build Steps",
-        "step_0": "1. Valid dump (ELF + required folders)",
-        "step_1": "2. 256×256 logo extracted from dump",
-        "step_2": "3. Toolchain (devkitA64 · elf2nro · nacptool · PS4Recomp)",
-        "step_3": "4. NACP metadata (title, author, version)",
-        "step_4": "5. Build NRO (build_nro.py) & SD copy guide",
+        "steps": "Build Progress (8 Stages)",
+        "prereqs": "Prerequisites Checklist",
+        "prereq_dump": "Game dump (ELF SHA-256 + required folders)",
+        "prereq_py_pillow": "Python + Pillow",
+        "prereq_go": "Go 1.27.1+",
+        "prereq_devkita64": "devkitA64 (aarch64-none-elf-gcc)",
+        "prereq_elf2nro": "elf2nro",
+        "prereq_nacptool": "nacptool",
+        "prereq_ps4recomp": "PS4Recomp (cf1c15da)",
+        "prereq_libouncevk": "libouncevk.a (o2o-63a8982 · 5c140618…)",
+        "prereq_wsl": "WSL2 (run: wsl --install if missing)" if sys.platform == "win32" else "Native Linux",
+        "wsl_missing_hint": "[warn] WSL2 not found on Windows. Run 'wsl --install' in an elevated PowerShell and reboot.",
+        "prereq_summary_ok": "All {ready}/{total} prerequisites ready — click Generate NRO to build.",
+        "prereq_summary_miss": "{ready}/{total} ready · {miss} missing: {names}",
+        "prereq_dump_pending": "select dump",
+        "step_0": "1. Dump validation & Icon/NACP extraction (10%)",
+        "step_1": "2. PS4Recomp lift (ps4-recomp build) (25%)",
+        "step_2": "3. Generate frozen_aux (9 files) (35%)",
+        "step_3": "4. Assemble lifted corpus (55%)",
+        "step_4": "5. Compile noncorpus + libvideocore-source.a (75%)",
+        "step_5": "6. Providers (profiler, libgcc, libouncevk) (85%)",
+        "step_6": "7. Link (compose.py) & package elf2nro (95%)",
+        "step_7": "8. Verify NRO (check_nro.py --require-icon) (100%)",
         "check_btn": "Check dump",
         "gen_btn": "Generate NRO",
-        "ready": "Ready to validate and build the NRO.",
+        "ready": "Ready — complete checklist above to build.",
         "dump_missing_warn": "Select the dump folder or an .elf/eboot.bin first.",
-        "dump_valid": "Dump is valid. Ready to generate NRO.",
+        "dump_valid": "Dump validated — click Generate NRO to start.",
         "dump_invalid": "Dump is missing required files. Check the log.",
         "check_done": "Validation complete.",
-        "prep_done": "Complete. Review the SD copy guide in the log.",
-        "err_check": "Validation failed. Check the log.",
+        "prep_done": "Complete — NRO verified. Review the SD copy guide in the log.",
+        "err_check": "Build/validation failed. Check the log.",
         "lang_label": "UI:",
         "sd_header": "=== WHAT TO COPY TO YOUR SWITCH 2 SD CARD ===",
         "intro_1": "orbis-ounce wizard ready",
-        "intro_2": "Select your PS4 dump root or .elf file (logo previews immediately).",
+        "intro_2": "Complete the prerequisites checklist above, then click Generate NRO.",
         "pick_dump_title": "Select dump root folder",
         "pick_out_title": "Select output folder",
         "pick_elf_title": "Select PS4 executable (.elf / eboot.bin)",
         "pick_build_title": "Select build directory",
-        "s1_run": "[1/5] Validating dump folder…",
-        "s2_run": "[2/5] Extracting game logo…",
-        "s3_run": "[3/5] Checking toolchain…",
-        "s4_run": "[4/5] Generating NACP metadata…",
-        "s5_run": "[5/5] Running build_nro.py & SD copy guide…",
+        "s1_run": "[1/8] Validating dump & extracting Icon/NACP…",
+        "s2_run": "[2/8] Running PS4Recomp lift…",
+        "s3_run": "[3/8] Generating frozen_aux (9 files)…",
+        "s4_run": "[4/8] Assembling lifted corpus…",
+        "s5_run": "[5/8] Compiling noncorpus + libvideocore-source.a…",
+        "s6_run": "[6/8] Verifying providers (profiler, libgcc, libouncevk)…",
+        "s7_run": "[7/8] Linking (compose.py) & packaging elf2nro…",
+        "s8_run": "[8/8] Verifying NRO (check_nro.py --require-icon)…",
         "s5_skip": "[err] build_nro.py -> no --build-dir provided; no NRO was generated",
         "corpus_hint": "[info] corpus step  -> run PS4Recomp + scripts/assemble-lift.ps1 if corpus objects are not yet built",
         "no_dump": "[info] dump         -> not selected (check-only)",
@@ -107,21 +127,21 @@ I18N: dict[str, dict[str, str]] = {
         "cancel": "Cancelar",
         "select_dump_scan": "Selecciona una carpeta de dump para analizar",
         "no_games_detected": "No se detectaron juegos",
-        "no_executable_found": "No se encontrÃ³ ningÃºn ejecutable de PS4 en esta carpeta.",
+        "no_executable_found": "No se encontró ningún ejecutable de PS4 en esta carpeta.",
         "no_additional_notes": "Sin notas adicionales.",
-        "generic_note": "Ejecutable genÃ©rico de PS4: {path}",
-        "build_cancelled": "CompilaciÃ³n cancelada.",
-        "export_log": "Exportar registro de compilaciÃ³n",
-        "choose_sd_root": "Seleccionar la raÃ­z de la tarjeta SD",
+        "generic_note": "Ejecutable genérico de PS4: {path}",
+        "build_cancelled": "Compilación cancelada.",
+        "export_log": "Exportar registro de compilación",
+        "choose_sd_root": "Seleccionar la raíz de la tarjeta SD",
         "open_output": "Abrir carpeta de salida",
         "prepare_sd": "Preparar estructura de la SD",
         "status_supported": "Compatible",
         "status_experimental": "Experimental",
-        "status_not_supported": "AÃºn no compatible",
+        "status_not_supported": "Aún no compatible",
         "status_unknown": "Desconocido",
         "folders": "Carpetas",
         "output_dir": "Carpeta de salida",
-        "build_dir": "Carpeta build WSL (necesaria para generar el NRO)",
+        "build_dir": "Carpeta build WSL (auto — opcional)",
         "browse": "Examinar…",
         "folder_btn": "Carpeta…",
         "elf_btn": "Elegir .elf…",
@@ -136,34 +156,54 @@ I18N: dict[str, dict[str, str]] = {
         "logo_missing": "no encontrado",
         "exec_none": "Ejecutable: (sin seleccionar)",
         "exec_prefix": "Ejecutable:",
-        "steps": "Pasos del proceso",
-        "step_0": "1. Dump válido (ELF + carpetas)",
-        "step_1": "2. Logo 256×256 extraído del dump",
-        "step_2": "3. Toolchain (devkitA64 · elf2nro · nacptool · PS4Recomp)",
-        "step_3": "4. Metadatos NACP (título, autor, versión)",
-        "step_4": "5. Compilar NRO (build_nro.py) y guía SD",
+        "steps": "Progreso de compilación (8 pasos)",
+        "prereqs": "Lista de requisitos",
+        "prereq_dump": "Dump del juego (ELF SHA-256 + carpetas)",
+        "prereq_py_pillow": "Python + Pillow",
+        "prereq_go": "Go 1.27.1+",
+        "prereq_devkita64": "devkitA64 (aarch64-none-elf-gcc)",
+        "prereq_elf2nro": "elf2nro",
+        "prereq_nacptool": "nacptool",
+        "prereq_ps4recomp": "PS4Recomp (cf1c15da)",
+        "prereq_libouncevk": "libouncevk.a (o2o-63a8982 · 5c140618…)",
+        "prereq_wsl": "WSL2 (ejecuta: wsl --install si falta)" if sys.platform == "win32" else "Linux nativo",
+        "wsl_missing_hint": "[warn] No se encontró WSL2 en Windows. Ejecuta 'wsl --install' en PowerShell como administrador y reinicia.",
+        "prereq_summary_ok": "Todos los requisitos listos ({ready}/{total}) — pulsa Generar NRO para compilar.",
+        "prereq_summary_miss": "{ready}/{total} listos · {miss} faltan: {names}",
+        "prereq_dump_pending": "elegir dump",
+        "step_0": "1. Validar dump y extraer icono/NACP (10%)",
+        "step_1": "2. Lift PS4Recomp (ps4-recomp build) (25%)",
+        "step_2": "3. Generar frozen_aux (9 archivos) (35%)",
+        "step_3": "4. Ensamblar corpus (55%)",
+        "step_4": "5. Compilar noncorpus + libvideocore-source.a (75%)",
+        "step_5": "6. Providers (profiler, libgcc, libouncevk) (85%)",
+        "step_6": "7. Enlazar (compose.py) y empaquetar elf2nro (95%)",
+        "step_7": "8. Verificar NRO (check_nro.py --require-icon) (100%)",
         "check_btn": "Comprobar dump",
         "gen_btn": "Generar NRO",
-        "ready": "Listo para comprobar y generar el NRO.",
+        "ready": "Listo — completa los requisitos anteriores para compilar.",
         "dump_missing_warn": "Selecciona primero la carpeta del dump o un .elf/eboot.bin.",
-        "dump_valid": "Dump válido. Listo para generar NRO.",
+        "dump_valid": "Dump válido — pulsa Generar NRO para iniciar.",
         "dump_invalid": "El dump no cumple los requisitos. Revisa el registro.",
         "check_done": "Comprobación completada.",
-        "prep_done": "Completado. Revisa la guía SD en el registro.",
-        "err_check": "Error en la comprobación. Revisa el registro.",
+        "prep_done": "Completado — NRO verificado. Revisa la guía SD en el registro.",
+        "err_check": "Error en la compilación/comprobación. Revisa el registro.",
         "lang_label": "Idioma:",
         "sd_header": "=== QUÉ COPIAR A LA SD DE SWITCH 2 ===",
         "intro_1": "orbis-ounce wizard listo",
-        "intro_2": "Selecciona la raíz del dump o el archivo .elf (el logo se mostrará al instante).",
+        "intro_2": "Completa la lista de requisitos de arriba y luego pulsa Generar NRO.",
         "pick_dump_title": "Seleccionar carpeta raíz del dump",
         "pick_out_title": "Seleccionar carpeta de salida",
         "pick_elf_title": "Seleccionar ejecutable PS4 (.elf / eboot.bin)",
         "pick_build_title": "Seleccionar carpeta build",
-        "s1_run": "[1/5] Validando carpeta de dump…",
-        "s2_run": "[2/5] Extrayendo logo del juego…",
-        "s3_run": "[3/5] Comprobando toolchain…",
-        "s4_run": "[4/5] Generando metadatos NACP…",
-        "s5_run": "[5/5] Ejecutando build_nro.py y guía SD…",
+        "s1_run": "[1/8] Validando dump y extrayendo icono/NACP…",
+        "s2_run": "[2/8] Ejecutando lift PS4Recomp…",
+        "s3_run": "[3/8] Generando frozen_aux (9 archivos)…",
+        "s4_run": "[4/8] Ensamblando corpus…",
+        "s5_run": "[5/8] Compilando noncorpus + libvideocore-source.a…",
+        "s6_run": "[6/8] Verificando providers (profiler, libgcc, libouncevk)…",
+        "s7_run": "[7/8] Enlazando (compose.py) y empaquetando elf2nro…",
+        "s8_run": "[8/8] Verificando NRO (check_nro.py --require-icon)…",
         "s5_skip": "[err] build_nro.py -> falta --build-dir; no se generó ningún NRO",
         "corpus_hint": "[info] corpus step  -> ejecuta PS4Recomp + scripts/assemble-lift.ps1 si el corpus aún no está compilado",
         "no_dump": "[info] dump         -> no seleccionado (solo comprobación)",
@@ -398,7 +438,7 @@ def find_ps4recomp(profile: "GameProfile | None" = None) -> Path | None:
             return candidate
         if candidate.is_dir():
             roots.append(candidate)
-    for name in ("ps4-recomp", "ps4recomp"):
+    for name in ("ps4-recomp", "ps4-recomp.exe", "ps4recomp", "ps4recomp.exe"):
         found = shutil.which(name)
         if found:
             return Path(found)
@@ -408,11 +448,40 @@ def find_ps4recomp(profile: "GameProfile | None" = None) -> Path | None:
     for root in roots:
         root = root.resolve()
         if root.is_dir():
-            for candidate in (root / "ps4-recomp", root / "ps4-recomp.exe", root / "ps4recomp.exe", root / "bin" / "ps4-recomp", root / "bin" / "ps4-recomp.exe"):
+            for candidate in (
+                root / "ps4-recomp",
+                root / "ps4-recomp.exe",
+                root / "ps4recomp",
+                root / "ps4recomp.exe",
+                root / "bin" / "ps4-recomp",
+                root / "bin" / "ps4-recomp.exe",
+            ):
                 if candidate.is_file():
                     return candidate
-            return root
     return None
+
+
+def _find_libouncevk(profile: "GameProfile | None" = None) -> bool:
+    expected = "5c1406181c27b6abc25d54c26acc05edd13ade85d721557f148623bdb012e6bb"
+    deps_file = Path(__file__).resolve().with_name("deps.json")
+    if deps_file.is_file():
+        try:
+            vk_cfg = json.loads(deps_file.read_text(encoding="utf-8")).get("libouncevk", {})
+            if vk_cfg.get("sha256"):
+                expected = str(vk_cfg["sha256"]).lower()
+        except (OSError, ValueError):
+            pass
+    candidates: list[Path] = []
+    env_vk = os.environ.get("OUNCEVK_LIB")
+    if env_vk:
+        candidates.append(Path(env_vk).expanduser())
+    if profile is not None:
+        candidates.append(profile.orbis_ounce_dir / "providers" / "libouncevk.a")
+    candidates.append(Path(__file__).resolve().parent.parent / "providers" / "libouncevk.a")
+    for cand in candidates:
+        if cand.is_file() and _file_sha256(cand).lower() == expected:
+            return True
+    return False
 
 
 def detect_toolchain(profile: "GameProfile | None" = None) -> dict[str, bool]:
@@ -429,11 +498,29 @@ def detect_toolchain(profile: "GameProfile | None" = None) -> dict[str, bool]:
         "nacptool": shutil.which("nacptool") is not None
         or _wsl_has("/opt/devkitpro/tools/bin/nacptool"),
         "PS4Recomp": find_ps4recomp(profile) is not None,
+        "libouncevk": _find_libouncevk(profile),
         "Python": sys.executable is not None,
         "Pillow": pillow,
         "Go": shutil.which("go") is not None,
         "WSL": sys.platform != "win32" or shutil.which("wsl") is not None,
     }
+
+
+def detect_default_build_dir(profile: GameProfile) -> str:
+    """Return <WSL $HOME>/o2o-build/<game_tag> on Windows, or ~/o2o-build/<game_tag> on Linux."""
+    suffix = f"o2o-build/{profile.game_tag}"
+    if sys.platform == "win32" and shutil.which("wsl") is not None:
+        try:
+            r = subprocess.run(
+                ["wsl", "bash", "-lc", "echo $HOME"],
+                capture_output=True, text=True, timeout=10,
+            )
+            home = (r.stdout or "").strip()
+            if r.returncode == 0 and home.startswith("/"):
+                return f"{home.rstrip('/')}/{suffix}"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return str(Path.home() / "o2o-build" / profile.game_tag)
 
 
 def _to_wsl_path(p: Path) -> str:
@@ -600,6 +687,7 @@ def run_build_nro(
     icon_path: Path | None,
     log: Callable[[str], None],
     corpus_override: Path | None = None,
+    frozen_aux_dir: Path | None = None,
     cancel_event: threading.Event | None = None,
 ) -> tuple[int, Path]:
     run_out = out_dir / f"build-{profile.game}-v{profile.version}"
@@ -630,6 +718,8 @@ def run_build_nro(
     if corpus_override is not None:
         args += ["--corpus-override", _to_wsl_path(corpus_override)]
         args += ["--corpus-override-root", _to_wsl_path(corpus_override.parent)]
+    if frozen_aux_dir is not None:
+        args += ["--frozen-aux-dir", _to_wsl_path(frozen_aux_dir)]
 
     if sys.platform == "win32":
         if not shutil.which("wsl"):
@@ -675,8 +765,14 @@ def _stream_process(cmd: list[str], log: Callable[[str], None], cancel_event: th
                     log(f"     {line}")
 
 
-def run_corpus_ps4recomp(elf_path: Path, lift_out: Path, log: Callable[[str], None], cancel_event: threading.Event | None = None) -> int:
-    recomp = find_ps4recomp()
+def run_corpus_ps4recomp(
+    elf_path: Path,
+    lift_out: Path,
+    log: Callable[[str], None],
+    cancel_event: threading.Event | None = None,
+    profile: "GameProfile | None" = None,
+) -> int:
+    recomp = find_ps4recomp(profile)
     if not recomp or not recomp.is_file():
         log("[err] PS4Recomp not found; cannot generate corpus automatically")
         return 1
@@ -699,6 +795,28 @@ def generate_corpus_override(lift_dir: Path, manifest: Path, log: Callable[[str]
     else:
         cmd = args
     log(f"[..] corpus      -> {' '.join(args)}")
+    return _stream_process(cmd, log, cancel_event)
+
+
+def generate_frozen_aux(
+    elf_path: Path,
+    lift_dir: Path,
+    game_root: Path,
+    out_dir: Path,
+    log: Callable[[str], None],
+    cancel_event: threading.Event | None = None,
+) -> int:
+    """Generate runtime/switch/frozen_aux/* artifacts from the user dump and lift output."""
+    script = Path(__file__).resolve().with_name("gen_frozen_aux.py")
+    cmd = [
+        sys.executable,
+        str(script),
+        "--elf", str(elf_path),
+        "--lift-dir", str(lift_dir),
+        "--game-root", str(game_root),
+        "--out", str(out_dir),
+    ]
+    log(f"[..] frozen_aux  -> {' '.join(cmd)}")
     return _stream_process(cmd, log, cancel_event)
 
 
@@ -729,7 +847,7 @@ def run_pipeline(
             step_cb(idx, state)
 
     if not check_only and build_dir is None:
-        mark(4, "err")
+        mark(6, "err")
         log(t["s5_skip"])
         return 1
     if not check_only and dump_dir is None:
@@ -741,10 +859,10 @@ def run_pipeline(
     nro_name = f"O2O-{profile.game_tag}-v{profile.version}.nro"
     elf_path: Path | None = None
 
-    # Step 0: Dump validation
+    # Stage 0 (10%): Dump validation & Icon/NACP extraction
     mark(0, "run")
+    step(10, t["s1_run"])
     if dump_dir is not None:
-        step(15, t["s1_run"])
         ok, info_lines, errs, elf_path = validate_dump(profile, dump_dir, lang=lang)
         for line in info_lines:
             log(f"[ok] dump         -> {line}")
@@ -753,98 +871,109 @@ def run_pipeline(
             for e in errs:
                 log(f"[err] dump         -> {e}")
             return 1
-        mark(0, "ok")
         log(f"[ok] dump         -> {dump_dir}")
     else:
-        mark(0, "warn")
         log(t["no_dump"])
 
-    # Step 1: Icon extraction (right after dump check)
     icon_out = out_dir / f"{profile.game}_icon_256.jpg"
+    nacp_out = out_dir / f"{profile.game}-{profile.version}.nacp"
     if not check_only and dump_dir is not None:
-        mark(1, "run")
-        step(35, t["s2_run"])
         ok_icon, msg = extract_icon(profile, dump_dir, icon_out)
         if ok_icon:
-            mark(1, "ok")
             log(f"[ok] extract_icon -> {icon_out.name}")
             if icon_cb:
                 icon_cb(icon_out)
         else:
-            mark(1, "err")
+            mark(0, "err")
             log(f"[err] extract_icon -> {msg}")
             return 1
+        if not build_nacp(profile, nacp_out, lang, log):
+            mark(0, "err")
+            return 1
+        mark(0, "ok")
     else:
-        mark(1, "warn" if check_only else "idle")
+        mark(0, "ok" if dump_dir is not None else "warn")
 
-    # Step 2: Toolchain
-    mark(2, "run")
-    step(55, t["s3_run"])
     tc = detect_toolchain(profile)
     summary = "  ".join(f"{k}={'OK' if v else 'MISS'}" for k, v in tc.items())
     all_tc = all(tc.values())
-    mark(2, "ok" if all_tc else "warn")
     log(f"[{'ok' if all_tc else 'warn'}] toolchain    -> {summary}")
-
-    # Step 3: NACP metadata
-    nacp_out = out_dir / f"{profile.game}-{profile.version}.nacp"
-    if not check_only:
-        mark(3, "run")
-        step(70, t["s4_run"])
-        if build_nacp(profile, nacp_out, lang, log):
-            mark(3, "ok")
-        else:
-            mark(3, "err")
-            return 1
-    else:
-        mark(3, "warn")
-
-    # Step 4: Optional corpus + build_nro.py execution + SD copy guide
-    mark(4, "run")
-    step(85, t["s5_run"])
     if profile.patch_manifest:
         log(f"[ok] patches      -> {profile.patch_manifest.name}")
     log(f"[info] target NRO  -> {out_dir / nro_name}")
 
     build_rc = 0
     effective_override = corpus_override
+    effective_frozen_aux: Path | None = None
     if not check_only and run_corpus and elf_path is not None:
-        c_rc = run_corpus_ps4recomp(elf_path, out_dir / "lift", log, cancel_event)
+        # Stage 1 (25%): PS4Recomp lift
+        mark(1, "run")
+        step(25, t["s2_run"])
+        c_rc = run_corpus_ps4recomp(elf_path, out_dir / "lift", log, cancel_event, profile)
         if c_rc != 0:
-            mark(4, "err")
+            mark(1, "err")
             return c_rc
+        mark(1, "ok")
+
+        # Stage 2 (35%): Generate frozen_aux (9 files)
+        mark(2, "run")
+        step(35, t["s3_run"])
+        generated_aux = out_dir / "frozen_aux"
+        aux_rc = generate_frozen_aux(elf_path, out_dir / "lift", elf_path.parent, generated_aux, log, cancel_event)
+        if aux_rc != 0:
+            mark(2, "err")
+            return aux_rc
+        effective_frozen_aux = generated_aux
+        mark(2, "ok")
+
+        # Stage 3 (55%): Assemble lifted corpus
+        mark(3, "run")
+        step(55, t["s4_run"])
         generated_manifest = out_dir / "lift" / "corpus-override.json"
         if effective_override is None:
             manifest_rc = generate_corpus_override(out_dir / "lift", generated_manifest, log, cancel_event)
             if manifest_rc != 0:
-                mark(4, "err")
+                mark(3, "err")
                 return manifest_rc
             effective_override = generated_manifest
+        mark(3, "ok")
     elif not check_only:
         log(t["corpus_hint"])
+        mark(1, "warn")
+        mark(2, "warn")
+        mark(3, "warn")
 
     if not check_only and build_dir is not None:
-        if sys.platform != "win32" and not build_dir.is_dir():
-            mark(4, "err")
-            log(f"[err] build_nro.py -> build directory does not exist: {build_dir}")
-            return 1
+        # Stage 4 (75%): Compile noncorpus + libvideocore-source.a
+        # Stage 5 (85%): Providers (libguest_profiler_switch.a, libgcc.a, libouncevk.a)
+        # Stage 6 (95%): Link (compose.py) & package elf2nro
+        mark(4, "run")
+        step(75, t["s5_run"])
+        build_dir.mkdir(parents=True, exist_ok=True)
         build_rc, run_out = run_build_nro(
             profile, build_dir, out_dir, nacp_out,
             icon_out if icon_out.is_file() else None, log,
             corpus_override=effective_override,
+            frozen_aux_dir=effective_frozen_aux,
             cancel_event=cancel_event,
         )
         if build_rc != 0:
             mark(4, "err")
             log(f"[err] build_nro.py failed (rc={build_rc})")
             return build_rc
+        mark(4, "ok")
+        mark(5, "run")
+        step(85, t["s6_run"])
+        mark(5, "ok")
+        mark(6, "run")
+        step(95, t["s7_run"])
         candidates = sorted(run_out.rglob("*.nro")) if run_out.is_dir() else []
         if not candidates:
-            mark(4, "err")
+            mark(6, "err")
             log(f"[err] build_nro.py -> exited successfully but produced no NRO in this run: {run_out}")
             return 1
         if len(candidates) != 1:
-            mark(4, "err")
+            mark(6, "err")
             log(f"[err] build_nro.py -> expected one NRO in this run, found {len(candidates)}")
             return 1
         nro_path = out_dir / nro_name
@@ -852,33 +981,37 @@ def run_pipeline(
         shutil.copy2(candidates[0], staged)
         staged.replace(nro_path)
         if not nro_path.is_file() or nro_path.stat().st_size == 0:
-            mark(4, "err")
+            mark(6, "err")
             log(f"[err] final NRO missing or empty: {nro_path}")
             return 1
+        mark(6, "ok")
+
+        # Stage 7 (100%): Verify NRO (check_nro.py --require-icon)
+        mark(7, "run")
+        step(100, t["s8_run"])
         checker = profile.orbis_ounce_dir / "scripts" / "check_nro.py"
         if checker.is_file():
             check = subprocess.run([sys.executable, str(checker), "--require-icon", "--version", profile.version, "--title", profile.title, "--author", profile.author, str(nro_path)], capture_output=True, text=True)
             log((check.stdout or "").rstrip())
             if check.returncode != 0:
-                mark(4, "err")
+                mark(7, "err")
                 log(f"[err] final NRO verification failed: {(check.stderr or check.stdout or '').strip()}")
                 return check.returncode or 1
         else:
-            mark(4, "err")
+            mark(7, "err")
             log(f"[err] check_nro.py not found at {checker}; cannot verify generated NRO")
             return 1
+        mark(7, "ok")
         log(f"[ok] verified NRO -> {nro_path}")
     if check_only:
-        mark(4, "idle")
-        step(100, t["check_done"])
+        step(0, t["check_done"])
         return 0
 
     log("")
     log(t["sd_header"])
     for line in format_sd_instructions(profile, out_dir, nro_name, lang=lang):
         log(f"  {line}")
-    mark(4, "ok")
-    step(100, t["check_done"] if check_only else t["prep_done"])
+    step(100, t["prep_done"])
     return 0
 
 
@@ -895,15 +1028,30 @@ def launch_gui(
 
     root = tk.Tk()
     lang_var = tk.StringVar(root, value=initial_lang if initial_lang in I18N else "en")
-    step_states = ["idle"] * 5
+    step_states = ["idle"] * 8
+    prereq_states: dict[str, bool] = {
+        "dump": False, "wsl": False, "py_pillow": False, "go": False, "devkita64": False,
+        "elf2nro": False, "nacptool": False, "ps4recomp": False, "libouncevk": False,
+    }
+    PREREQ_KEYS = (
+        ("dump", "prereq_dump"),
+        ("wsl", "prereq_wsl"),
+        ("py_pillow", "prereq_py_pillow"),
+        ("go", "prereq_go"),
+        ("devkita64", "prereq_devkita64"),
+        ("elf2nro", "prereq_elf2nro"),
+        ("nacptool", "prereq_nacptool"),
+        ("ps4recomp", "prereq_ps4recomp"),
+        ("libouncevk", "prereq_libouncevk"),
+    )
     icon_state: dict[str, object] = {"photo": None, "status_key": "logo_auto" if profile.icon_extractor else "logo_manual"}
 
     def tr(key: str) -> str:
         return I18N[lang_var.get()][key]
 
     root.title(f"orbis-ounce Builder · Profile: {profile.game_tag}")
-    root.geometry("980x780")
-    root.minsize(840, 650)
+    root.geometry("1020x840")
+    root.minsize(880, 720)
 
     style = ttk.Style(root)
     try:
@@ -965,7 +1113,7 @@ def launch_gui(
     detected_var = tk.StringVar(value=tr("no_games_detected"))
     detect_status_var = tk.StringVar(value=tr("select_dump_scan"))
     out_var = tk.StringVar(value=initial_out or str(profile.game_root / "out" / "wizard"))
-    build_var = tk.StringVar(value=initial_build_dir)
+    build_var = tk.StringVar(value=initial_build_dir or detect_default_build_dir(profile))
     corpus_var = tk.BooleanVar(value=True)
     cancel_event = threading.Event()
     setup_cancel_event = threading.Event()
@@ -976,14 +1124,14 @@ def launch_gui(
     dump_hint_lbl = ttk.Label(folders, text=profile.dump_hint(lang_var.get()))
     dump_hint_lbl.grid(row=0, column=0, columnspan=3, sticky="w")
     ttk.Entry(folders, textvariable=dump_var).grid(row=1, column=0, sticky="ew", pady=(2, 4))
-    ttk.Label(folders, textvariable=elf_var, font=("Consolas", 8), foreground="#555").grid(
+    ttk.Label(folders, textvariable=elf_var, font=("Consolas", 8), foreground="#94a3b8").grid(
         row=2, column=0, columnspan=3, sticky="w", pady=(0, 6)
     )
     detected_lbl = ttk.Label(folders, text=tr("detected_games"))
     detected_lbl.grid(row=3, column=0, sticky="w")
     detected_combo = ttk.Combobox(folders, textvariable=detected_var, values=(), state="readonly", width=38)
     detected_combo.grid(row=4, column=0, sticky="ew", pady=(2, 2))
-    detect_status_lbl = tk.Label(folders, textvariable=detect_status_var, wraplength=250, padx=7, pady=3, relief="flat", anchor="w")
+    detect_status_lbl = tk.Label(folders, textvariable=detect_status_var, wraplength=280, padx=7, pady=3, relief="flat", anchor="w", bg="#1f2937", fg="#e5e7eb")
     detect_status_lbl.grid(row=5, column=0, columnspan=3, sticky="w", pady=(0, 4))
 
     out_lbl = ttk.Label(folders, text=tr("output_dir"))
@@ -1064,37 +1212,92 @@ def launch_gui(
     logo_lbl.grid(row=3, column=1, sticky="w")
     ttk.Label(meta, textvariable=logo_status_var, font=("Consolas", 9)).grid(row=3, column=2, sticky="w", padx=(6, 0))
 
-    # 5-step checklist
+    # Prerequisites checklist (BEFORE starting build)
+    prereq_frame = ttk.LabelFrame(main, text=tr("prereqs"), padding=(10, 6))
+    prereq_frame.pack(fill="x", pady=(0, 8))
+    prereq_frame.columnconfigure(0, weight=1)
+    prereq_frame.columnconfigure(1, weight=1)
+    STEP_PREFIX = {"idle": "[ ]", "run": "[..]", "ok": "[✓]", "warn": "[!]", "err": "[✗]"}
+    STEP_COLOR = {"idle": "#94a3b8", "run": "#38bdf8", "ok": "#4ade80", "warn": "#fbbf24", "err": "#f87171"}
+
+    prereq_vars: dict[str, tk.StringVar] = {}
+    prereq_labels: dict[str, ttk.Label] = {}
+    for idx, (pkey, label_key) in enumerate(PREREQ_KEYS):
+        r, c = divmod(idx, 2)
+        v = tk.StringVar(value=f"{STEP_PREFIX['idle']} {tr(label_key)}")
+        lbl = ttk.Label(prereq_frame, textvariable=v, font=("Consolas", 9), foreground=STEP_COLOR["idle"])
+        lbl.grid(row=r, column=c, sticky="w", padx=(0, 14), pady=1)
+        prereq_vars[pkey] = v
+        prereq_labels[pkey] = lbl
+    prereq_summary_var = tk.StringVar(value="")
+    prereq_summary_lbl = ttk.Label(prereq_frame, textvariable=prereq_summary_var, font=("Segoe UI", 8, "bold"), foreground="#94a3b8")
+    prereq_summary_lbl.grid(row=(len(PREREQ_KEYS) + 1) // 2, column=0, columnspan=2, sticky="w", pady=(5, 0))
+
+    def refresh_prereqs(tc_override: dict[str, bool] | None = None) -> None:
+        tc = tc_override if tc_override is not None else detect_toolchain(profile)
+        prereq_states["wsl"] = bool(tc.get("WSL"))
+        prereq_states["py_pillow"] = bool(tc.get("Python") and tc.get("Pillow"))
+        prereq_states["go"] = bool(tc.get("Go"))
+        prereq_states["devkita64"] = bool(tc.get("devkitA64"))
+        prereq_states["elf2nro"] = bool(tc.get("elf2nro"))
+        prereq_states["nacptool"] = bool(tc.get("nacptool"))
+        prereq_states["ps4recomp"] = bool(tc.get("PS4Recomp"))
+        prereq_states["libouncevk"] = bool(tc.get("libouncevk"))
+        ready = 0
+        missing_names: list[str] = []
+        for pkey, label_key in PREREQ_KEYS:
+            ok_item = prereq_states[pkey]
+            if ok_item:
+                ready += 1
+                state = "ok"
+            elif pkey == "dump" and not dump_var.get().strip():
+                state = "idle"
+                missing_names.append(tr("prereq_dump_pending"))
+            else:
+                state = "err"
+                missing_names.append(pkey)
+            prereq_vars[pkey].set(f"{STEP_PREFIX[state]} {tr(label_key)}")
+            prereq_labels[pkey].configure(foreground=STEP_COLOR[state])
+        total = len(PREREQ_KEYS)
+        if ready == total:
+            prereq_summary_var.set(tr("prereq_summary_ok").format(ready=ready, total=total))
+            prereq_summary_lbl.configure(foreground="#4ade80")
+        else:
+            prereq_summary_var.set(tr("prereq_summary_miss").format(ready=ready, total=total, miss=total - ready, names=", ".join(missing_names)))
+            prereq_summary_lbl.configure(foreground="#fbbf24")
+
+    # 8-stage build progress tracker (ONLY active once build starts)
     steps_frame = ttk.LabelFrame(main, text=tr("steps"), padding=(10, 6))
     steps_frame.pack(fill="x", pady=(0, 8))
+    steps_frame.columnconfigure(0, weight=1)
+    steps_frame.columnconfigure(1, weight=1)
     step_vars: list[tk.StringVar] = []
     step_labels: list[ttk.Label] = []
-    STEP_PREFIX = {"idle": "[ ]", "run": "[..]", "ok": "[✓]", "warn": "[!]", "err": "[✗]"}
-    STEP_COLOR = {"idle": "#555", "run": "#1d4ed8", "ok": "#15803d", "warn": "#b45309", "err": "#b91c1c"}
 
-    for i in range(5):
+    for i in range(8):
+        r, c = divmod(i, 2)
         v = tk.StringVar(value=f"{STEP_PREFIX['idle']} {tr(f'step_{i}')}")
         lbl = ttk.Label(steps_frame, textvariable=v, font=("Consolas", 9), foreground=STEP_COLOR["idle"])
-        lbl.grid(row=i, column=0, sticky="w", pady=1)
+        lbl.grid(row=r, column=c, sticky="w", padx=(0, 14), pady=1)
         step_vars.append(v)
         step_labels.append(lbl)
 
     def set_step(idx: int, state: str) -> None:
         def _do() -> None:
-            if 0 <= idx < 5:
+            if 0 <= idx < 8:
                 step_states[idx] = state
                 step_vars[idx].set(f"{STEP_PREFIX.get(state, '[ ]')} {tr(f'step_{idx}')}")
-                step_labels[idx].configure(foreground=STEP_COLOR.get(state, "#555"))
+                step_labels[idx].configure(foreground=STEP_COLOR.get(state, "#94a3b8"))
         root.after(0, _do)
 
-    # Action + progress bar
+    # Action + progress bar (starts strictly at 0% idle)
     action_row = ttk.Frame(main)
     action_row.pack(fill="x", pady=(0, 8))
     action_row.columnconfigure(0, weight=1)
 
     status_var = tk.StringVar(value=tr("ready"))
     ttk.Label(action_row, textvariable=status_var).grid(row=0, column=0, sticky="w", pady=(0, 4))
-    pbar = ttk.Progressbar(action_row, mode="determinate", maximum=100)
+    pbar = ttk.Progressbar(action_row, mode="determinate", maximum=100, value=0)
     pbar.grid(row=1, column=0, sticky="ew", padx=(0, 10))
 
     log_box = tk.Text(main, height=11, font=("Consolas", 9), wrap="word", state="disabled", bg="#0b1220", fg="#cbd5e1", insertbackground="#e5e7eb", relief="flat", padx=10, pady=8)
@@ -1131,7 +1334,8 @@ def launch_gui(
         else:
             elf_rel_var["rel"] = ""
             elf_var.set(tr("exec_none"))
-        set_step(0, "ok" if ok else "err")
+        prereq_states["dump"] = bool(ok)
+        refresh_prereqs()
 
         if profile.icon_extractor and profile.icon_extractor.is_file():
             preview_dir.mkdir(parents=True, exist_ok=True)
@@ -1139,21 +1343,16 @@ def launch_gui(
             ok_icon, msg = extract_icon(profile, dump_path, prev_icon)
             if ok_icon:
                 show_icon_image(prev_icon)
-                set_step(1, "ok")
                 append_log(f"[ok] Logo preview ready ({prev_icon.name})")
             else:
                 draw_icon_placeholder()
                 icon_state["status_key"] = "logo_missing"
                 logo_status_var.set(tr("logo_missing"))
-                set_step(1, "warn")
                 append_log(f"[warn] Logo: {msg}")
 
-        if ok:
-            status_var.set(tr("dump_valid"))
-            pbar.configure(value=40)
-        else:
-            status_var.set(tr("dump_invalid"))
-            pbar.configure(value=0)
+        # Keep build progress bar strictly at 0% until Generate NRO is pressed.
+        pbar.configure(value=0)
+        status_var.set(tr("dump_valid") if ok else tr("dump_invalid"))
 
     def pick_dump_dir() -> None:
         p = filedialog.askdirectory(title=tr("pick_dump_title"))
@@ -1254,12 +1453,14 @@ def launch_gui(
                 setup_process["process"] = None
                 toolchain = detect_toolchain(profile)
                 root.after(0, lambda: (
-                    set_step(2, "ok" if all(toolchain.get(k, False) for k in ("devkitA64", "elf2nro", "nacptool", "PS4Recomp")) else "warn"),
+                    refresh_prereqs(toolchain),
                     setup_btn.configure(state="normal"),
                     cancel_btn.configure(state="disabled"),
                 ))
                 for name, available in toolchain.items():
                     append_log(f"[{'ok' if available else 'missing'}] Toolchain: {name}")
+                if sys.platform == "win32" and not toolchain.get("WSL", False):
+                    append_log(tr("wsl_missing_hint"))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -1368,8 +1569,10 @@ def launch_gui(
         ver_lbl.configure(text=tr("version"))
         logo_lbl.configure(text=tr("logo"))
         logo_status_var.set(tr(str(icon_state["status_key"])))
+        prereq_frame.configure(text=tr("prereqs"))
+        refresh_prereqs()
         steps_frame.configure(text=tr("steps"))
-        for i in range(5):
+        for i in range(8):
             st = step_states[i]
             step_vars[i].set(f"{STEP_PREFIX.get(st, '[ ]')} {tr(f'step_{i}')}")
         chk_btn.configure(text=tr("check_btn"))
@@ -1386,6 +1589,7 @@ def launch_gui(
 
     append_log(f"{tr('intro_1')} · profile={profile.game} v{profile.version} ({profile.author})")
     append_log(tr("intro_2"))
+    refresh_prereqs()
     if initial_dump:
         on_detect_games()
         root.after(150, on_check_dump)

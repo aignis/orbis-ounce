@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+project(me1_replay LANGUAGES CXX)
+
+add_executable(me1_replay me1_replay.cpp)
+target_compile_features(me1_replay PRIVATE cxx_std_17)
+if (MSVC)
+    target_compile_options(me1_replay PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(me1_replay PRIVATE -Wall -Wextra -Wpedantic)
+endif()

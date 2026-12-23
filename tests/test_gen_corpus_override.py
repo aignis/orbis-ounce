@@ -48,6 +48,25 @@ class CorpusOverrideTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no code_\\*.o corpus objects"):
                 generator.generate(lift, root / "override.json", base, False, "cc")
 
+    def test_includes_extra_emitted_chunks_and_synth(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            lift = root / "lift"
+            lift.mkdir()
+            base = root / "corpus.json"
+            base_objects = {f"corpus/code_{i:03}.o": "0" * 64 for i in range(465)}
+            base.write_text(json.dumps({"reference_sha256": "a" * 64, "objects": base_objects}), encoding="utf-8")
+            for i in range(494):
+                (lift / f"code_{i:03}.o").write_bytes(f"object {i}".encode())
+            (lift / "guest_modules_synth.o").write_bytes(b"synth")
+            output = root / "out" / "corpus-override.json"
+            manifest = generator.generate(lift, output, base, False, "aarch64-none-elf-gcc")
+            self.assertEqual(len(manifest["objects"]), 495)
+            names = {Path(p).name for p in manifest["objects"]}
+            self.assertIn("code_465.o", names)
+            self.assertIn("code_493.o", names)
+            self.assertIn("guest_modules_synth.o", names)
+
 
 if __name__ == "__main__":
     unittest.main()

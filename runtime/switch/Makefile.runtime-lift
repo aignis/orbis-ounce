@@ -1,0 +1,399 @@
+SWITCH_SPECS ?= $(DEVKITPRO)/libnx/switch.specs
+.SECONDARY:
+# SPDX-License-Identifier: MIT
+# Full lifted-corpus link probe, isolated from Makefile.runtime.
+.SUFFIXES:
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment")
+endif
+TOPDIR ?= $(CURDIR)
+# MIN=1: bisect NRO (runtime-lift-min), same link, main only logs LIFT_MAIN.
+# MIN=2: same, but without lift_guest_arena.o (stock __libnx_initheap).
+# MIN=3: like 2, main logs on SD root, /switch/, nxlink and svcOutputDebugString (runtime_lift_min3.c).
+# STOP=1..4: runtime-lift-sN.nro, runs the steps up to N (1 arena, 2 image, 3 init+patch imports,
+# 4 runtime thread without jumping to the guest) and exits cleanly; own sdmc:/runtime-lift-sN.log/.partial.
+STOP ?= 0
+# FAULT=1|2: runtime-lift-a / -b, deliberate null write in the runtime thread (1) or in main (2) to prove the crash handler works.
+FAULT ?= 0
+# TRACE_FULL=1 keeps the old unbounded trace fd; default is the low-overhead 4096-record tail ring.
+TRACE_FULL ?= 0
+NORING ?= 0
+MIN ?= 0
+TARGET := runtime-lift
+BUILD := build-runtime-lift
+MAIN_O := runtime_lift.o
+DROP_O :=
+ifneq ($(STOP),0)
+TARGET := runtime-lift-s$(STOP)
+BUILD := build-$(TARGET)
+endif
+ifneq ($(FAULT),0)
+TARGET := runtime-lift-$(if $(filter 1,$(FAULT)),a,b)
+BUILD := build-$(TARGET)
+endif
+ifneq ($(MIN),0)
+TARGET := runtime-lift-min$(if $(filter-out 1,$(MIN)),$(MIN),)
+BUILD := build-$(TARGET)
+MAIN_O := runtime_lift_min.o
+endif
+ifneq ($(NORING),0)
+TARGET := runtime-lift-noring
+BUILD := build-runtime-lift-noring
+endif
+ifneq ($(FIOSDIR),)
+TARGET := runtime-lift-c42-fiosdir$(FIOSDIR)
+BUILD := build-runtime-lift-c42-fiosdir$(FIOSDIR)
+endif
+ifeq ($(MIN),3)
+MAIN_O := runtime_lift_min3.o
+endif
+ifneq ($(filter 2 3,$(MIN)),)
+DROP_O := lift_guest_arena.o
+endif
+# GFX=1 (use Makefile.runtime-lift-gfx): render-job variant. Links lift_render_job.o, libgcn_recompiler and the
+# renderer/replay renderer (me1_replay.cpp, __SWITCH__ + LIFT_GFX) and installs the render-job sink; off by default,
+# so every other target of this file is byte-for-byte what it was.
+GFX ?= 0
+GFX_BACKEND ?= replay
+VIDEOCORE_LIB ?=
+export VIDEOCORE_LIB
+ifneq ($(filter $(GFX_BACKEND),replay videocore),$(GFX_BACKEND))
+$(error unsupported GFX_BACKEND=$(GFX_BACKEND))
+endif
+export GFX_BACKEND
+GFX_TARGET ?= runtime-lift-gfx
+GCNLIB_DIR ?= $(CURDIR)/build-gcnlib
+export GCNLIB_DIR
+GFX_O :=
+CEILING_SINK ?= 0
+ifeq ($(CEILING_SINK),1)
+ifneq ($(GFX),1)
+$(error CEILING_SINK=1 requires GFX=1)
+endif
+endif
+export CEILING_SINK
+LINK_GC_FLAG := -Wl,--no-gc-sections
+ifeq ($(GFX):$(GFX_BACKEND):$(CEILING_SINK),1:videocore:0)
+LINK_GC_FLAG := -Wl,--gc-sections
+endif
+MEMTRACE ?= $(if $(filter 1,$(CEILING_SINK)),0,$(if $(filter videocore,$(GFX_BACKEND)),0,$(GFX)))
+export MEMTRACE
+# HEAP=1: the guest heap of lift_heap.c (split/coalescing allocator in front of bare's bump+first-fit one, see
+# PROGRESS.md "Heap del guest"). Off by default: a plain build is unchanged.
+HEAP ?= 0
+export HEAP
+ME1_AUDIO ?= 0
+export ME1_AUDIO
+# ME1_NATIVE_1CORE=1: native guest OS threads pinned to one core (lift_threads.c). Default 0: cooperative.
+ME1_NATIVE_1CORE ?= 0
+export ME1_NATIVE_1CORE
+# Experimental two-core guest variant. Requires the B1-rewritten corpus.
+ME1_NATIVE_2CORE ?= 0
+export ME1_NATIVE_2CORE
+ifeq ($(ME1_NATIVE_1CORE):$(ME1_NATIVE_2CORE),1:1)
+$(error select only one native guest variant)
+endif
+HEAP_O :=
+ifeq ($(HEAP),1)
+HEAP_O := lift_heap.o lift_heap_core.o
+endif
+# The platform pad HLE writes exactly sizeof(OrbisPadData) (120 B); the bare
+# implementation writes 128 B and can clobber a caller's stack canary.
+IO_HLE ?= 1
+IO_HLE_O :=
+ifeq ($(IO_HLE),1)
+IO_HLE_O := lift_hle_io.o
+endif
+ifeq ($(GFX),1)
+TARGET := $(GFX_TARGET)
+BUILD := build-$(TARGET)
+ifeq ($(GFX_BACKEND),videocore)
+GFX_O := lift_render_job.o lift_videocore_bridge.o lift_videocore_stubs.o lift_profile_integration.o ouncevk_channel_tap.o
+else
+GFX_O := lift_render_job.o lift_gfx.o overlay.o me1_replay.o ouncevk_channel_tap.o shadps4_formats.o liverpool_to_vk.o number_utils.o shadps4_tiling.o amdgpu_tiling.o shadps4_rt.o
+endif
+endif
+APP_TITLE := me1-sw2 full lifted corpus
+APP_AUTHOR := me1-sw2
+APP_VERSION := 1.0
+include $(DEVKITPRO)/libounce/switch2_rules
+ARCH := $(SWITCH2_CPU) -mtp=soft -fPIE
+CFLAGS := -g -Wall -Wextra -O2 -ffunction-sections $(ARCH) $(DEFINES)
+CFLAGS += $(INCLUDE) -I$(ROOT)/runtime/bare -I$(ROOT)/runtime/bare -D__SWITCH__ -DME1_NRO_FILELIST -DLIFT_STOP=$(STOP) -DLIFT_FAULT=$(FAULT) -DLIFT_NAME=$(TARGET) -DLIFT_TRACE_FULL=$(TRACE_FULL) -DLIFT_TRACE_RING=$(if $(filter 1,$(NORING)),0,1)
+LDFLAGS = -specs=$(SWITCH_SPECS) $(LINK_GC_FLAG) -g $(ARCH) -Wl,-Map,$(TARGET).map
+LIBS := -lkaihen -lvulkan -lnx
+LIBDIRS := $(PORTLIBS) $(LIBNX)
+ROOT := $(abspath $(TOPDIR)/../..)
+BARE_ROOT ?= $(ROOT)
+LIFT_OBJ_DIR ?= lift-elf
+CORPUS_RSP := $(ROOT)/out/$(TARGET)-objects-$(LIFT_OBJ_DIR).rsp
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+export OUTPUT := $(CURDIR)/$(TARGET)
+export TOPDIR := $(CURDIR)
+export VPATH := $(CURDIR)/source $(ROOT)/out/lift-gen $(ROOT)/runtime/bare $(ROOT)/out/pd3-gen $(ROOT)/out/codex-imports/final
+export DEPSDIR := $(CURDIR)/$(BUILD)
+export OFILES_SRC := $(MAIN_O) lift_rumble.o lift_rumble_hid.o lift_sync.o guest_context.o guest_context_asm.o lift_cpu_fault.o lift_dispatch_support.o lift_dispatch.o lift_fast_libc.o lift_videoout.o lift_equeue.o lift_pm4_queue.o sw_trampoline.o bare_dispatch_guest.o dispatch_gen.o imports_gen.o import_names.o import_ids.o objects_gen.o import_map.o shims_gen.o lift_placeholders.o lift_hle_oodle.o lift_hle_platform.o lift_perf.o lift_overlay.o $(IO_HLE_O) sw_libc_shims.o sw_libm_shims.o sw_heapwatch.o ooz_glue.o bare_bink_yield.o bare_oodle_hle.o lift_guest_arena.o bare_guest_call.o lift_threads.o lift_2c0.o lift_spin_yield.o lift_nro_io.o lift_session.o lift_fixed720_probe.o lift_log_paths.o crash_report.o lift_fs_guard.o sw_threads_asm.o sw_gnm_driver.o nro_filelist.o
+export GFX
+export GFX_TARGET
+export OFILES := $(MAIN_O) lift_rumble.o lift_rumble_hid.o lift_sync.o guest_context.o guest_context_asm.o lift_cpu_fault.o lift_dispatch_support.o lift_dispatch.o lift_fast_libc.o lift_videoout.o lift_equeue.o lift_pm4_queue.o sw_trampoline.o bare_dispatch_guest.o dispatch_gen.o imports_gen.o import_names.o import_ids.o objects_gen.o import_map.o shims_gen.o lift_placeholders.o lift_hle_oodle.o lift_hle_platform.o lift_perf.o lift_overlay.o $(IO_HLE_O) sw_libc_shims.o sw_libm_shims.o sw_heapwatch.o ooz_glue.o bare_bink_yield.o bare_oodle_hle.o lift_guest_arena.o bare_guest_call.o lift_threads.o lift_2c0.o lift_spin_yield.o lift_nro_io.o lift_session.o lift_fixed720_probe.o lift_log_paths.o crash_report.o lift_fs_guard.o sw_threads_asm.o sw_gnm_driver.o nro_filelist.o
+export CFLAGS := $(CFLAGS) -I$(ROOT)/out/lift-gen -I$(ROOT)/runtime/bare -I$(ROOT)/out/codex-imports/final -I$(ROOT)/out/pd3-gen
+export LDFLAGS := $(LDFLAGS)
+export LIBS := $(LIBS)
+export INCLUDE := $(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD) -I$(ROOT)/out/lift-gen -I$(ROOT)/runtime/bare -I$(ROOT)/out/codex-imports/final -I$(ROOT)/out/pd3-gen
+export LIBPATHS := -L/mnt/v/masseffect/me1-sw2/out/121-memory-recovery-prepared/driver/lib $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+export NROFLAGS += --nacp=$(CURDIR)/$(TARGET).nacp
+.PHONY: all $(BUILD) dist corpus-rsp shims
+all: shims corpus-rsp $(BUILD) dist
+# The accepted ABI2 corpus uses the sealed generated tables validated in QEMU.
+# Never regenerate them from an optional/partial assembly directory during -j.
+shims:
+	@test -s $(ROOT)/out/lift-gen/dispatch_gen.c
+	@grep -q '^void _shim_' $(ROOT)/out/lift-gen/shims_gen.c
+# Integration uses a validated generic ABI2 response; never reinstrument one address.
+SPIN_YIELD := 0
+SWITCH_CORPUS_RSP ?= $(ROOT)/out/t1-generic-spin-switch-corpus-20261123/switch-corpus.rsp
+$(CORPUS_RSP): $(SWITCH_CORPUS_RSP)
+	@mkdir -p $(dir $@)
+	@cp $< $@
+ifeq ($(GFX):$(GFX_BACKEND),1:replay)
+.PHONY: gcnlib
+gcnlib:
+	@$(MAKE) --no-print-directory -f $(CURDIR)/Makefile.gcnlib
+$(BUILD): gcnlib
+endif
+$(BUILD): $(CORPUS_RSP)
+	@[ -d $@ ] || mkdir -p $@
+	@python3 $(ROOT)/scripts/lift_session_build.py prepare --header $(CURDIR)/$(BUILD)/lift_build_identity.h
+	@$(MAKE) --no-print-directory -C $@ -f $(CURDIR)/Makefile.runtime-lift
+dist: $(BUILD)
+	@mkdir -p $(ROOT)/dist
+	@cp $(TARGET).nro $(ROOT)/dist/$(TARGET).nro
+	@python3 $(ROOT)/scripts/lift_session_build.py manifest --header $(CURDIR)/$(BUILD)/lift_build_identity.h --nro $(ROOT)/dist/$(TARGET).nro --elf $(if $(filter 1,$(GFX)),$(CURDIR)/$(BUILD)/$(TARGET)-nx2.elf,$(CURDIR)/$(TARGET).elf) --output $(ROOT)/dist/$(TARGET).build.json
+else
+TOPDIR := $(abspath $(CURDIR)/..)
+ROOT := $(abspath $(TOPDIR)/../..)
+OUTPUT := $(TOPDIR)/$(TARGET)
+ARCH := $(SWITCH2_CPU) -mtp=soft -fPIE
+LDFLAGS := -specs=$(SWITCH_SPECS) $(LINK_GC_FLAG) -g $(ARCH) -Wl,-Map,$(TARGET).map
+VPATH := $(TOPDIR)/source $(ROOT)/out/lift-gen $(ROOT)/runtime/bare $(ROOT)/runtime/bare/ooz $(ROOT)/out/pd3-gen $(ROOT)/out/codex-imports/final $(ROOT)/out/pd3-gen $(ROOT)/out/codex-imports/final
+OFILES_SRC := $(MAIN_O) lift_rumble.o lift_rumble_hid.o lift_sync.o guest_context.o guest_context_asm.o lift_cpu_fault.o lift_dispatch_support.o lift_dispatch.o lift_fast_libc.o lift_videoout.o lift_equeue.o lift_pm4_queue.o sw_trampoline.o bare_dispatch_guest.o dispatch_gen.o imports_gen.o import_names.o import_ids.o objects_gen.o import_map.o shims_gen.o lift_placeholders.o lift_hle_oodle.o lift_hle_platform.o lift_perf.o lift_overlay.o $(IO_HLE_O) sw_libc_shims.o sw_libm_shims.o sw_heapwatch.o ooz_glue.o bare_bink_yield.o bare_oodle_hle.o lift_guest_arena.o bare_guest_call.o lift_threads.o lift_2c0.o lift_spin_yield.o lift_nro_io.o lift_session.o lift_fixed720_probe.o lift_log_paths.o crash_report.o lift_fs_guard.o sw_threads_asm.o sw_gnm_driver.o nro_filelist.o
+OFILES := $(MAIN_O) lift_rumble.o lift_rumble_hid.o lift_sync.o guest_context.o guest_context_asm.o lift_cpu_fault.o lift_dispatch_support.o lift_dispatch.o lift_fast_libc.o lift_videoout.o lift_equeue.o lift_pm4_queue.o sw_trampoline.o bare_dispatch_guest.o dispatch_gen.o imports_gen.o import_names.o import_ids.o objects_gen.o import_map.o shims_gen.o lift_placeholders.o lift_hle_oodle.o lift_hle_platform.o lift_perf.o lift_overlay.o $(IO_HLE_O) sw_libc_shims.o sw_libm_shims.o sw_heapwatch.o ooz_glue.o bare_bink_yield.o bare_oodle_hle.o lift_guest_arena.o bare_guest_call.o lift_threads.o lift_2c0.o lift_spin_yield.o lift_nro_io.o lift_session.o lift_fixed720_probe.o lift_log_paths.o crash_report.o lift_fs_guard.o sw_threads_asm.o sw_gnm_driver.o nro_filelist.o
+OFILES += $(GFX_O) $(HEAP_O)
+ifeq ($(ME1_AUDIO),1)
+OFILES += lift_audio3d.o lift_audio_sw2.o lift_audio_core.o lift_audio_diag.o lift_audio_session.o
+CFLAGS += -DME1_AUDIO
+endif
+ifeq ($(ME1_NATIVE_1CORE),1)
+CFLAGS += -DLIFT_NATIVE_1CORE
+endif
+ifeq ($(ME1_NATIVE_2CORE),1)
+CFLAGS += -DLIFT_NATIVE_2CORE -DLIFT_SYNC_CHECKS
+endif
+# T73 is a runtime-only profile; native coordination acceptance remains mandatory.
+ifeq ($(T73_SIX_CORE),1)
+ifneq ($(ME1_NATIVE_2CORE),1)
+$(error T73_SIX_CORE requires ME1_NATIVE_2CORE=1)
+endif
+ifneq ($(strip $(T61_SERVICE_CORE_ORDINAL)),)
+$(error T73_SIX_CORE and T61_SERVICE_CORE_ORDINAL are mutually exclusive)
+endif
+CFLAGS += -DLIFT_T73_SIX_CORE
+endif
+
+ifeq ($(GFX):$(GFX_BACKEND):$(CEILING_SINK),1:videocore:0)
+OFILES += lift_vc_pthread_stack.o
+LDFLAGS += -Wl,--wrap=pthread_create
+endif
+ifeq ($(CEILING_SINK),1)
+OFILES += lift_ceiling.o
+CFLAGS += -DLIFT_CEILING_SINK
+endif
+OFILES := $(filter-out $(DROP_O),$(OFILES))
+INCLUDE := -I$(DEVKITPRO)/libounce/include -I$(DEVKITPRO)/libnx/include -I$(PORTLIBS)/include -I$(CURDIR) -I$(BUILD) -I$(ROOT)/out/lift-gen -I$(ROOT)/runtime/bare -I$(ROOT)/out/codex-imports/final -I$(ROOT)/out/pd3-gen
+LIBPATHS := -L/mnt/v/masseffect/me1-sw2/out/121-memory-recovery-prepared/driver/lib -L$(DEVKITPRO)/libounce/lib -L$(DEVKITPRO)/libnx/lib -L$(PORTLIBS)/lib
+LIBS := -lkaihen -lvulkan -lnx
+LDFLAGS += @$(CORPUS_RSP)
+# T1214: isolated partial-occupancy profiler; no benchmark wrappers.
+ifneq ($(strip $(T1214_PROFILER_LIB)),)
+LDFLAGS += -Wl,--whole-archive $(T1214_PROFILER_LIB) -Wl,--no-whole-archive
+endif
+LD := $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-gcc
+CC := $(LD)
+CXX := $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-g++
+ifeq ($(GFX),1)
+VPATH += $(ROOT)/renderer/replay
+INCLUDE += -I$(ROOT)/renderer/replay -I$(ROOT)/third_party/shadps4_shader/include
+LIBPATHS += -L$(GCNLIB_DIR)
+LDFLAGS += -Wl,--wrap=nvIoctl,--wrap=nvIoctl2
+ifeq ($(GFX_BACKEND),replay)
+LIBS := -lgcn_recompiler -lkaihen -lvulkan -lnx
+else
+ifneq ($(strip $(VIDEOCORE_LIB)),)
+LIBS := -Wl,--whole-archive $(VIDEOCORE_LIB) -Wl,--no-whole-archive $(LIBS)
+endif
+endif
+LD := $(CXX)
+ifeq ($(MEMTRACE),1)
+OFILES += lift_job_memory.o
+MEMTRACE_FLAGS := -DLIFT_JOB_MEMORY
+MEMTRACE_HEAP_SYMBOLS := malloc calloc aligned_alloc memalign valloc pvalloc posix_memalign realloc reallocarray free _malloc_r _calloc_r _memalign_r _realloc_r _free_r
+LDFLAGS += $(foreach sym,$(MEMTRACE_HEAP_SYMBOLS),-Wl,--wrap=$(sym))
+endif
+endif
+CFLAGS += -I$(TOPDIR)/source -DLIFT_YIELD_QUOTA=4096 $(INCLUDE) $(MEMTRACE_FLAGS) -I$(ROOT)/runtime/bare -D__SWITCH__ -DME1_NRO_FILELIST -DLIFT_STOP=$(STOP) -DLIFT_FAULT=$(FAULT) -DLIFT_NAME=$(TARGET) -DLIFT_TRACE_FULL=$(TRACE_FULL) -DLIFT_TRACE_RING=$(if $(filter 1,$(NORING)),0,1)
+ifeq ($(GFX),1)
+CFLAGS += -DLIFT_GFX=1
+ifeq ($(GFX_BACKEND),videocore)
+CFLAGS += -DLIFT_VIDEOCORE
+endif
+endif
+include $(DEVKITPRO)/libounce/switch2_rules
+DEPENDS := $(OFILES:.o=.d)
+all: $(OUTPUT).nro
+$(OUTPUT).nro: $(OUTPUT).elf $(OUTPUT).nacp
+ifeq ($(GFX),1)
+# libgcc (unwinder, SME) of the C++ renderer touches gcspr_el0/tpidr2_el0, which the T239 lacks: same verified patch as replay.nro.
+$(OUTPUT).nro: $(ROOT)/scripts/patch_replay_libgcc.py
+	@python3 $(ROOT)/scripts/patch_replay_libgcc.py $(OUTPUT).elf $(CURDIR)/$(TARGET)-nx2.elf
+	@elf2nro $(CURDIR)/$(TARGET)-nx2.elf $@ $(NROFLAGS)
+	@echo built ... $(notdir $@)
+# shadPS4 format tables / tiling (renderer/replay/shadps4, copied, GPL-2.0-or-later); same units as scripts/build-me1-replay.ps1.
+SHAD_DIR := $(ROOT)/renderer/replay/shadps4
+GCN_SRC := $(ROOT)/third_party/shadps4_shader
+VULKAN_HPP_INC ?= /mnt/c/VulkanSDK/1.4.363.0/Include
+SHAD_CXX = $(CXX) -I$(VULKAN_HPP_INC) -DVULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0 -std=gnu++23 -O2 -g -w -ffunction-sections $(ARCH) -DFMT_USE_NONTYPE_TEMPLATE_ARGS=0 -I$(SHAD_DIR) -I$(SHAD_DIR)/common -I$(GCN_SRC)/src -I$(GCN_SRC)/externals/magic_enum/include -I$(GCN_SRC)/externals/fmt/include -I$(PORTLIBS_SWITCH2)/include $(INCLUDE) -I$(ROOT)/runtime/bare -D__SWITCH__
+shadps4_formats.o: $(ROOT)/renderer/replay/shadps4_formats.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+liverpool_to_vk.o: $(SHAD_DIR)/video_core/renderer_vulkan/liverpool_to_vk.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+number_utils.o: $(SHAD_DIR)/common/number_utils.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+shadps4_tiling.o: $(ROOT)/renderer/replay/shadps4_tiling.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+amdgpu_tiling.o: $(SHAD_DIR)/video_core/amdgpu/tiling.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+shadps4_rt.o: $(ROOT)/renderer/replay/shadps4_rt.cpp
+	@echo $<
+	@$(SHAD_CXX) -c $< -o $@
+me1_replay.o: me1_replay.cpp me1_rt_chain.inc me1_quad_vert_spv.h me1_movie_convert_spv.h pm4_alloc_probe.h $(TOPDIR)/source/lift_diag.h $(TOPDIR)/source/lift_job_memory.h
+	@echo me1_replay.cpp
+	@$(CXX) -std=gnu++23 -O2 -g -w -ffunction-sections $(ARCH) -I$(PORTLIBS_SWITCH2)/include $(INCLUDE) $(MEMTRACE_FLAGS) -D__SWITCH__ -DLIFT_GFX=1 -c $< -o $@
+endif
+ifeq ($(GFX):$(GFX_BACKEND),1:replay)
+$(OUTPUT).elf: $(GCNLIB_DIR)/libgcn_recompiler.a
+endif
+ifeq ($(GFX):$(GFX_BACKEND),1:videocore)
+$(OUTPUT).elf: $(VIDEOCORE_LIB)
+endif
+ifeq ($(ME1_NATIVE_2CORE),1)
+.PHONY: two-core-corpus-check
+two-core-corpus-check:
+	@python3 $(ROOT)/scripts/t22_check_two_core_corpus.py $(CORPUS_RSP)
+$(OUTPUT).elf: two-core-corpus-check
+endif
+$(OUTPUT).elf: $(OFILES)
+# Only the affinity binder gets the T61 selector; other compile commands stay identical.
+ifneq ($(strip $(T61_SERVICE_CORE_ORDINAL)),)
+ifneq ($(ME1_NATIVE_2CORE),1)
+$(error T61_SERVICE_CORE_ORDINAL requires ME1_NATIVE_2CORE=1; FTP remains blocked by T37)
+endif
+lift_2c0.o: CFLAGS += -DLIFT_T61_SERVICE_CORE_ORDINAL=$(T61_SERVICE_CORE_ORDINAL)
+endif
+
+lift_nro_io.o: $(CURDIR)/lift_build_identity.h
+shims_gen.o: $(ROOT)/out/lift-gen/shims_gen.c $(TOPDIR)/Makefile.runtime-lift
+	@grep -q '^void _shim_' $<
+	@$(CC) $(CFLAGS) -w -c $< -o $(CURDIR)/$@
+dispatch_gen.o: $(ROOT)/out/lift-gen/dispatch_gen.c $(TOPDIR)/Makefile.runtime-lift $(ROOT)/scripts/patch_dispatch_counter.py
+	@test -s $<
+	@python3 $(ROOT)/scripts/patch_dispatch_counter.py < $< > $(CURDIR)/dispatch_gen_patched.c
+	@$(CC) $(CFLAGS) -w -c $(CURDIR)/dispatch_gen_patched.c -o $(CURDIR)/$@
+
+# --- Switch platform copies of the bare HLE (runtime/bare is not edited) ---
+# libc_shims: `hlt #0xf000` semihosting -> nro_sh_call (stdio on sdmc:/me1/ME1/), plus the host-bench patch
+# (bounded wide-format scan, me1_switch_to after thread create) shared with runtime/host.
+sw_libc_shims.c: $(BARE_ROOT)/runtime/bare/libc_shims.c $(ROOT)/runtime/host/host_libc_patch.sed $(ROOT)/runtime/host/host_io_patch.sed $(TOPDIR)/Makefile.runtime-lift
+	@sed 's/^extern uint8_t guest\[\];/extern uint8_t *guest;/' $< | sed -e '1s/^\xEF\xBB\xBF//' -e '1i #include <stdint.h>' -e '1i #include <string.h>' | awk '		BEGIN { host = 0 } 		/^static int64_t sh_call\(uint64_t op, uint64_t \*block\)/ { 			print "extern int64_t nro_sh_call(uint64_t op, uint64_t *block);"; 			print "static int64_t sh_call(uint64_t op, uint64_t *block) { return nro_sh_call(op, block); }"; host = 1; next 		} 		host && /^}/ { host = 0; next } 		!host { print }' | sed -f $(ROOT)/runtime/host/host_libc_patch.sed $(if $(filter 1,$(IO_HLE)),| sed -f $(ROOT)/runtime/host/host_io_patch.sed) | sed -e '1s/^\xEF\xBB\xBF//' -e '1i #define ME1_HOST_ROOT "sdmc:/me1/ME1/"' > $@
+sw_gnm_driver.c: $(ROOT)/runtime/bare/gnm/gnm_driver.c $(ROOT)/runtime/host/host_timer_patch.sed $(TOPDIR)/source/lift_pm4_queue.h $(ROOT)/scripts/patch_pm4_driver.py $(TOPDIR)/Makefile.runtime-lift
+	@sed -e 's/^extern uint8_t guest\[\];/extern uint8_t *guest;/' -e 's/^static int64_t sh(uint64_t op, void \*blk);/int64_t sh(uint64_t op, void *blk);/' -e 's/^static int64_t sh(uint64_t op, void \*blk) {/static int64_t sh_unused(uint64_t op, void *blk) {/' -e 's/^    st_submits++;/    st_submits++; lift_gnm_submit_hook(st_submits);/' -e '1i extern void lift_gnm_submit_hook(unsigned long long);' $< | sed -f $(ROOT)/runtime/host/host_timer_patch.sed | sed -e 's/if (ca \&\& cs) process_locked(ca, cs \/ 4, 0);/if (ca \&\& cs) lift_pm4_enqueue(ca, cs \/ 4);/' -e 's/if (da \&\& ds) process_locked(da, ds \/ 4, 0);/if (da \&\& ds) lift_pm4_enqueue(da, ds \/ 4);/' -e '1i #include "lift_pm4_queue.h"' | python3 $(ROOT)/scripts/patch_pm4_driver.py > $@
+	@printf "\nvoid lift_pm4_execute_packet(uint64_t addr, uint64_t dwords) { process(addr, dwords, 0); }\n" >> $@
+# Explicit leaf rule: mixed-width label accesses must not use strict aliasing.
+lift_pm4_queue.o: $(TOPDIR)/source/lift_pm4_queue.c $(ROOT)/runtime/bare/label_access.h $(TOPDIR)/Makefile.runtime-lift
+	@$(CC) $(CFLAGS) $(INCLUDE) -fno-strict-aliasing -c $< -o $@
+sw_gnm_driver.o: sw_gnm_driver.c $(ROOT)/runtime/bare/label_access.h $(TOPDIR)/Makefile.runtime-lift
+	@$(CC) $(CFLAGS) -fno-strict-aliasing -w -I$(TOPDIR)/source -I$(ROOT)/runtime/bare/gnm -c $< -o $@
+sw_threads_asm.S: $(ROOT)/runtime/bare/threads.S
+	@sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$$//' $< > $@
+sw_threads_asm.o: sw_threads_asm.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+# FIOS directory index of the dump (sceFiosDHOpen needs it; semihosting cannot list directories).
+DUMP_ME1 := $(abspath $(ROOT)/../UP0006-CUSA19500_00-METR000000000000-A0100-V0100/ME1)
+filelist.txt: $(ROOT)/tools/gen_filelist.py
+	@python3 $(ROOT)/tools/gen_filelist.py $(DUMP_ME1) $@
+nro_filelist.o: nro_filelist.S filelist.txt
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+sw_%.c: $(ROOT)/runtime/bare/%.c
+	@sed 's/^extern uint8_t guest\[\];/extern uint8_t *guest;/' $< > $@
+sw_%.o: sw_%.c
+	@$(CC) $(CFLAGS) -w -c $< -o $@
+ooz_glue.o: $(ROOT)/runtime/bare/ooz/ooz_glue.cpp
+	@$(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-g++ $(CFLAGS) -std=gnu++14 -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-strict-aliasing -w -DOOZ_HOST -c $< -o $@
+bare_bink_yield.o: $(ROOT)/runtime/bare/bink_yield.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+bare_oodle_hle.o: $(ROOT)/runtime/bare/oodle_hle.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+sw_trampoline.S: $(ROOT)/runtime/bare/trampoline.S $(ROOT)/scripts/gen_fast_trampoline.py
+	@sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$$//' -e '/^\\name:/{n;s/.*/    adr x16, 9f\n    b lift_stub_common\n9: .asciz "\\name"/}' $< | sed -e '/^    RECOMP_STUB _recomp_spin_pause$$/d' -e '/^    RECOMP_STUB _recomp_unsupported_instruction$$/d' | python3 $(ROOT)/scripts/gen_fast_trampoline.py > $@
+sw_trampoline.o: sw_trampoline.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+  bare_dispatch_guest.S: $(ROOT)/runtime/bare/dispatch_guest.S $(TOPDIR)/Makefile.runtime-lift
+	@sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$$//' $< | awk '{ if ($$0 == "    bl   me1_diag_block") { print "    bl   lift_diag_block"; print "    ldr  x0, [sp, #16]" } else print }' > $@
+bare_dispatch_guest.o: bare_dispatch_guest.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -DLIFT_INDIRECT_CACHE -c $< -o $@
+bare_guest_call.o: $(ROOT)/runtime/bare/guest_call.S
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+-include $(DEPENDS)
+endif
+
+# ABI2 context storage and getter must be rebuilt with the Horizon toolchain.
+guest_context.o: $(ROOT)/runtime/bare/guest_context.c $(ROOT)/runtime/bare/guest_context.h $(ROOT)/runtime/bare/guest_context_abi.h
+	@$(CC) $(CFLAGS) $(INCLUDE) -I$(ROOT)/runtime/bare -c $< -o $@
+guest_context_asm.o: $(ROOT)/runtime/bare/guest_context.S $(ROOT)/runtime/bare/guest_context_abi.h
+	@$(CC) $(CFLAGS) $(INCLUDE) -I$(ROOT)/runtime/bare -c $< -o $@
+
+lift_heap.o lift_equeue.o lift_videoout.o lift_render_job.o lift_pm4_queue.o lift_sync.o lift_videocore_bridge.o lift_hle_io.o: $(TOPDIR)/source/lift_sync.h $(TOPDIR)/source/lift_service_owner.h
+
+lift_threads.o lift_nro_io.o sw_libc_shims.o: $(TOPDIR)/source/lift_sync.h $(TOPDIR)/source/lift_service_owner.h
+sw_libc_shims.o: $(ROOT)/runtime/bare/hle_service_locks.h $(ROOT)/runtime/bare/lift_resolution_config.h
+sw_libc_shims.o: CFLAGS += -MD -MP -MF $(DEPSDIR)/sw_libc_shims.d
+
+lift_threads.o lift_spin_yield.o: $(TOPDIR)/source/lift_thread_state.h
+
+sw_gnm_driver.o: $(ROOT)/runtime/bare/hle_service_locks.h $(TOPDIR)/source/lift_sync.h $(TOPDIR)/source/lift_service_owner.h
+
+# Every linked diagnostic writer, including inherited archive members, shares the run directory.
+LDFLAGS += -Wl,--wrap=open,--wrap=fopen,--wrap=freopen,--wrap=_open_r,--wrap=abort
+
+# Rumble mailbox ABI is shared by HLE and the HID consumer.
+runtime_lift.o lift_hle_io.o lift_rumble.o lift_rumble_hid.o: $(TOPDIR)/source/lift_rumble.h
+
+lift_audio3d.o: $(TOPDIR)/source/lift_audio3d.cpp
+	$(CXX) $(CFLAGS) -std=gnu++20 -fno-exceptions -MD -MP -c $< -o $@
+
+OVERLAY_LIBPATHS := -L/mnt/v/masseffect/me1-sw2/out/121-memory-recovery-prepared/driver/lib -L/opt/devkitpro/portlibs/switch2/lib
+
+LDFLAGS += -Wl,--wrap=abort,--wrap=_Z16assert_fail_implv,--wrap=_Z16unreachable_implv,--wrap=__assert_func
+
+LIBS := -Wl,--undefined=_Unwind_RaiseException /mnt/v/masseffect/me1-sw2/out/t1417-unwinder-nosve/libgcc.a $(LIBS)
+
+# T1454: permanent journal objects precede static libraries; keep exact 122 flags.
+OFILES += lift_terminal_record.o lift_terminal_exit.o
+LDFLAGS += -Wl,--wrap=exit,--wrap=_exit,--wrap=svcBreak
+
+# T1476: real savedata provider, effective shim rebuilt separately.
+OFILES += lift_savedata.o lift_savedata_psf.o psf.o

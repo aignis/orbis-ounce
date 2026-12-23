@@ -1,0 +1,8 @@
+﻿{
+  "mesa_source_commit": "68c926c2a31b6cf05e7c10df814d878ef84247cf",
+  "MESA_GIT_SHA1": " (git-a904c24b81)",
+  "NVK_HORIZON_BUILD_STAMP": "1796050505624815729",
+  "reference_library": "/mnt/v/masseffect/me1-sw2/out/t2602/driver/lib/libouncevk.a",
+  "reference_sha256": "64c0ef32",
+  "evidence": "Both strings decoded from the effective T2602 archive; regenerate.py copies historical generated build headers; source commit remains 68c926c2"
+}

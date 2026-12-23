@@ -96,6 +96,7 @@ corpus=load(cfg/'corpus.json');providers=load(cfg/'providers.json');archive=load
 assert not providers['pending'] and len(archive['members'])==len(archive_names) and {row['member'] for row in archive['members']}==set(archive_names)
 assert sha(archive['archive'])==archive['sha256']
 override_by_name={}
+override_extra={}
 if a.corpus_override is not None:
  allowed_root=a.corpus_override_root.resolve() if a.corpus_override_root is not None else (INPUT_ROOT if INPUT_ROOT.exists() else None)
  if allowed_root is not None and not a.corpus_override.resolve().is_relative_to(allowed_root):raise ValueError('External corpus override')
@@ -106,13 +107,16 @@ if a.corpus_override is not None:
  if not isinstance(override_objs,dict) or not all(isinstance(p,str) and isinstance(h,str) and len(h)==64 for p,h in override_objs.items()):raise ValueError('Invalid corpus override object mapping')
  base_code_names={Path(p).name for p in corpus['objects'] if Path(p).name.startswith('code_') and Path(p).name.endswith('.o')}
  override_by_name={Path(p).name:(p,h) for p,h in override_objs.items() if Path(p).name.startswith('code_') and Path(p).name.endswith('.o')}
- assert len(base_code_names)==465 and len(override_objs)==465 and len(override_by_name)==465
- assert set(override_by_name)==base_code_names
+ override_extra={Path(p).name:(p,h) for p,h in override_objs.items() if Path(p).name not in base_code_names and ((Path(p).name.startswith('code_') and Path(p).name.endswith('.o')) or Path(p).name=='guest_modules_synth.o')}
+ assert len(base_code_names)==465 and base_code_names.issubset(override_by_name)
  corpus['objects']={(override_by_name[Path(p).name][0] if Path(p).name in override_by_name else p):(override_by_name[Path(p).name][1] if Path(p).name in override_by_name else h) for p,h in corpus['objects'].items()}
+ for _ename,(_epath,_ehash) in sorted(override_extra.items()):
+  corpus['objects'][_epath]=_ehash
 for p,h in corpus['objects'].items():assert sha(p)==h
 for row in providers['providers'].values():assert sha(row['path'])==row['sha256']
 B.mkdir(parents=True,exist_ok=True);assert not (B/'switch.elf').exists(),'clean link requires absent ELF'
 cmd=[]
+extra_corpus_appended=False
 for token in link['tokens']:
  if not token_active(token, m.get('variant', {})):
   continue
@@ -125,6 +129,10 @@ for token in link['tokens']:
  elif 'corpus' in token:
   cp=token['corpus'];cname=Path(cp).name
   cmd.append(override_by_name[cname][0] if cname in override_by_name else cp)
+  if not extra_corpus_appended and a.corpus_override is not None and override_extra:
+   for _ename,(_epath,_ehash) in sorted(override_extra.items()):
+    cmd.append(_epath)
+   extra_corpus_appended=True
  elif 'provider' in token:cmd.append(providers['providers'][token['provider']]['path'])
  elif 'archive' in token:cmd.append(archive['archive'])
  elif 'map' in token:cmd.append('-Wl,-Map,'+str(B/'switch.map'))

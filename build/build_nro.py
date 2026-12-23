@@ -41,6 +41,12 @@ def prepare_worktree(repo,commit,worktree_dir=None):
  return worktree
 
 
+def compute_base_commit(git, commit):
+ """Return the first parent used as the comparison base for this commit."""
+ parents=subprocess.check_output(git+['rev-list','--parents','-n','1',commit],text=True).split()[1:]
+ return parents[0] if parents else commit
+
+
 def verify_variant_defines(variant, cfg, manifest, build_dir=None):
  """Verify every boolean ON override (vs control) is injected into >=1 TU."""
  if variant == 'control':
@@ -113,10 +119,12 @@ def main():
  ap.add_argument('--object-cache-dir',type=Path)
  ap.add_argument('--no-object-cache',action='store_true')
  ap.add_argument('--corpus-override',type=Path,default=None,help='Optional corpus override manifest JSON')
+ ap.add_argument('--frozen-aux-dir',type=Path,default=None,help='Optional generated frozen_aux directory forwarded to configure.py')
  ap.add_argument('--dry-run',action='store_true',help='Prepare and report cache hits/stale units without compiling or linking')
  ap.add_argument('--min-free-c-gb',type=float,default=25.0,help='Minimum free space in GiB on the build output filesystem (default: 25.0)')
  a=ap.parse_args();assert a.jobs>=1,'--jobs must be >= 1';R=a.repo.resolve();B=a.build.resolve();O=a.output.resolve();git=['git','--git-dir='+str(R/'.git')]
  cache_dir=None if a.no_object_cache else (a.object_cache_dir.resolve() if a.object_cache_dir else object_cache.default_object_cache_dir(B))
+ B.mkdir(parents=True,exist_ok=True)
  C=subprocess.check_output(git+['rev-parse',a.commit],text=True).strip()
  if a.integration_ref and not a.allow_branch:
   assert subprocess.check_output(git+['rev-parse',a.integration_ref],text=True).strip()==C,f'{a.integration_ref} commit required'
@@ -136,7 +144,11 @@ def main():
   check_cmd.append('--allow-unreviewed-recipes')
  if (a.full_verify_inputs or not a.allow_branch) and '--full-verify' in check_text:
   check_cmd.append('--full-verify')
- subprocess.run(check_cmd,check=True)
+ # The pinned repository input manifest is a development-tree gate. A user
+ # supplied corpus override comes from their own dump and must remain usable
+ # in a clean room without the private development manifest.
+ if a.corpus_override is None:
+  subprocess.run(check_cmd,check=True)
  if a.corpus_override and a.corpus_override_root is not None and not a.corpus_override.resolve().is_relative_to(a.corpus_override_root.resolve()):
   raise ValueError('External corpus override')
  O.mkdir(parents=True);start=time.monotonic();manifests={};builds={};commands=[]
@@ -170,6 +182,7 @@ def main():
    cfg_cmd.append('--fixed-cores' if a.fixed_cores else '--no-fixed-cores')
   if a.no_object_cache:cfg_cmd.append('--no-object-cache')
   elif a.object_cache_dir:cfg_cmd+=['--object-cache-dir',cache_dir]
+  if a.frozen_aux_dir is not None:cfg_cmd+=['--frozen-aux-dir',a.frozen_aux_dir.resolve()]
   run(cfg_cmd,E/'configure.log')
   m=load(E/'configured-inputs.json');assert m['source_commit']==C
   verify_variant_defines(variant,cfg,m,B)

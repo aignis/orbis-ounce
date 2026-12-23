@@ -597,6 +597,8 @@ def main():
     ap.add_argument('--config', type=Path, help='Validate a candidate config during --prepare')
     ap.add_argument('--object-cache-dir', type=Path)
     ap.add_argument('--no-object-cache', action='store_true')
+    ap.add_argument('--frozen-aux-dir', type=Path, default=None,
+                    help='Generated frozen_aux directory to overlay into the isolated build snapshot')
     a = ap.parse_args()
     if a.config and not a.prepare:
         ap.error('--config requires --prepare')
@@ -662,7 +664,17 @@ def main():
     async_rebuild = {'async_present', 'async_rebuild'} <= enabled
     earlyflip_trace = bool({'earlyflip_trace3', 'earlyflip_trace4'} & enabled)
     earlyflip_deferred = 'earlyflip_deferred' in enabled
+    if a.frozen_aux_dir is not None:
+        aux_src = a.frozen_aux_dir.resolve()
+        assert aux_src.is_dir(), f'missing frozen_aux dir: {aux_src}'
+        aux_dst = s/'runtime/switch/frozen_aux'
+        if aux_dst.exists():
+            shutil.rmtree(aux_dst)
+        shutil.copytree(aux_src, aux_dst)
     for path, digest in cfg.get('pins', {}).items():
+        if a.frozen_aux_dir is not None and path.startswith('runtime/switch/frozen_aux/'):
+            assert (s/path).is_file(), ('missing generated frozen_aux file', path)
+            continue
         assert sha(s/path) == digest, ('selected input pin mismatch', path)
     for pin_name in ('external-pins.json', 'renderer-header-pins.json', 'selected-header-pins.json', 'fallback-pins.json'):
         external_pins = s/'build/noncorpus'/pin_name
@@ -971,31 +983,36 @@ def main():
                 if 'pgo_gen_rt' in enabled:
                     flags.append('-DLIFT_PGO_GEN_RT=1')
         recipe_flags = flags
+        use_pgo_profile = False
+        pgo_dir = None
         if 'pgo_use' in enabled and pgo_target:
-            gen_flags = flags + ['-fprofile-generate', '-fprofile-info-section']
-            recipe_flags = gen_flags
             # GCC matches profiles by function index and CFG, so the overlapped-frame sources need their own recording.
-            input_root = args.input_root.resolve() if args.input_root else root / 'NO-BORRAR'
+            input_root = a.input_root.resolve() if a.input_root else root / 'NO-BORRAR'
             pgo_dir = input_root / 'pgo' / (
                 'pgo-c2-merged' if 'earlyflip_c2' in enabled else
                 'pgo-rt-merged' if 'pgo_use_rt' in enabled else 'p431b-merged')
-            assert pgo_dir.is_dir(), f'missing pgo profile dir: {pgo_dir}'
-            flags.extend([
-                '-fprofile-use=' + str(b / 'profiles'),
-                '-fprofile-partial-training',
-                '-fprofile-correction',
-                '-Wmissing-profile',
-                '-Wcoverage-mismatch',
-                '-Wno-error=missing-profile',
-                '-Wno-error=coverage-mismatch',
-            ])
+            if pgo_dir.is_dir():
+                gen_flags = flags + ['-fprofile-generate', '-fprofile-info-section']
+                recipe_flags = gen_flags
+                use_pgo_profile = True
+                flags.extend([
+                    '-fprofile-use=' + str(b / 'profiles'),
+                    '-fprofile-partial-training',
+                    '-fprofile-correction',
+                    '-Wmissing-profile',
+                    '-Wcoverage-mismatch',
+                    '-Wno-error=missing-profile',
+                    '-Wno-error=coverage-mismatch',
+                ])
+            elif a.frozen_aux_dir is None:
+                assert pgo_dir.is_dir(), f'missing pgo profile dir: {pgo_dir}'
         # All variants are prepared before linking. Distinct recipes for the
         # same source must keep distinct objects and compile receipts.
         recipe = [source, unit_name, compiler, [f.replace(str(b) + '/', '{build}/') for f in recipe_flags]]
         object_key = json.dumps(recipe, separators=(',', ':'))
         obj = b/'objects'/(hashlib.sha256(object_key.encode()).hexdigest()[:16]+'.o')
         obj.parent.mkdir(exist_ok=True)
-        if 'pgo_use' in enabled and pgo_target:
+        if use_pgo_profile and pgo_dir is not None:
             pgo_manifest = read(pgo_dir / 'manifest.json')
             src_gcda = pgo_dir / pgo_manifest[source]
             assert src_gcda.is_file(), f'missing merged gcda for {source}: {src_gcda}'

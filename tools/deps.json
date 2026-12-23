@@ -5,5 +5,12 @@
     "branch": "main",
     "commit": "cf1c15da9c802e2c7c7b602b8a739883a8027b7c",
     "default_path": "deps/PS4Recomp"
+  },
+  "libouncevk": {
+    "url": "https://github.com/aignis/ouncevk/releases/download/o2o-63a8982/libouncevk.a",
+    "sha256": "5c1406181c27b6abc25d54c26acc05edd13ade85d721557f148623bdb012e6bb",
+    "commit": "63a89822e7b2c4ea9100a9363c7993984dbe27a0",
+    "default_path": "providers/libouncevk.a",
+    "source_rebuild": "build/ouncevk/switch2/"
   }
 }

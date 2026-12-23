@@ -1,0 +1,85 @@
+--- a/src/nouveau/vulkan/nvkmd/nvgpu/nvkmd_nvgpu_native_ctx.c
++++ b/src/nouveau/vulkan/nvkmd/nvgpu/nvkmd_nvgpu_native_ctx.c
+@@ -34,8 +34,30 @@
+    /* Internal chunk target, not a Vulkan or service submission limit. */
+    NATIVE_CTX_COPY_CHUNK_B = 1024 * 1024,
+    /* Local pressure bound, not a hardware ring or Vulkan queue limit. */
+-   NATIVE_CTX_MAX_INFLIGHT = 8,
++   NATIVE_CTX_MAX_INFLIGHT = 32,
++   NATIVE_CTX_MAX_INFLIGHT_LIMIT = 64,
+ };
++static uint32_t
++native_ctx_max_inflight(void)
++{
++   static uint32_t cached;
++   if (cached)
++      return cached;
++   uint32_t val = NATIVE_CTX_MAX_INFLIGHT;
++   const char *env = getenv("OUNCEVK_MAX_INFLIGHT");
++   if (env && *env) {
++      uint32_t parsed = 0;
++      const char *it = env;
++      while (*it >= '0' && *it <= '9' && parsed <= NATIVE_CTX_MAX_INFLIGHT_LIMIT)
++         parsed = parsed * 10u + (uint32_t)(*it++ - '0');
++      if (it != env && *it == '\0' && parsed >= 1 &&
++          parsed <= NATIVE_CTX_MAX_INFLIGHT_LIMIT)
++         val = parsed;
++   }
++   cached = val;
++   return cached;
++}
++
+ static const uint64_t native_ctx_wait_ns = UINT64_C(5000000000);
+ /* The wait for GSV to acknowledge a cancelled event registration. It runs
+  * with the owner lock held, so it is bounded.
+@@ -470,6 +492,30 @@
+       owner->stats.polls_pending++;
+    else
+       owner->stats.polls_reached++;
++   {
++      static uint64_t inflight_log_joins;
++      static uint64_t inflight_log_block;
++      static uint64_t inflight_log_ticks;
++      inflight_log_joins++;
++      if (block) {
++         inflight_log_block++;
++         inflight_log_ticks += join_ticks;
++      }
++      if ((inflight_log_joins & 255u) == 0) {
++         const double wait_ms =
++            (double)armTicksToNs(inflight_log_ticks) / 1000000.0;
++         mesa_logi("[NVK_INFLIGHT] joins=%llu block=%llu wait_ms=%.3f "
++                   "inflight=%u max_inflight=%u",
++                   (unsigned long long)inflight_log_joins,
++                   (unsigned long long)inflight_log_block,
++                   wait_ms,
++                   owner->inflight_submissions,
++                   owner->peak_inflight_submissions);
++         inflight_log_joins = 0;
++         inflight_log_block = 0;
++         inflight_log_ticks = 0;
++      }
++   }
+    if (status == NVKMD_NVGPU_COMPLETION_TIMEOUT)
+       return VK_TIMEOUT;
+    if (!block && status == NVKMD_NVGPU_COMPLETION_PROGRESS)
+@@ -702,7 +748,7 @@
+       return VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    const uint32_t needed_entries = ctx->pending_count + 1 + head;
+    while (owner->inflight_first &&
+-          (owner->inflight_submissions == NATIVE_CTX_MAX_INFLIGHT ||
++          (owner->inflight_submissions >= native_ctx_max_inflight() ||
+            owner->inflight_entries >
+               NVKMD_NVGPU_NATIVE_BATCH_MAX_ENTRIES - needed_entries)) {
+       VkResult result = native_owner_join_first(owner);
+--- a/src/nouveau/vulkan/nvkmd/nvgpu/nvkmd_nvgpu_native_channel_setup.c
++++ b/src/nouveau/vulkan/nvkmd/nvgpu/nvkmd_nvgpu_native_channel_setup.c
+@@ -19,7 +19,7 @@
+ 
+ /* Ring: 0x800-byte entries, 8 of them, mode 2. */
+ #define SETUP_RING_ENTRY_B 0x800
+-#define SETUP_RING_ENTRY_COUNT 8
++#define SETUP_RING_ENTRY_COUNT 32
+ #define SETUP_RING_MODE 2
+ #define SETUP_CLASS_C797 0xc797
+ #define SETUP_CLASS_TOKEN UINT32_C(0xdeadbeef)

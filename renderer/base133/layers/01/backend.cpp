@@ -1413,7 +1413,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
     g_c2_worker_phase.store(3,std::memory_order_release);
     g_c2_worker_ticket_seq.store(0,std::memory_order_release);
 #endif
-    lock.emplace(api_mutex);
+    lock.emplace(api_mutex, ApiSite::Present);
    }
    auto& c=active();
    c.pending.Retire(*c.gpu);
@@ -1478,7 +1478,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
     g_c2_worker_phase.store(6,std::memory_order_release);
     const uint64_t wait_ns=T8::Profile::Now()-w0;
     if(!c2_item->ok){
-     lock.emplace(api_mutex);
+     lock.emplace(api_mutex, ApiSite::Present);
      throw std::runtime_error(c2_item->error);
     }
     {
@@ -1493,7 +1493,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
      c.c2_worker_presented_seq=std::max(c.c2_worker_presented_seq,c2_item->seq);
      c.c2_cv.notify_all();
     }
-    lock.emplace(api_mutex);
+    lock.emplace(api_mutex, ApiSite::Present);
     if(c.hud_slots[c2_item->slot])c.hud_slots[c2_item->slot]->state.Presented(T8::FpsHud::State::NowNs());
     c.startup_hud.reset();
     dc=c2_item->dc;
