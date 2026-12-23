@@ -830,6 +830,9 @@ static void queue_invalidations(Context& c){
 }
 #endif
 extern "C" void lift_capture_observe_phase(unsigned,uint64_t);
+#ifdef LIFT_PROFILE_ME2
+extern "C" void me2_rlog_line(const char*) __attribute__((weak));
+#endif
 static void output_buffer(Context& c,u32 index,const char* diagnostic,bool display,bool* image_presented=nullptr,uint64_t* host_sequence=nullptr){
  static bool menu_witness=false;if(!menu_witness){menu_witness=true;lift_capture_observe_phase(0,T8::FpsHud::State::NowNs());}
  require(index<c.buffers.size() && c.buffers[index].has_value(),"unregistered present index");
@@ -843,6 +846,23 @@ static void output_buffer(Context& c,u32 index,const char* diagnostic,bool displ
   VideoCore::TextureCache::ImageDesc desc(r.group,r.address);auto& cache=c.rasterizer->GetTextureCache();auto id=cache.FindImage(desc);cache.UpdateImage(id);auto& image=cache.GetImage(id);
   auto& out=prepare_output(c,image,videoout_format(r.group.attrib.pixel_format),slot);auto& scheduler=*c.scheduler;
   out_ptr=&out;
+#ifdef LIFT_PROFILE_ME2
+  {
+   static unsigned me2_out_n = 0;
+   const unsigned n = ++me2_out_n;
+   if (n == 1 || n == 30 || n == 120 || n == 250 || n == 400 || n == 550 || n == 700) {
+    if (me2_rlog_line) {
+     char ob[224];
+     std::snprintf(ob, sizeof ob,
+                   "ME2_OUT_IMG n=%u idx=%u addr=0x%llx img_id=%u img_fmt=%u out_fmt=%u out=%ux%u gsz=%u",
+                   n, index, (unsigned long long)r.address, id.index,
+                   (unsigned)image.info.pixel_format, (unsigned)out.format,
+                   out.width, out.height, (unsigned)image.info.guest_size);
+     me2_rlog_line(ob);
+    }
+   }
+  }
+#endif
 #ifdef T8B_NATIVE_DIAGNOSTICS
   std::fprintf(stderr,"T8_DRAIN_IMAGE op=%s image_id=%u uid=%llu guest=%llx src_fmt=%u out_fmt=%u image=%llx cmdbuf=%llx\n",diagnostic,id.index,(unsigned long long)image.image_uid,(unsigned long long)r.address,unsigned(image.info.pixel_format),unsigned(out.format),(unsigned long long)std::bit_cast<uint64_t>(VkImage(image.GetImage())),(unsigned long long)std::bit_cast<uint64_t>(VkCommandBuffer(scheduler.CommandBuffer())));
 #endif

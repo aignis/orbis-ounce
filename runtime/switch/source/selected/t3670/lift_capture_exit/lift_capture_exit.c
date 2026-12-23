@@ -177,10 +177,26 @@ void lift_capture_state_snapshot(const char *tag){
 static void ppm_downscale_640x360(const unsigned char *src,uint32_t w,uint32_t h,unsigned fmt,unsigned char *dst);
 static _Atomic unsigned me2_frame_req_count;
 static _Atomic unsigned me2_frame_present_count;
+static const unsigned me2_frame_targets[8] = {30u, 120u, 250u, 400u, 550u, 700u, 900u, 1200u};
 static void me2_dump_ppm_immediate(const char *path, const void *pixels, uint32_t w, uint32_t h, unsigned fmt_kind) {
  unsigned char *scratch = (unsigned char *)malloc((size_t)PPM_OUT_W * PPM_OUT_H * 3u);
  if (!scratch) return;
  ppm_downscale_640x360((const unsigned char *)pixels, w, h, fmt_kind, scratch);
+ unsigned bmin = 255u, bmax = 0u, bnz = 0u, btot = 0u;
+ uint64_t sr = 0, sg = 0, sb = 0;
+ for (uint32_t y = 60u; y < PPM_OUT_H; ++y) {
+  const unsigned char *row = scratch + (size_t)y * PPM_OUT_W * 3u;
+  for (uint32_t x = 0u; x < PPM_OUT_W; ++x) {
+   unsigned r = row[x * 3u + 0u], g = row[x * 3u + 1u], b = row[x * 3u + 2u];
+   unsigned mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+   unsigned mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+   if (mn < bmin) bmin = mn;
+   if (mx > bmax) bmax = mx;
+   if (mx > 0u) ++bnz;
+   sr += r; sg += g; sb += b;
+   ++btot;
+  }
+ }
  FILE *f = fopen(path, "wb");
  int ok = 0;
  if (f) {
@@ -193,8 +209,13 @@ static void me2_dump_ppm_immediate(const char *path, const void *pixels, uint32_
  free(scratch);
  extern void me2_rlog_line(const char *s) __attribute__((weak));
  if (me2_rlog_line) {
-  char line[192];
-  snprintf(line, sizeof line, "ME2_PPM_DUMP path=%s src=%ux%u dst=%ux%u ok=%d", path, w, h, PPM_OUT_W, PPM_OUT_H, ok);
+  char line[256];
+  snprintf(line, sizeof line,
+           "ME2_PPM_DUMP path=%s src=%ux%u dst=%ux%u ok=%d fmt=%u below=%u..%u nz=%u/%u mean=%llu,%llu,%llu",
+           path, w, h, PPM_OUT_W, PPM_OUT_H, ok, fmt_kind, bmin, bmax, bnz, btot,
+           (unsigned long long)(btot ? sr / btot : 0),
+           (unsigned long long)(btot ? sg / btot : 0),
+           (unsigned long long)(btot ? sb / btot : 0));
   me2_rlog_line(line);
  }
 }
@@ -207,15 +228,14 @@ int lift_capture_ppm_peek(uint64_t now_ns,uint64_t mark_ns,unsigned phase,LiftCa
  int want_tramo=0;
 #ifdef LIFT_PROFILE_ME2
  {
-  static const unsigned me2_targets[5] = {1u, 700u, 800u, 1000u, 1500u};
   unsigned n = atomic_load_explicit(&me2_frame_req_count, memory_order_relaxed);
-  if (n < 5u) {
+  if (n < 8u) {
    unsigned p = atomic_fetch_add_explicit(&me2_frame_present_count, 1u, memory_order_relaxed) + 1u;
-   if (p >= me2_targets[n]) {
+   if (p >= me2_frame_targets[n]) {
     out->kind = LIFT_PPM_KIND_TRAMO;
     out->index = n % 3u;
-    out->seq = me2_targets[n];
-    snprintf(out->tag, sizeof out->tag, "me2f%u", me2_targets[n]);
+    out->seq = me2_frame_targets[n];
+    snprintf(out->tag, sizeof out->tag, "me2f%u", me2_frame_targets[n]);
     return 1;
    }
   }
