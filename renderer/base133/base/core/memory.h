@@ -10,7 +10,11 @@ class MemoryManager {
 public:
  static MemoryManager* Instance(){static bool once=(T8::Note("contiguous guest Memory shim active"),true);(void)once;static MemoryManager m;return &m;}
  void SetRasterizer(Vulkan::Rasterizer* r){rasterizer=r;}
+#ifdef LIFT_PROFILE_ME2
+ static constexpr VAddr ManagedMinimum=0x100000; // ME2 places EUD/SRT rings at 0x00100000+
+#else
  static constexpr VAddr ManagedMinimum=0x400000; // same contract as f952 AddressSpace
+#endif
  bool IsValidMapping(VAddr a,u64 n=0){return a>=ManagedMinimum && T8::Mapped(a,n?n:1);}
  bool IsValidGpuMapping(VAddr a,u64 n){return IsValidMapping(a,n);}
  u64 ClampRangeSize(VAddr a,u64 n){

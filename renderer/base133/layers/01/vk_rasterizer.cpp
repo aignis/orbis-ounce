@@ -8820,6 +8820,7 @@ void Rasterizer::RecordDraw(bool is_indexed, u32 index_offset, const GraphicsPip
 #endif
 
 extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
+static thread_local bool g_me2_has_null_vs_guest_buf = false;
 void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
     static unsigned me2_top_draw = 0;
     const unsigned me2_td_id = ++me2_top_draw;
@@ -9246,9 +9247,48 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
     me1_pass_map_on_draw(((liverpool->regs.reg_array[0xA001u] & 1u) == 0u) ? 1u : 0u);
 #endif
 
+    bool me2_pf_logged = false;
+    {
+        static uintptr_t me2_seen_pipes[64]{};
+        static unsigned me2_seen_n = 0;
+        const uintptr_t pv = reinterpret_cast<uintptr_t>(static_cast<VkPipeline>(pipeline->Handle()));
+        bool seen = false;
+        for (unsigned si = 0; si < me2_seen_n; ++si) {
+            if (me2_seen_pipes[si] == pv) { seen = true; break; }
+        }
+        if (!seen && me2_seen_n < 64 && me2_rlog_line) {
+            me2_seen_pipes[me2_seen_n++] = pv;
+            me2_pf_logged = true;
+            const auto& k = pipeline->GetGraphicsKey();
+            char pb[220];
+            std::snprintf(pb, sizeof pb,
+                "ME2_PIPE_FIRST #%u td=%u pipe=%llx hvs=%llx hfs=%llx idx=%d v=%u inst=%u prim=%u nca=%u zf=%u sf=%u",
+                me2_seen_n, me2_td_id, (unsigned long long)pv,
+                (unsigned long long)k.stage_hashes[u32(Shader::LogicalStage::Vertex)],
+                (unsigned long long)k.stage_hashes[u32(Shader::LogicalStage::Fragment)],
+                (int)is_indexed, regs.num_indices, regs.num_instances.NumInstances(),
+                (unsigned)k.prim_type, (unsigned)k.num_color_attachments,
+                (unsigned)k.z_format, (unsigned)k.stencil_format);
+            me2_rlog_line(pb);
+            for (size_t wi = 0; wi < set_writes.size() && wi < 8; ++wi) {
+                const auto& w = set_writes[wi];
+                const unsigned long long h = w.pBufferInfo
+                    ? (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkBuffer>(w.pBufferInfo->buffer))
+                    : (w.pImageInfo
+                        ? (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkImageView>(w.pImageInfo->imageView))
+                        : 0ULL);
+                std::snprintf(pb, sizeof pb, "  ME2_PF_SW[%zu] b=%u t=%u h=%llx ng=%d", wi, w.dstBinding, (unsigned)w.descriptorType, h, (int)g_me2_has_null_vs_guest_buf);
+                me2_rlog_line(pb);
+            }
+        }
+    }
+    bool me2_skip_null_vs = false;
+#ifdef LIFT_PROFILE_ME2
+    (void)g_me2_has_null_vs_guest_buf;
+#endif
     if (is_indexed) {
         if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u before_draw_indexed", me2_td_id); me2_rlog_line(mb); }
-        {
+        if (!me2_skip_null_vs) {
             T8_CP_PROF_SCOPE(Draw_VkCmdDraw);
 #if ME1_ORBIS_RHI_B1_ACTIVE
             if (b1_active_draw) {
@@ -9262,17 +9302,104 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
                                s32(vertex_offset), instance_offset);
 #endif
         }
+        if (me2_pf_logged && me2_rlog_line) { me2_rlog_line("ME2_PIPE_FIRST_OK idx=1"); }
         if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_draw_indexed", me2_td_id); me2_rlog_line(mb); }
     preparation115.Consumed(scheduler.CurrentTick());
         snapshot_preparation.Consumed(scheduler.CurrentTick());
     } else {
-        if (me2_td_id <= 3 && me2_rlog_line) { char mb[160]; std::snprintf(mb, sizeof mb, "ME2_TD #%u before_draw cmd=%llx pipe=%llx vertices=%u instances=%u first=%u", me2_td_id, (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkCommandBuffer>(cmdbuf)), (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkPipeline>(pipeline->Handle())), regs.num_indices, regs.num_instances.NumInstances(), vertex_offset); me2_rlog_line(mb); }
-        {
+        if (me2_td_id <= 5 && me2_rlog_line) {
+            const auto& k = pipeline->GetGraphicsKey();
+            const auto& ds = scheduler.GetDynamicState();
+            char mb[320];
+            std::snprintf(mb, sizeof mb,
+                "ME2_TD #%u before_draw cmd=%llx pipe=%llx v=%u inst=%u fv=%u fi=%u "
+                "prim=%u poly=%u clip=%u prov=%u dclip=%u dclamp=%u pcp=%u "
+                "nca=%u mrt=%x cbm=%x lop=%u ns=%u ds=%u cs0=%u zf=%u sf=%u wm0=%x "
+                "cb0f=%u cb0n=%u bl0=%u st_nca=%u st_w=%u st_h=%u st_d=%d st_s=%d "
+                "dtest=%d stest=%d db=%d pr=%d rk=%d",
+                me2_td_id,
+                (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkCommandBuffer>(cmdbuf)),
+                (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkPipeline>(pipeline->Handle())),
+                regs.num_indices, regs.num_instances.NumInstances(), vertex_offset, instance_offset,
+                (unsigned)k.prim_type, (unsigned)k.polygon_mode, (unsigned)k.clip_space,
+                (unsigned)k.provoking_vtx_last, (unsigned)k.depth_clip_enable,
+                (unsigned)k.depth_clamp_enable, (unsigned)k.patch_control_points,
+                (unsigned)k.num_color_attachments, (unsigned)k.mrt_mask,
+                (unsigned)k.cb_shader_mask.raw, (unsigned)k.logic_op,
+                (unsigned)k.num_samples, (unsigned)k.depth_samples, (unsigned)k.color_samples[0],
+                (unsigned)k.z_format, (unsigned)k.stencil_format, (unsigned)static_cast<u32>(k.write_masks[0]),
+                (unsigned)k.color_buffers[0].data_format, (unsigned)k.color_buffers[0].num_format,
+                (unsigned)k.blend_controls[0].enable,
+                (unsigned)state.num_color_attachments, (unsigned)state.width, (unsigned)state.height,
+                (int)state.depth_stencil_attachment.has_depth, (int)state.depth_stencil_attachment.has_stencil,
+                (int)ds.depth_test_enabled, (int)ds.stencil_test_enabled,
+                (int)ds.depth_bounds_test_enabled, (int)ds.primitive_restart_enable,
+                (int)ds.rasterizer_discard_enable);
+            me2_rlog_line(mb);
+            u32 bc0_raw = 0;
+            std::memcpy(&bc0_raw, &k.blend_controls[0], sizeof bc0_raw);
+            std::snprintf(mb, sizeof mb,
+                "ME2_TD #%u extra hvs=%llx hfs=%llx bc0=%08x cull=%u ff=%u dbias=%d lw=%.1f "
+                "iv0=%llx vbf0=%u vbf1=%u vp=%.0f,%.0f,%.0fx%.0f sc=%d,%d,%ux%u",
+                me2_td_id,
+                (unsigned long long)k.stage_hashes[u32(Shader::LogicalStage::Vertex)],
+                (unsigned long long)k.stage_hashes[u32(Shader::LogicalStage::Fragment)],
+                bc0_raw,
+                (unsigned)static_cast<u32>(ds.cull_mode), (unsigned)ds.front_face,
+                (int)ds.depth_bias_enabled, ds.line_width,
+                (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkImageView>(state.color_attachments[0].image_view)),
+                (unsigned)static_cast<u32>(k.vertex_buffer_formats[0]),
+                (unsigned)static_cast<u32>(k.vertex_buffer_formats[1]),
+                ds.viewports.empty() ? -1.f : ds.viewports[0].x,
+                ds.viewports.empty() ? -1.f : ds.viewports[0].y,
+                ds.viewports.empty() ? -1.f : ds.viewports[0].width,
+                ds.viewports.empty() ? -1.f : ds.viewports[0].height,
+                ds.scissors.empty() ? -1 : ds.scissors[0].offset.x,
+                ds.scissors.empty() ? -1 : ds.scissors[0].offset.y,
+                ds.scissors.empty() ? 0u : ds.scissors[0].extent.width,
+                ds.scissors.empty() ? 0u : ds.scissors[0].extent.height);
+            me2_rlog_line(mb);
+            const auto& vs_s = pipeline->GetStage(Shader::LogicalStage::Vertex);
+            const auto& fs_s = pipeline->GetStage(Shader::LogicalStage::Fragment);
+            std::snprintf(mb, sizeof mb,
+                "ME2_TD #%u binds sw=%zu bb=%zu vs_b=%zu vs_i=%zu vs_s=%zu fs_b=%zu fs_i=%zu fs_s=%zu",
+                me2_td_id, set_writes.size(), buffer_barriers.size(),
+                vs_s.buffers.size(), vs_s.images.size(), vs_s.samplers.size(),
+                fs_s.buffers.size(), fs_s.images.size(), fs_s.samplers.size());
+            me2_rlog_line(mb);
+            if (me2_td_id <= 3) {
+                for (size_t wi = 0; wi < set_writes.size() && wi < 8; ++wi) {
+                    const auto& w = set_writes[wi];
+                    if (w.pBufferInfo) {
+                        std::snprintf(mb, sizeof mb, "ME2_TD #%u sw[%zu] b=%u t=%u buf=%llx off=%llu rng=%llu",
+                            me2_td_id, wi, w.dstBinding, (unsigned)w.descriptorType,
+                            (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkBuffer>(w.pBufferInfo->buffer)),
+                            (unsigned long long)w.pBufferInfo->offset,
+                            (unsigned long long)w.pBufferInfo->range);
+                    } else if (w.pImageInfo) {
+                        std::snprintf(mb, sizeof mb, "ME2_TD #%u sw[%zu] b=%u t=%u iv=%llx samp=%llx lay=%u",
+                            me2_td_id, wi, w.dstBinding, (unsigned)w.descriptorType,
+                            (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkImageView>(w.pImageInfo->imageView)),
+                            (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkSampler>(w.pImageInfo->sampler)),
+                            (unsigned)w.pImageInfo->imageLayout);
+                    } else {
+                        std::snprintf(mb, sizeof mb, "ME2_TD #%u sw[%zu] b=%u t=%u null",
+                            me2_td_id, wi, w.dstBinding, (unsigned)w.descriptorType);
+                    }
+                    me2_rlog_line(mb);
+                }
+            }
+        }
+        if (!me2_skip_null_vs) {
             T8_CP_PROF_SCOPE(Draw_VkCmdDraw);
             cmdbuf.draw(regs.num_indices, regs.num_instances.NumInstances(), vertex_offset,
                         instance_offset);
         }
-        if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_draw", me2_td_id); me2_rlog_line(mb); }
+        if (me2_pf_logged && me2_rlog_line) { me2_rlog_line("ME2_PIPE_FIRST_OK idx=0"); }
+        if (me2_td_id <= 5 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_draw", me2_td_id); me2_rlog_line(mb); }
+        if ((me2_td_id == 10 || me2_td_id == 50 || me2_td_id == 100 || me2_td_id == 500 || me2_td_id == 1000) && me2_rlog_line) {
+            char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TOP_DRAW_MILESTONE #%u", me2_td_id); me2_rlog_line(mb);
+        }
     preparation115.Consumed(scheduler.CurrentTick());
         snapshot_preparation.Consumed(scheduler.CurrentTick());
     }
@@ -10416,6 +10543,7 @@ void BindresImgReuseCapture(const void* owner, const Pipeline* pipeline, bool us
 
 extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 bool Rasterizer::BindResources(const Pipeline* pipeline) {
+    g_me2_has_null_vs_guest_buf = false;
     static unsigned me2_br_id = 0;
     const unsigned me2_br = ++me2_br_id;
     const bool me2_br_trace = me2_br <= 3 && me2_rlog_line;
@@ -11030,13 +11158,73 @@ void Rasterizer::BindBuffers(const Shader::Info& stage, Shader::Backend::Binding
 #endif
     buffer_bindings.clear();
 
+    static unsigned me2_bb_diag_n = 0;
+    const bool me2_bb_diag = (me2_bb_diag_n < 16) && me2_rlog_line;
+    if (me2_bb_diag) {
+        ++me2_bb_diag_n;
+        const auto ud = stage.UserData();
+        const auto flat = stage.FlatUserData();
+        char db[320];
+        std::snprintf(db, sizeof db,
+            "ME2_VSHARP_STG #%u lstage=%u pgm=%llx pgm_base=%llx ud_n=%zu flat_n=%zu srt_p=%zu srt_dw=%u nb=%zu min=%llx m0=%llx",
+            me2_bb_diag_n, (unsigned)stage.l_stage,
+            (unsigned long long)stage.pgm_hash,
+            (unsigned long long)stage.ProgramBase(),
+            ud.size(), flat.size(),
+            stage.srt_info.program.size(), stage.srt_info.flattened_bufsize_dw,
+            stage.buffers.size(),
+            (unsigned long long)Core::MemoryManager::ManagedMinimum,
+            (unsigned long long)(T8::mapped.empty() ? 0 : T8::mapped[0].begin));
+        me2_rlog_line(db);
+        if (ud.size() >= 16) {
+            std::snprintf(db, sizeof db,
+                "  UD0..7: %08x %08x %08x %08x %08x %08x %08x %08x",
+                ud[0], ud[1], ud[2], ud[3], ud[4], ud[5], ud[6], ud[7]);
+            me2_rlog_line(db);
+            std::snprintf(db, sizeof db,
+                "  UD8..F: %08x %08x %08x %08x %08x %08x %08x %08x",
+                ud[8], ud[9], ud[10], ud[11], ud[12], ud[13], ud[14], ud[15]);
+            me2_rlog_line(db);
+        }
+    }
+
     for (const auto& desc : stage.buffers) {
+        const auto raw_sharp = desc.inline_cbuf ? desc.inline_cbuf : stage.template ReadUdSharp<AmdGpu::Buffer>(desc.sharp_idx);
         const auto vsharp = desc.GetSharp(stage);
+        if (me2_bb_diag) {
+            u32 rw[4]{};
+            std::memcpy(rw, &raw_sharp, sizeof(rw));
+            const auto flat = stage.FlatUserData();
+            u32 fw[4]{};
+            if (!desc.inline_cbuf && desc.sharp_idx + 4 <= flat.size()) {
+                fw[0] = flat[desc.sharp_idx + 0];
+                fw[1] = flat[desc.sharp_idx + 1];
+                fw[2] = flat[desc.sharp_idx + 2];
+                fw[3] = flat[desc.sharp_idx + 3];
+            }
+            const bool mapped = (vsharp.base_address != 0 && vsharp.GetSize() > 0)
+                ? T8::Mapped(vsharp.base_address, vsharp.GetSize()) : false;
+            char db[320];
+            std::snprintf(db, sizeof db,
+                "  BUF si=%u bt=%u inl=%d wr=%d fmt=%d raw=[%08x,%08x,%08x,%08x] flat=[%08x,%08x,%08x,%08x] base=%llx sz=%u str=%u nrec=%u df=%u nf=%u ty=%u val=%d map=%d",
+                desc.sharp_idx, (unsigned)desc.buffer_type, (int)(bool)desc.inline_cbuf,
+                (int)desc.is_written, (int)desc.is_formatted,
+                rw[0], rw[1], rw[2], rw[3], fw[0], fw[1], fw[2], fw[3],
+                (unsigned long long)vsharp.base_address, vsharp.GetSize(),
+                (unsigned)vsharp.stride, vsharp.num_records,
+                (unsigned)vsharp.data_format, (unsigned)vsharp.num_format,
+                (unsigned)vsharp.type, (int)vsharp.Valid(), (int)mapped);
+            me2_rlog_line(db);
+        }
         if (!desc.IsSpecial() && vsharp.base_address != 0 && vsharp.GetSize() > 0) {
             const u64 size = memory->ClampRangeSize(vsharp.base_address, vsharp.GetSize());
             const auto buffer_id = buffer_cache.FindBuffer(vsharp.base_address, size);
             buffer_bindings.emplace_back(buffer_id, vsharp, size);
         } else {
+            if (desc.buffer_type == Shader::BufferType::Guest &&
+                stage.l_stage == Shader::LogicalStage::Vertex) {
+                g_me2_has_null_vs_guest_buf = true;
+            }
             buffer_bindings.emplace_back(VideoCore::BufferId{}, vsharp, 0);
         }
     }
@@ -11061,7 +11249,16 @@ void Rasterizer::BindBuffers(const Shader::Info& stage, Shader::Backend::Binding
                 // Permutations compiled without enabled planes never read the buffer, so the
                 // declared binding is satisfied with a null descriptor instead of a copy.
                 if (T8_REGS().clipper_control.user_clip_plane_enable == 0) {
+#ifdef LIFT_PROFILE_ME2
+                    auto& null_cp = buffer_cache.GetUtilityBuffer(VideoCore::MemoryUsage::Stream);
+                    constexpr u32 kNullCpSize = 256u;
+                    const auto [nc_data, nc_off] = null_cp.Map(kNullCpSize, alignment);
+                    std::memset(nc_data, 0, kNullCpSize);
+                    if (Candidate115::a) null_cp.Commit();
+                    buffer_infos.emplace_back(null_cp.Handle(), nc_off, kNullCpSize);
+#else
                     buffer_infos.emplace_back(VK_NULL_HANDLE, 0, VK_WHOLE_SIZE);
+#endif
                 } else {
                     auto& vk_buffer = buffer_cache.GetUtilityBuffer(VideoCore::MemoryUsage::Stream);
                     std::array<float, AmdGpu::NUM_CLIP_PLANES * 4> planes{};
@@ -11091,7 +11288,16 @@ void Rasterizer::BindBuffers(const Shader::Info& stage, Shader::Backend::Binding
                 if(Candidate115::a) lds_buffer.Commit();
                 buffer_infos.emplace_back(lds_buffer.Handle(), offset, lds_size);
             } else {
+#ifdef LIFT_PROFILE_ME2
+                auto& null_gb = buffer_cache.GetUtilityBuffer(VideoCore::MemoryUsage::Stream);
+                constexpr u32 kNullGbSize = 256u;
+                const auto [ng_data, ng_off] = null_gb.Map(kNullGbSize, alignment);
+                std::memset(ng_data, 0, kNullGbSize);
+                if (Candidate115::a) null_gb.Commit();
+                buffer_infos.emplace_back(null_gb.Handle(), ng_off, kNullGbSize);
+#else
                 buffer_infos.emplace_back(VK_NULL_HANDLE, 0, VK_WHOLE_SIZE);
+#endif
             }
         } else {
             const auto [vk_buffer, offset] = buffer_cache.ObtainBuffer(
