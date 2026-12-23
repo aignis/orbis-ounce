@@ -205,6 +205,11 @@ unsigned lift_hle_limit;
 static unsigned lift_hle_budget_calls;
 #ifdef LIFT_PROFILE_ME2
 static unsigned me2_hle_calls;
+volatile unsigned me2_post_close11;
+volatile unsigned me2_post_wwise;
+volatile unsigned me2_post_rsc;
+static volatile unsigned me2_post20_trace;
+static volatile unsigned me2_post20_lookup_count;
 #endif
 void lift_placeholder_hit(const char *what) {
     const char *last = last_shim_load();
@@ -318,22 +323,155 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
          * entry to the shared, range-checked libc HLE path if name metadata
          * is unavailable. */
         if (site == UINT64_C(0x2942410)) name = "memcpy";
+        /* These six boot imports lose their names in the stripped ME2
+         * inventory. Preserve their SDK names for the shared HLE router. */
+        switch (site) {
+            case UINT64_C(0x29000d8): name = "_sceKernelSetThreadDtors"; break;
+            case UINT64_C(0x29000b8): name = "_sceKernelSetThreadAtexitCount"; break;
+            case UINT64_C(0x29000c8): name = "_sceKernelSetThreadAtexitReport"; break;
+            case UINT64_C(0x29004b8): name = "_sceKernelRtldSetApplicationHeapAPI"; break;
+            case UINT64_C(0x29006e8): name = "sceKernelGetSanitizerNewReplaceExternal"; break;
+            case UINT64_C(0x2900538): name = "sceLibcHeapGetTraceInfo"; break;
+            default: break;
+        }
+        /* libc.prx's obfuscated exports are present in guest_modules.c as
+         * NID#E#A names. Route the libc string/memory/guard routines that have
+         * shared HLE handlers by their exact ME2 entry points. */
+        switch (site) {
+            case UINT64_C(0x291f190): name = "__cxa_guard_acquire"; break;
+            case UINT64_C(0x291f240): name = "__cxa_guard_release"; break;
+            case UINT64_C(0x291f2b0): name = "__cxa_guard_abort"; break;
+            case UINT64_C(0x2942300): name = "memchr"; break;
+            case UINT64_C(0x29423d0): name = "memmove"; break;
+            case UINT64_C(0x2942c90): name = "memset"; break;
+            case UINT64_C(0x2942e40): name = "strchr"; break;
+            case UINT64_C(0x2942ec0): name = "strlen"; break;
+            case UINT64_C(0x2942f20): name = "strncmp"; break;
+            case UINT64_C(0x2942ff0): name = "strncpy"; break;
+            case UINT64_C(0x29420a0): name = "strtok_r"; break;
+            case UINT64_C(0x29a7600): name = "exit"; break;
+            case UINT64_C(0x29b0320): name = "strcmp"; break;
+            case UINT64_C(0x29b03b0): name = "strcpy"; break;
+            default: break;
+        }
         /* These libc.prx imports are emitted as guest entry points in the
-         * lifted corpus, but are absent from its address-backed import-name
-         * inventory. Keep the exact site mapping local to the ME2 profile so
-         * the shared HLE resolver can route them to the normal pthread
-         * handlers. */
+         * lifted corpus (code_474.s), but are absent from its address-backed
+         * import-name inventory. Keep the exact site mapping local to the ME2
+         * profile so the shared HLE resolver can route them to the normal
+         * pthread/kernel/libc handlers. */
         if (!name) {
             switch (site) {
+                case UINT64_C(0x2900108): name = "__stack_chk_fail"; break;
+                case UINT64_C(0x2900118): name = "__tls_get_addr"; break;
+                case UINT64_C(0x2900128): name = "pthread_cond_broadcast"; break;
+                case UINT64_C(0x2900138): name = "pthread_cond_wait"; break;
+                case UINT64_C(0x2900148): name = "pthread_mutex_lock"; break;
+                case UINT64_C(0x2900158): name = "pthread_mutex_unlock"; break;
+                case UINT64_C(0x29001a8): name = "scePthreadEqual"; break;
+                case UINT64_C(0x29001b8): name = "scePthreadGetname"; break;
                 case UINT64_C(0x29001c8): name = "scePthreadMutexInit"; break;
+                case UINT64_C(0x29001d8): name = "scePthreadMutexLock"; break;
+                case UINT64_C(0x29001e8): name = "scePthreadMutexUnlock"; break;
+                case UINT64_C(0x29001f8): name = "scePthreadSelf"; break;
+                case UINT64_C(0x2900218): name = "pthread_rwlock_rdlock"; break;
+                case UINT64_C(0x2900228): name = "pthread_rwlock_unlock"; break;
+                case UINT64_C(0x2900238): name = "pthread_rwlock_wrlock"; break;
+                case UINT64_C(0x2900278): name = "scePthreadOnce"; break;
+                case UINT64_C(0x2900288): name = "scePthreadGetspecific"; break;
+                case UINT64_C(0x2900298): name = "scePthreadKeyCreate"; break;
+                case UINT64_C(0x29002a8): name = "scePthreadKeyDelete"; break;
+                case UINT64_C(0x29002b8): name = "scePthreadSetspecific"; break;
+                case UINT64_C(0x29002c8): name = "gettimeofday"; break;
+                case UINT64_C(0x29002e8): name = "scePthreadMutexDestroy"; break;
                 case UINT64_C(0x29002f8): name = "scePthreadMutexattrDestroy"; break;
                 case UINT64_C(0x2900308): name = "scePthreadMutexattrInit"; break;
+                case UINT64_C(0x2900318): name = "scePthreadMutexattrSettype"; break;
+                case UINT64_C(0x2900338): name = "scePthreadCondBroadcast"; break;
+                case UINT64_C(0x2900348): name = "scePthreadCondDestroy"; break;
+                case UINT64_C(0x2900358): name = "scePthreadCondInit"; break;
+                case UINT64_C(0x2900368): name = "scePthreadCondSignal"; break;
+                case UINT64_C(0x2900378): name = "scePthreadCondTimedwait"; break;
+                case UINT64_C(0x2900388): name = "scePthreadCondWait"; break;
+                case UINT64_C(0x2900398): name = "nanosleep"; break;
+                case UINT64_C(0x29003b8): name = "scePthreadAttrDestroy"; break;
+                case UINT64_C(0x29003c8): name = "scePthreadAttrGetdetachstate"; break;
+                case UINT64_C(0x27700c8): name = "__stack_chk_fail"; break;
+                case UINT64_C(0x27700f8): name = "__tls_get_addr"; break;
+                case UINT64_C(0x2770128): name = "memset"; break;
+                case UINT64_C(0x2770138): name = "memcpy"; break;
+                case UINT64_C(0x27701a8): name = "sceKernelClockGettime"; break;
+                case UINT64_C(0x27701b8): name = "sceKernelGettimeofday"; break;
+                case UINT64_C(0x27701d8): name = "__error"; break;
+                case UINT64_C(0x27701e8): name = "sceKernelClose"; break;
+                case UINT64_C(0x2770258): name = "sceKernelOpen"; break;
+                case UINT64_C(0x2770288): name = "sceKernelRead"; break;
+                case UINT64_C(0x27702b8): name = "sceKernelStat"; break;
+                case UINT64_C(0x27702d8): name = "unlink"; break;
+                case UINT64_C(0x27702e8): name = "sceKernelWrite"; break;
+                case UINT64_C(0x2770308): name = "sceSysmoduleUnloadModule"; break;
+                case UINT64_C(0x2770318): name = "scePthreadCondBroadcast"; break;
+                case UINT64_C(0x2770328): name = "scePthreadCondDestroy"; break;
+                case UINT64_C(0x2770338): name = "scePthreadCondInit"; break;
+                case UINT64_C(0x2770348): name = "scePthreadCondSignal"; break;
+                case UINT64_C(0x2770358): name = "scePthreadCondTimedwait"; break;
+                case UINT64_C(0x2770368): name = "scePthreadCondWait"; break;
+                case UINT64_C(0x2770378): name = "scePthreadMutexDestroy"; break;
+                case UINT64_C(0x2770388): name = "scePthreadMutexInit"; break;
+                case UINT64_C(0x2770398): name = "scePthreadMutexLock"; break;
+                case UINT64_C(0x27703b8): name = "scePthreadMutexUnlock"; break;
+                case UINT64_C(0x27703c8): name = "scePthreadMutexattrDestroy"; break;
+                case UINT64_C(0x27703d8): name = "scePthreadMutexattrInit"; break;
+                case UINT64_C(0x27703e8): name = "scePthreadMutexattrSetprotocol"; break;
+                case UINT64_C(0x27703f8): name = "scePthreadMutexattrSettype"; break;
+                case UINT64_C(0x2770478): name = "sceKernelUsleep"; break;
+                case UINT64_C(0x2770488): name = "scePthreadAttrDestroy"; break;
+                case UINT64_C(0x2770498): name = "scePthreadAttrInit"; break;
+                case UINT64_C(0x27704a8): name = "scePthreadAttrSetaffinity"; break;
+                case UINT64_C(0x27704b8): name = "scePthreadAttrSetdetachstate"; break;
+                case UINT64_C(0x27704c8): name = "scePthreadAttrSetinheritsched"; break;
+                case UINT64_C(0x27704d8): name = "scePthreadAttrSetschedparam"; break;
+                case UINT64_C(0x27704e8): name = "scePthreadAttrSetstacksize"; break;
+                case UINT64_C(0x27704f8): name = "scePthreadCreate"; break;
+                case UINT64_C(0x2770508): name = "scePthreadEqual"; break;
+                case UINT64_C(0x2770538): name = "scePthreadJoin"; break;
+                case UINT64_C(0x2770548): name = "scePthreadSelf"; break;
+                case UINT64_C(0x29003d8): name = "scePthreadAttrInit"; break;
+                case UINT64_C(0x29003e8): name = "scePthreadAttrSetstacksize"; break;
+                case UINT64_C(0x29003f8): name = "scePthreadCreate"; break;
+                case UINT64_C(0x2900408): name = "scePthreadDetach"; break;
+                case UINT64_C(0x2900418): name = "scePthreadExit"; break;
+                case UINT64_C(0x2900428): name = "scePthreadJoin"; break;
+                case UINT64_C(0x2900438): name = "scePthreadYield"; break;
+                case UINT64_C(0x2900448): name = "scePthreadMutexTimedlock"; break;
+                case UINT64_C(0x2900458): name = "scePthreadMutexTrylock"; break;
+                case UINT64_C(0x29004a8): name = "nanosleep"; break;
+                case UINT64_C(0x2900518): name = "munmap"; break;
+                case UINT64_C(0x29005d8): name = "sceKernelLseek"; break;
+                case UINT64_C(0x29005e8): name = "scePthreadAttrGet"; break;
+                case UINT64_C(0x29005f8): name = "scePthreadAttrGetaffinity"; break;
+                case UINT64_C(0x2900628): name = "sceKernelClose"; break;
+                case UINT64_C(0x2900638): name = "getdents"; break;
+                case UINT64_C(0x2900648): name = "mkdir"; break;
+                case UINT64_C(0x2900658): name = "sceKernelOpen"; break;
+                case UINT64_C(0x2900668): name = "rename"; break;
+                case UINT64_C(0x2900678): name = "sceKernelStat"; break;
+                case UINT64_C(0x2900688): name = "truncate"; break;
+                case UINT64_C(0x2900698): name = "unlink"; break;
+                case UINT64_C(0x29006a8): name = "utimes"; break;
+                case UINT64_C(0x29006b8): name = "scePthreadAttrGetschedparam"; break;
+                case UINT64_C(0x29006c8): name = "scePthreadAttrSetinheritsched"; break;
+                case UINT64_C(0x29006d8): name = "scePthreadAttrSetschedparam"; break;
+                case UINT64_C(0x2900718): name = "exit"; break;
+                case UINT64_C(0x2900738): name = "sceKernelGetProcessTime"; break;
+                case UINT64_C(0x2900748): name = "clock_gettime"; break;
+                case UINT64_C(0x2900758): name = "sigprocmask"; break;
                 default: break;
             }
         }
         /* This libc.prx/kernel alias collides with an opaque export name in
          * guest_modules.c, so the exact site must override that fallback. */
         if (site == UINT64_C(0x29004e8)) name = "sceKernelIsAddressSanitizerEnabled";
+        if (site == UINT64_C(0x29005f8)) name = "scePthreadAttrGetaffinity";
 #endif
 #ifdef ME1_AUDIO
         nc_audio[h] = (unsigned short)lift_audio_import_index(name);
@@ -382,9 +520,91 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
     }
 #ifdef LIFT_PROFILE_ME2
     unsigned me2_call = __atomic_add_fetch(&me2_hle_calls, 1u, __ATOMIC_RELAXED);
-    fprintf(stderr, "ME2_HLE_CALL count=%u site=0x%llx name=%s\n", me2_call,
-            (unsigned long long)site, name ? name : "(unresolved)");
-    fflush(stderr);
+    extern void me2_rlog_line(const char *s) __attribute__((weak));
+    int me2_log_sd = 0;
+    int me2_want_ra = 0;
+    if (__atomic_load_n(&me2_post_rsc, __ATOMIC_ACQUIRE)) {
+        static unsigned me2_rsc_cnt;
+        unsigned rc = __atomic_add_fetch(&me2_rsc_cnt, 1u, __ATOMIC_RELAXED);
+        if (rc <= 80u) { me2_log_sd = 1; me2_want_ra = 1; }
+    }
+    if (!name || me2_call <= 16u || (me2_call % 1000000u) == 0u) {
+        me2_log_sd = 1;
+    } else if (me2_call >= 1900000u && me2_call < 28500000u &&
+               (!strncmp(name, "sceGnm", 6) || !strncmp(name, "sceVideoOut", 11) ||
+                !strcmp(name, "sceKernelOpen") || !strcmp(name, "sceKernelClose") ||
+                !strcmp(name, "sceAudioOutOpen"))) {
+        static unsigned me2_win_cnt;
+        unsigned wc = __atomic_add_fetch(&me2_win_cnt, 1u, __ATOMIC_RELAXED);
+        if (wc <= 200u) { me2_log_sd = 1; me2_want_ra = 1; }
+    } else if (me2_call >= 28500000u &&
+               (!strcmp(name, "sceKernelOpen") || !strcmp(name, "sceKernelStat") || !strcmp(name, "sceKernelClose") ||
+                !strncmp(name, "sceGnm", 6) || !strncmp(name, "sceVideoOut", 11))) {
+        me2_log_sd = 1;
+        me2_want_ra = 1;
+    } else if (!strncmp(name, "sceVideoOut", 11)) {
+        static unsigned me2_vo_cnt;
+        unsigned c = __atomic_add_fetch(&me2_vo_cnt, 1u, __ATOMIC_RELAXED);
+        if (c <= 20u || (c % 60u) == 0u) me2_log_sd = 1;
+    } else if (!strncmp(name, "sceGnmSubmit", 12)) {
+        static unsigned me2_gnm_sub_cnt;
+        unsigned c = __atomic_add_fetch(&me2_gnm_sub_cnt, 1u, __ATOMIC_RELAXED);
+        if (c <= 20u || (c % 60u) == 0u) me2_log_sd = 1;
+    }
+    if (name && (!strcmp(name, "exit") || !strcmp(name, "_exit") || !strcmp(name, "abort"))) {
+        char ebuf[192];
+        uint64_t rsp = A[7];
+        uint64_t ra0 = (rsp && rsp <= LIFT_GUEST_SIZE - 8u) ? *(const uint64_t *)(const void *)(guest + rsp) : 0;
+        snprintf(ebuf, sizeof ebuf, "[ME2_ATEXIT_TRIGGER] hle=%s count=%u site=0x%llx ra=0x%llx arg0=0x%llx",
+                 name, me2_call, (unsigned long long)site, (unsigned long long)ra0, (unsigned long long)A[5]);
+        if (me2_rlog_line) me2_rlog_line(ebuf);
+    }
+    if (me2_log_sd) {
+        uint64_t rsp = A[7];
+        uint64_t ra0 = ((me2_want_ra || me2_call >= 28500000u) && rsp && rsp <= LIFT_GUEST_SIZE - 8u)
+            ? *(const uint64_t *)(const void *)(guest + rsp) : 0;
+        if (name && !strcmp(name, "sceKernelReadTsc") && ra0 == UINT64_C(0x15441a)) {
+            static unsigned me2_spin_lock_logs;
+            unsigned sc = __atomic_add_fetch(&me2_spin_lock_logs, 1u, __ATOMIC_RELAXED);
+            if (sc <= 8u) {
+                uint64_t rbx = A[1];
+                char sbuf[192];
+                snprintf(sbuf, sizeof sbuf,
+                         "ME2_SPINLOCK n=%u caller=0x%llx rbx=0x%llx word=0x%llx",
+                         sc, (unsigned long long)ra0, (unsigned long long)rbx,
+                         (unsigned long long)(rbx + 0x5cu));
+                fprintf(stderr, "%s\n", sbuf);
+                fflush(stderr);
+                if (me2_rlog_line) me2_rlog_line(sbuf);
+            }
+        }
+        char hbuf[288];
+        if (ra0)
+            snprintf(hbuf, sizeof hbuf, "ME2_HLE_CALL count=%u site=0x%llx ra=0x%llx name=%s",
+                     me2_call, (unsigned long long)site, (unsigned long long)ra0, name ? name : "(unresolved)");
+        else
+            snprintf(hbuf, sizeof hbuf, "ME2_HLE_CALL count=%u site=0x%llx name=%s",
+                     me2_call, (unsigned long long)site, name ? name : "(unresolved)");
+        fprintf(stderr, "%s\n", hbuf);
+        fflush(stderr);
+        if (me2_rlog_line) me2_rlog_line(hbuf);
+    }
+    if (me2_call == 20u && site == UINT64_C(0x2942410) && name && !strcmp(name, "memcpy")) {
+        uint64_t dst=A[5], src=A[4], n=A[3], rsp=A[7];
+        fprintf(stderr, "ME2_CALL20_COPY dst=0x%llx src=0x%llx size=0x%llx data=",
+                (unsigned long long)dst, (unsigned long long)src, (unsigned long long)n);
+        if (src <= LIFT_GUEST_SIZE && n <= LIFT_GUEST_SIZE-src && n <= 64u) {
+            for (uint64_t i=0; i<n; ++i) fprintf(stderr, "%02x", guest[src+i]);
+        } else fprintf(stderr, "<invalid>");
+        fprintf(stderr, " rsp=0x%llx chain=", (unsigned long long)rsp);
+        for (unsigned i=0; i<12u && rsp <= LIFT_GUEST_SIZE-8u*(i+1u); ++i) {
+            uint64_t ra=0; memcpy(&ra, guest+rsp+8u*i, sizeof ra);
+            fprintf(stderr, "%s0x%llx", i ? "," : "", (unsigned long long)ra);
+        }
+        fputc('\n', stderr);
+        fflush(stderr);
+        __atomic_store_n(&me2_post20_trace, 1u, __ATOMIC_RELEASE);
+    }
 #endif
 #if LIFT_DIAG_MAIN_CPU
     if (out_name) *out_name = name;
@@ -467,6 +687,38 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
          * boolean query; returning an errno sentinel makes libc startup
          * treat sanitizer mode as enabled and abandon normal initialization. */
         call->result.value = 0;
+    } else if (name && !strcmp(name, "sceKernelGetSanitizerNewReplaceExternal")) {
+        /* ME2 does not use ASan replacement allocators. */
+        call->result.value = 0;
+    } else if (name && !strcmp(name, "__tls_get_addr")) {
+        /* Real per-thread PS4 x86-64 static TLS lookup using lift_tls_modules[]
+         * laid out below each thread's FS base (A[18]). */
+        uint64_t idx_ptr = A[5];
+        uint64_t fs = A[18];
+        uint64_t mod_id = 0, off = 0, addr = 0;
+        if (idx_ptr && idx_ptr <= LIFT_GUEST_SIZE - 16u) {
+            memcpy(&mod_id, guest + idx_ptr, 8u);
+            memcpy(&off, guest + idx_ptr + 8u, 8u);
+        }
+        for (size_t i = 0; i < lift_tls_module_count; ++i) {
+            if (lift_tls_modules[i].module_id == mod_id) {
+                addr = fs - lift_tls_modules[i].tls_offset + off;
+                break;
+            }
+        }
+        fprintf(stderr, "[ME2_TLS] site=0x%llx mod=%llu off=0x%llx fs=0x%llx -> 0x%llx\n",
+                (unsigned long long)site, (unsigned long long)mod_id,
+                (unsigned long long)off, (unsigned long long)fs, (unsigned long long)addr);
+        fflush(stderr);
+        call->result.value = addr;
+    } else if (name && !strcmp(name, "sceLibcHeapGetTraceInfo")) {
+        /* The two observed callers provide a 32-byte stack-local
+         * SceLibcHeapTraceInfo. Clear only that structure, after validating
+         * the full guest range, and report success. */
+        uint64_t info = A[5];
+        if (info && info <= LIFT_GUEST_SIZE - 32u)
+            memset(guest + info, 0, 32u);
+        call->result.value = 0;
     } else
 #endif
     if (fl & (F_MEMCPY | F_MEMSET | F_MEMMOVE)) {
@@ -504,6 +756,16 @@ static void host_shim_hit_inner(const void *shim, uint64_t site, LiftHleCall *ca
         else if (route.provider && route.provider(route.operation,name,A,&vo_ret)) call->result.value=vo_ret;
         else call->result.value = hle_dispatch_route(name,A,&call->result,&route);
     }
+#ifdef LIFT_PROFILE_ME2
+    if (name && !strcmp(name, "sceLibcMspaceCreate")) {
+        fprintf(stderr, "ME2_MSPACE_CREATE ret=0x%llx arg0=0x%llx arg1=0x%llx arg2=0x%llx arg3=0x%llx%s\n",
+                (unsigned long long)call->result.value,
+                (unsigned long long)A[5], (unsigned long long)A[4],
+                (unsigned long long)A[3], (unsigned long long)A[2],
+                call->result.value ? "" : " reason=handler-returned-NULL");
+        fflush(stderr);
+    }
+#endif
 #ifdef ME1_AUDIO
     if(audio_timing_op)lift_audio_timing_dispatch_end(&audio_timing);
     if (audio_index) lift_audio_import_record(audio_index,call->result.value);
@@ -908,42 +1170,187 @@ static void recomp_imm_ic_init(void) {
 #ifdef LIFT_PROFILE_ME2
 /* The ME2 generated bridge exports recomp_dispatch_rows, while indirect-call
  * entry points in dispatch_guest.S reach this function to resolve guest VAs. */
+__asm__(
+    ".text\n"
+    ".p2align 2\n"
+    "me2_guest_ret0:\n"
+    "    mov x19, xzr\n"
+    "    add x26, x26, #8\n"
+    "    ret\n"
+);
+extern void me2_guest_ret0(void);
+
+void me2_branch_trace(uint64_t guest_rip, uint64_t rax) {
+    fprintf(stderr, "ME2_BRANCH guest=0x%llx rax=0x%llx\n",
+            (unsigned long long)guest_rip, (unsigned long long)rax);
+    fflush(stderr);
+}
+
 void *recomp_lookup_guest(uint64_t rip) {
+    uint64_t grsp = 0, grbp = 0;
+    __asm__ volatile("mov %0, x26\nmov %1, x25\n" : "=r"(grsp), "=r"(grbp));
+    uint64_t caller = (uint64_t)(uintptr_t)__builtin_return_address(0);
+    if (__atomic_load_n(&me2_post20_trace, __ATOMIC_ACQUIRE)) {
+        unsigned n=__atomic_add_fetch(&me2_post20_lookup_count, 1u, __ATOMIC_RELAXED);
+        if (n <= 40u) {
+            fprintf(stderr, "ME2_POST20_LOOKUP n=%u guest=0x%llx\n", n, (unsigned long long)rip);
+            fflush(stderr);
+        }
+    }
+    if (__atomic_load_n(&me2_post_rsc, __ATOMIC_ACQUIRE)) {
+        static unsigned me2_ic_cnt;
+        unsigned ic = __atomic_add_fetch(&me2_ic_cnt, 1u, __ATOMIC_RELAXED);
+        extern void me2_rlog_line(const char *s) __attribute__((weak));
+        if (ic <= 40u && me2_rlog_line) {
+            char ibuf[160];
+            snprintf(ibuf, sizeof ibuf, "ME2_IC_POST_RSC n=%u target=0x%llx caller=0x%llx",
+                     ic, (unsigned long long)rip, (unsigned long long)caller);
+            me2_rlog_line(ibuf);
+        }
+    }
     recomp_imm_ic_init();
-    if (!__atomic_load_n(&recomp_imm_ic_ready, __ATOMIC_ACQUIRE))
-        return NULL;
+    if (!__atomic_load_n(&recomp_imm_ic_ready, __ATOMIC_ACQUIRE)) {
+        fprintf(stderr, "[ME2_MISS] target=0x%llx caller=0x%llx table_not_ready\n",
+                (unsigned long long)rip, (unsigned long long)caller);
+        fflush(stderr);
+        __builtin_trap();
+    }
     uint64_t h = ((rip ^ (rip >> 16)) * 0x9E3779B97F4A7C15ULL) >>
                  (64u - RECOMP_IMM_IC_BITS);
     for (unsigned probe = 0; probe < RECOMP_IMM_IC_SIZE; ++probe) {
         size_t idx = (size_t)((h + probe) & RECOMP_IMM_IC_MASK);
-        if (recomp_imm_ic_tbl[idx].guest_rip == rip)
-            return (void *)(uintptr_t)recomp_imm_ic_tbl[idx].host_fn;
+        if (recomp_imm_ic_tbl[idx].guest_rip == rip) {
+            void *host_fn = (void *)(uintptr_t)recomp_imm_ic_tbl[idx].host_fn;
+            if (!host_fn) {
+                uint64_t ret_ip = 0;
+                if (grsp && grsp <= LIFT_GUEST_SIZE - 8u)
+                    memcpy(&ret_ip, guest + grsp, sizeof ret_ip);
+                extern void me2_rlog_line(const char *s) __attribute__((weak));
+                if (me2_rlog_line) {
+                    char mbuf[256];
+                    snprintf(mbuf, sizeof mbuf, "[ME2_MISS_NULL] target=0x%llx caller=0x%llx ret_ip=0x%llx",
+                             (unsigned long long)rip, (unsigned long long)caller, (unsigned long long)ret_ip);
+                    me2_rlog_line(mbuf);
+                }
+                fprintf(stderr, "[ME2_MISS] target=0x%llx caller=0x%llx ret_ip=0x%llx null_host_fn grsp=0x%llx grbp=0x%llx stack=",
+                        (unsigned long long)rip, (unsigned long long)caller, (unsigned long long)ret_ip,
+                        (unsigned long long)grsp, (unsigned long long)grbp);
+                for (unsigned i = 0; i < 16u && grsp && grsp <= LIFT_GUEST_SIZE - 8u * (i + 1u); ++i) {
+                    uint64_t val = 0;
+                    memcpy(&val, guest + grsp + 8u * i, sizeof val);
+                    fprintf(stderr, "%s0x%llx", i ? "," : "", (unsigned long long)val);
+                }
+                fputc('\n', stderr);
+                fflush(stderr);
+                __builtin_trap();
+            }
+            if (rip == UINT64_C(0x17c92e0)) {
+                fprintf(stderr, "[ME2_STAGE] main_entered target=0x17c92e0 caller=0x%llx\n",
+                        (unsigned long long)caller);
+                fflush(stderr);
+            }
+            return host_fn;
+        }
         if (recomp_imm_ic_tbl[idx].guest_rip == 0)
             break;
     }
-    return NULL;
+    if (rip == UINT64_C(0x1d1be90)) {
+        /* sceFiosIOFilterPsarcDearchiver (not emitted as a direct shim because
+         * it is referenced via a reloc64 data pointer at 0x2556420). */
+        fprintf(stderr, "[ME2_SHIM] target=0x1d1be90 name=sceFiosIOFilterPsarcDearchiver caller=0x%llx\n",
+                (unsigned long long)caller);
+        fflush(stderr);
+        return (void *)(uintptr_t)me2_guest_ret0;
+    }
+    {
+        extern void me2_rlog_line(const char *s) __attribute__((weak));
+        char mbuf[512];
+        snprintf(mbuf, sizeof mbuf, "[ME2_MISS] target=0x%llx caller=0x%llx grsp=0x%llx grbp=0x%llx",
+                 (unsigned long long)rip, (unsigned long long)caller,
+                 (unsigned long long)grsp, (unsigned long long)grbp);
+        if (me2_rlog_line) me2_rlog_line(mbuf);
+    }
+    fprintf(stderr, "[ME2_MISS] target=0x%llx caller=0x%llx grsp=0x%llx grbp=0x%llx stack=",
+            (unsigned long long)rip, (unsigned long long)caller,
+            (unsigned long long)grsp, (unsigned long long)grbp);
+    for (unsigned i = 0; i < 12u && grsp && grsp <= LIFT_GUEST_SIZE - 8u * (i + 1u); ++i) {
+        uint64_t val = 0;
+        memcpy(&val, guest + grsp + 8u * i, sizeof val);
+        fprintf(stderr, "%s0x%llx", i ? "," : "", (unsigned long long)val);
+    }
+    fputc('\n', stderr);
+    fflush(stderr);
+    __builtin_trap();
 }
+
 #endif
 
 /* GOT/slot patching, same policy as pd3_entry.c patch_imports(). */
 int lift_patch_imports(void) {
     recomp_imm_ic_init();
     lift_fast_init();
+#ifdef LIFT_PROFILE_ME2
+    unsigned preserved = 0;
+    uint64_t preserved_slot = 0, preserved_target = 0;
+#endif
     for (unsigned i = 0; i < import_slots_len; i++) {
         if (import_slots[i].type != 7) continue;
         uint64_t v = import_slots[i].vaddr;
         if (v + 8 > LIFT_GUEST_SIZE) continue;
         uint64_t ident = me1_identity_for(v);
+#ifdef LIFT_PROFILE_ME2
+        uint64_t existing = *(uint64_t *)(void *)(guest + v);
+        /* Pre-resolved PRX imports point directly into the lifted module.
+         * Keep those targets intact: replacing them with their import
+         * identity can make a call resolve back to its own PLT slot. */
+        int in_lifted_prx =
+            (existing >= UINT64_C(0x2770000) && existing < UINT64_C(0x28fe000)) ||
+            (existing >= UINT64_C(0x2900000) && existing < UINT64_C(0x2a21000));
+        if (existing != 0 && existing != ident && in_lifted_prx) {
+            if (preserved == 0) {
+                preserved_slot = v;
+                preserved_target = existing;
+            }
+            ++preserved;
+            continue;
+        }
+#endif
         *(uint64_t *)(void *)(guest + v) = ident ? ident : (uint64_t)(uintptr_t)import_slots[i].fn;
     }
     int rc = me1_apply_function_imports(guest, LIFT_GUEST_SIZE);
     for (unsigned i = 0; i < me1_object_slot_count; i++) {
+#ifdef LIFT_PROFILE_ME2
+        /* These relocations are already resolved to the real object exports
+         * inside the lifted image. Preserve those addresses; a synthetic
+         * 64-byte object cell hides the actual libc state from startup. */
+        uint64_t target = *(uint64_t *)(void *)(guest + me1_object_slots[i].vaddr);
+        if (target == 0 || target >= LIFT_EXPECTED_IMAGE_SIZE) {
+            fprintf(stderr, "[ME2_OBJECT_MISS] name=%s slot=0x%llx target=0x%llx\n",
+                    me1_object_slots[i].name,
+                    (unsigned long long)me1_object_slots[i].vaddr,
+                    (unsigned long long)target);
+            fflush(stderr);
+            __builtin_trap();
+        }
+        fprintf(stderr, "[ME2_OBJECT_BIND] name=%s slot=0x%llx target=0x%llx\n",
+                me1_object_slots[i].name,
+                (unsigned long long)me1_object_slots[i].vaddr,
+                (unsigned long long)target);
+#else
         uint64_t cell = LIFT_DATA_CELLS_OFF + (uint64_t)i * 64u;
         memset(guest + cell, 0, 64);
         *(uint64_t *)(void *)(guest + me1_object_slots[i].vaddr) = cell;
         if (strcmp(me1_object_slots[i].name, "__stack_chk_guard") == 0)
             *(uint64_t *)(void *)(guest + cell) = 0x5A5A5A5Aull;
+#endif
     }
+#ifdef LIFT_PROFILE_ME2
+    fprintf(stderr, "ME2_IMPORT_PRESERVED count=%u sample=0x%llx->0x%llx\n",
+            preserved, (unsigned long long)preserved_slot,
+            (unsigned long long)preserved_target);
+    fprintf(stderr, "ME2_IMPORT_POST slot=0x2556ab0 value=0x%llx\n",
+            (unsigned long long)*(uint64_t *)(void *)(guest + UINT64_C(0x2556ab0)));
+#endif
 #ifdef ME1_TRAMP_BENCH
     if (!rc) lift_tramp_bench();
 #endif

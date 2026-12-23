@@ -45,7 +45,7 @@ _Static_assert(THREAD_MAX + 1 == LIFT_HLE_OBSERVER_SLOTS, "observer slot coverag
 #define GUEST_STACK_SIZE 0x100000u
 #define GUEST_STACK_BASE 0x06000000u
 #ifdef LIFT_PROFILE_ME2
-#define TLS_BLOCK 0x800u /* ME2 module 3 TLS extends through 0x660. */
+#define TLS_BLOCK 0x1000u /* ME2 static TLS extends 0x960 bytes below FS. */
 #else
 #define TLS_BLOCK 0x200u
 #endif
@@ -547,6 +547,17 @@ static int me1_thread_create_partial(uint64_t fn, uint64_t arg)
 int me1_thread_create(uint64_t fn, uint64_t arg)
 #endif
 {
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[128];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_CREATE_ENTER fn=0x%llx arg=0x%llx",
+            (unsigned long long)fn, (unsigned long long)arg);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
 #if defined(LIFT_SAFE_PARTIAL_MODE) && LIFT_SAFE_PARTIAL_MODE
  if(lift_partial_stopped())lift_partial_park();
 #endif
@@ -557,17 +568,18 @@ int me1_thread_create(uint64_t fn, uint64_t arg)
         LiftGuestThread *t = &g_threads[i];
         if (t->state != TH_FREE) continue;
         uint64_t gsp = GUEST_STACK_BASE + (uint64_t)i * GUEST_STACK_SIZE + GUEST_STACK_SIZE - 0x200;
-        uint64_t tls = g_tls_base + (uint64_t)(i + 1) * TLS_BLOCK;
-        if(gsp+0x1000>LIFT_GUEST_SIZE || tls+TLS_BLOCK>LIFT_GUEST_SIZE){lift_mutex_unlock(&thread_lock);return -1;}
-        memset(guest + tls, 0, TLS_BLOCK);
+        uint64_t tls_delta = (uint64_t)(i + 1) * TLS_BLOCK;
+        if(gsp+0x1000>LIFT_GUEST_SIZE || g_tls_base < tls_delta ||
+           (g_tls_base - tls_delta) < TLS_BLOCK){lift_mutex_unlock(&thread_lock);return -1;}
+        uint64_t tls = g_tls_base - tls_delta;
+        memset(guest + tls - TLS_BLOCK, 0, TLS_BLOCK);
 #ifdef LIFT_PROFILE_ME2
-        /* ME2 has three TLS modules whose initialized images belong in each
-         * guest thread's TLS block, matching the main-thread arena setup. */
+        /* Module TLS is addressed below each thread's FS pointer. */
         for (size_t module = 0; module < lift_tls_module_count; ++module) {
             const LiftTlsModule *m = &lift_tls_modules[module];
             if (m->init_size && m->image_offset + m->init_size <= LIFT_GUEST_SIZE &&
-                m->tls_offset + m->init_size <= TLS_BLOCK)
-                memcpy(guest + tls + m->tls_offset, guest + m->image_offset,
+                m->tls_offset >= m->init_size && m->tls_offset + m->total_size <= TLS_BLOCK)
+                memcpy(guest + tls - m->tls_offset, guest + m->image_offset,
                        (size_t)m->init_size);
         }
 #endif
@@ -934,6 +946,16 @@ static int me1_thread_launch_partial(int idx)
 int me1_thread_launch(int idx)
 #endif
 {
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[128];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_LAUNCH_ENTER slot=%d native_enabled=%d", idx, native_enabled);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
 #if defined(LIFT_SAFE_PARTIAL_MODE) && LIFT_SAFE_PARTIAL_MODE
  if(lift_partial_stopped())lift_partial_park();
 #endif
@@ -968,6 +990,17 @@ int me1_thread_launch(int idx)
  s32 prio=0x2c;
 #endif
  Result rc=pref<0?1:threadCreate(&t->os_thread,native_entry_body,t,NULL,NATIVE_STACK_SIZE,prio,pref);
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[160];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_CREATE slot=%d rc=0x%x core=%d fn=0x%llx",
+            idx, (unsigned)rc, pref, (unsigned long long)t->guest_fn);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
  int created=!rc;
  if(!rc)rc=svcSetThreadCoreMask(t->os_thread.handle,pref,guest_mask);
  if(!rc)__atomic_store_n(&g_thread_os_handles[idx],(uint32_t)t->os_thread.handle,__ATOMIC_RELEASE);

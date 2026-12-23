@@ -24,6 +24,9 @@
 #include <unistd.h>
 
 extern int lift_log_fd(void);
+#ifdef LIFT_PROFILE_ME2
+extern void lift_me2_svc_exit_process(const char *kind) __attribute__((noreturn));
+#endif
 
 /* Leave ample room for the formatter and the libnx exception entry itself. */
 alignas(16) u8 __nx_exception_stack[0x20000];
@@ -365,6 +368,12 @@ void lift_crash_write_raw_event(const char *tag, const char *detail, uint64_t pc
     int em_fd = lift_session_emergency_fd();
     write_all_fsync(em_fd, buf, pos);
     svcOutputDebugString(buf, pos);
+#ifdef LIFT_PROFILE_ME2
+    {
+        int mfd = open("sdmc:/me2/me2-crash.log", O_WRONLY | O_CREAT | O_APPEND, 0666);
+        if (mfd >= 0) { write_all_fsync(mfd, buf, pos); close(mfd); }
+    }
+#endif
 
     char path[512];
     resolve_crash_report_path(path, sizeof path);
@@ -405,12 +414,100 @@ static const char *desc_name(u32 d) {
     }
 }
 
+#ifdef LIFT_PROFILE_ME2
+static FsFileSystem me2_exc_fs;
+static FsFile me2_exc_file;
+static int me2_exc_ready;
+static s64 me2_exc_off;
+static u64 me2_exc_text_base;
+
+static void me2_exc_preopen(void) {
+    if (me2_exc_ready) return;
+    MemoryInfo mi;
+    u32 pi = 0;
+    if (R_SUCCEEDED(svcQueryMemory(&mi, &pi, (u64)(uintptr_t)&me2_exc_preopen)))
+        me2_exc_text_base = mi.addr;
+    if (R_FAILED(fsOpenSdCardFileSystem(&me2_exc_fs))) return;
+    (void)fsFsCreateFile(&me2_exc_fs, "/me2/me2-exc.txt", 0, 0);
+    if (R_SUCCEEDED(fsFsOpenFile(&me2_exc_fs, "/me2/me2-exc.txt", FsOpenMode_Write | FsOpenMode_Append, &me2_exc_file))) {
+        s64 sz = 0;
+        if (R_SUCCEEDED(fsFileGetSize(&me2_exc_file, &sz))) me2_exc_off = sz;
+        me2_exc_ready = 1;
+    }
+}
+
+void me2_exc_write_raw(const char *s, size_t n) {
+    if (!me2_exc_ready || !s || !n) return;
+    s64 off = __atomic_fetch_add(&me2_exc_off, (s64)n, __ATOMIC_RELAXED);
+    (void)fsFileWrite(&me2_exc_file, off, s, n, FsWriteOption_Flush);
+    (void)fsFileFlush(&me2_exc_file);
+}
+
+void me2_probe_7dbfa0_c(uint64_t id, uint64_t r12, uint64_t grsp, uint64_t gbase, uint64_t hlr) {
+    extern volatile unsigned me2_post_wwise;
+    if (!__atomic_load_n(&me2_post_wwise, __ATOMIC_ACQUIRE)) return;
+    static unsigned fired[4];
+    if (id >= 4u) return;
+    if (__atomic_exchange_n(&fired[id], 1u, __ATOMIC_ACQ_REL)) return;
+    uint64_t g_ret = (gbase && grsp && grsp <= 0xE0000000ull - 8u) ? *(const uint64_t *)(uintptr_t)(gbase + grsp) : 0;
+    uint64_t hlr_off = (me2_exc_text_base && hlr >= me2_exc_text_base) ? (hlr - me2_exc_text_base) : hlr;
+    char pbuf[192];
+    size_t pp = 0;
+    pp = raw_put_s(pbuf, pp, sizeof pbuf, "PROBE_7DBFA0 id=");
+    pp = raw_put_hex(pbuf, pp, sizeof pbuf, id);
+    pp = raw_put_s(pbuf, pp, sizeof pbuf, " x12=");
+    pp = raw_put_hex(pbuf, pp, sizeof pbuf, r12);
+    pp = raw_put_s(pbuf, pp, sizeof pbuf, " grsp=");
+    pp = raw_put_hex(pbuf, pp, sizeof pbuf, grsp);
+    pp = raw_put_s(pbuf, pp, sizeof pbuf, " g_ret=");
+    pp = raw_put_hex(pbuf, pp, sizeof pbuf, g_ret);
+    pp = raw_put_s(pbuf, pp, sizeof pbuf, " hlr_off=");
+    pp = raw_put_hex(pbuf, pp, sizeof pbuf, hlr_off);
+    if (pp < sizeof pbuf) pbuf[pp++] = '\n';
+    me2_exc_write_raw(pbuf, pp);
+}
+#endif
+
 __attribute__((used,noinline)) void __libnx_exception_handler(ThreadExceptionDump *ctx) {
+#ifdef LIFT_PROFILE_ME2
+    if (me2_exc_ready) {
+        char ebuf[320];
+        size_t ep = 0;
+        u64 pc = ctx ? ctx->pc.x : 0;
+        u64 lr = ctx ? ctx->lr.x : 0;
+        u64 far = ctx ? ctx->far.x : 0;
+        u64 sp = ctx ? ctx->sp.x : 0;
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, "ME2_EXC desc=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, ctx ? ctx->error_desc : 0);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " pc=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, pc);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " pc_off=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, (me2_exc_text_base && pc >= me2_exc_text_base) ? (pc - me2_exc_text_base) : 0);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " lr=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, lr);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " lr_off=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, (me2_exc_text_base && lr >= me2_exc_text_base) ? (lr - me2_exc_text_base) : 0);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " far=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, far);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " esr=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, ctx ? ctx->esr : 0);
+        ep = raw_put_s(ebuf, ep, sizeof ebuf, " sp=");
+        ep = raw_put_hex(ebuf, ep, sizeof ebuf, sp);
+        if (ep < sizeof ebuf) ebuf[ep++] = '\n';
+        s64 off = __atomic_fetch_add(&me2_exc_off, (s64)ep, __ATOMIC_RELAXED);
+        (void)fsFileWrite(&me2_exc_file, off, ebuf, ep, FsWriteOption_Flush);
+        (void)fsFileFlush(&me2_exc_file);
+    }
+#endif
     if (__atomic_exchange_n(&g_in_handler, 1, __ATOMIC_ACQ_REL)) {   /* re-entry: a fault inside the handler */
         lift_terminal_fault(ctx->pc.x,ctx->lr.x,ctx->far.x,ctx->esr);
         svcSleepThread(3000000000ll);
         lift_tanda_fatal_exit_ex("CRASH", "cpu_exception_reentry", 1);
+#ifdef LIFT_PROFILE_ME2
+        lift_me2_svc_exit_process("svcExitProcess:exception_reentry");
+#else
         svcExitProcess();
+#endif
         for (;;) {}
     }
     lift_terminal_fault(ctx->pc.x,ctx->lr.x,ctx->far.x,ctx->esr);
@@ -436,7 +533,7 @@ __attribute__((used,noinline)) void __libnx_exception_handler(ThreadExceptionDum
 
     MemoryInfo mi; u32 pi;
     g_text_base = g_text_end = 0;
-    if (R_SUCCEEDED(svcQueryMemory(&mi, &pi, (u64)(uintptr_t)&__libnx_exception_handler))) {
+    if (R_SUCCEEDED(svcQueryMemory(&mi, &pi, (u64)(uintptr_t)&me2_exc_preopen))) {
         g_text_base = mi.addr;
         g_text_end = mi.addr + mi.size;
     }
@@ -460,10 +557,27 @@ __attribute__((used,noinline)) void __libnx_exception_handler(ThreadExceptionDum
     g_len = 0;
     put_s("cpu_exception desc="); put_hex(g_dump.error_desc);
     put_s(" pc="); put_elf(g_dump.pc.x);
+    put_s(" lr="); put_elf(g_dump.lr.x);
+    put_s(" far="); put_hex(g_dump.far.x);
     put_s(" esr="); put_hex(g_dump.esr);
     g_line[g_len] = '\0';
+#ifdef LIFT_PROFILE_ME2
+    {
+        int cfd = open("sdmc:/me2/me2-crash.log", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (cfd >= 0) {
+            (void)write(cfd, g_line, g_len);
+            (void)write(cfd, "\n", 1);
+            fsync(cfd);
+            close(cfd);
+        }
+    }
+#endif
     lift_tanda_fatal_exit_ex("CRASH", g_line, 1);
+#ifdef LIFT_PROFILE_ME2
+    lift_me2_svc_exit_process("svcExitProcess:cpu_exception");
+#else
     svcExitProcess();
+#endif
     for (;;) {}
 }
 
@@ -559,6 +673,9 @@ __attribute__((constructor)) static void lift_crash_init_signals(void) {
 void lift_crash_install_atexit(void) {
     static int installed;
     if (__atomic_exchange_n(&installed, 1, __ATOMIC_ACQ_REL)) return;
+#ifdef LIFT_PROFILE_ME2
+    me2_exc_preopen();
+#endif
     (void)on_exit(lift_crash_on_exit, NULL);
     (void)signal(SIGABRT, lift_crash_on_sigabrt);
 }

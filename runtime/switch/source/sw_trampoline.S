@@ -755,9 +755,13 @@ call_guest_prologue:
     RECOMP_STUB _recomp_spin_pause_sleep
     RECOMP_STUB _recomp_vaeskeygenassist
     RECOMP_STUB _recomp_vaeskeygenassist_impl
+#ifndef LIFT_PROFILE_ME2
     RECOMP_STUB _recomp_vpcmpe_stri
+#endif
     RECOMP_STUB _recomp_vpcmpe_stri_impl
+#ifndef LIFT_PROFILE_ME2
     RECOMP_STUB _recomp_vpcmpistri
+#endif
     RECOMP_STUB _recomp_vpcmpistri_impl
     RECOMP_STUB _recomp_x87_fcos
     RECOMP_STUB _recomp_x87_fcos_impl

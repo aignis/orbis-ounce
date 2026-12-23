@@ -276,6 +276,19 @@ int lift_vc_bridge_capture_submit(const char *name,const uint64_t *a,const uint8
     uint64_t count=work?a[4]:a[5], da=work?a[3]:a[4], ds=work?a[2]:a[3], ca=work?a[10]:a[2], cs=work?a[11]:a[10];
     stage_clear();
     if (!guest || count>CAPTURE_MAX_PAIRS || capture_pairs(guest,guest_size,da,ds,ca,cs,(uint32_t)count)) {
+#ifdef LIFT_PROFILE_ME2
+        {
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            static unsigned me2_vc_inv;
+            unsigned iv = __atomic_add_fetch(&me2_vc_inv, 1u, __ATOMIC_RELAXED);
+            if (iv <= 20u && me2_rlog_line) {
+                char vbuf[256];
+                snprintf(vbuf, sizeof vbuf, "ME2_VC_BRIDGE INVALID n=%u name=%s count=%llu da=0x%llx ds=0x%llx ca=0x%llx cs=0x%llx",
+                         iv, name, (unsigned long long)count, (unsigned long long)da, (unsigned long long)ds, (unsigned long long)ca, (unsigned long long)cs);
+                me2_rlog_line(vbuf);
+            }
+        }
+#endif
         stage_clear(); UNLOCK(); fprintf(stderr,"LIFT_VC_CAPTURE_INVALID count=%llu\n",(unsigned long long)count); return -1;
     }
 #if ME1_FASE0_DIAG
@@ -313,6 +326,26 @@ int lift_vc_bridge_capture_submit(const char *name,const uint64_t *a,const uint8
     if (lift_c2_set_t21_wait) lift_c2_set_t21_wait(5u);
 #endif
     int result=lift_vc_submit_gfx_capture(stage.d,stage.nd,stage.c,stage.nc,bridge_capture_words,free,&stage.bytes);
+#ifdef LIFT_PROFILE_ME2
+    {
+        extern void me2_rlog_line(const char *s) __attribute__((weak));
+        static unsigned me2_vc_ok;
+        unsigned okc = __atomic_add_fetch(&me2_vc_ok, 1u, __ATOMIC_RELAXED);
+        if (okc <= 20u && me2_rlog_line) {
+            uint64_t a0 = stage.nd > 0 ? stage.d[0].guest_addr : 0;
+            uint32_t dw0 = stage.nd > 0 ? stage.d[0].dwords : 0;
+            const uint32_t *w = (stage.nd > 0 && stage.d[0].words) ? stage.d[0].words : NULL;
+            uint32_t w0 = (w && dw0 >= 1) ? w[0] : 0;
+            uint32_t w1 = (w && dw0 >= 2) ? w[1] : 0;
+            uint32_t w2 = (w && dw0 >= 3) ? w[2] : 0;
+            uint32_t w3 = (w && dw0 >= 4) ? w[3] : 0;
+            char vbuf[256];
+            snprintf(vbuf, sizeof vbuf, "ME2_VC_BRIDGE n=%u name=%s count=%llu nd=%u nc=%u dcb0=0x%llx dw=%u w=[%08x,%08x,%08x,%08x] rc=%d",
+                     okc, name, (unsigned long long)count, stage.nd, stage.nc, (unsigned long long)a0, dw0, w0, w1, w2, w3, result);
+            me2_rlog_line(vbuf);
+        }
+    }
+#endif
 #if defined(LIFT_EARLYFLIP_C2) && LIFT_EARLYFLIP_C2
     if (lift_c2_set_t21_wait) lift_c2_set_t21_wait(0u);
 #endif

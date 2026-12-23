@@ -86,6 +86,12 @@ static void wd_put_hex(LiftWdBuf *b, uint64_t v) {
 }
 
 static int wd_open_log(void) {
+#ifdef LIFT_PROFILE_ME2
+    {
+        int mfd = open("sdmc:/me2/me2-stall.log", O_WRONLY | O_CREAT | O_APPEND, 0644);
+        if (mfd >= 0) return mfd;
+    }
+#endif
     char path[512];
     if (lift_session_path(path, sizeof path, "watchdog-threads.log")) {
         int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0644);

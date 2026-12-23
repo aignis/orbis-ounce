@@ -195,9 +195,77 @@ extern void _fn_0x2900780(void);
 #endif
 extern int lift_patch_imports(void);
 extern uint64_t call_guest_prologue(void *fn, uint64_t base, uint64_t sp, uint64_t fs, uint64_t rdi, uint64_t rsi);
+#ifdef LIFT_PROFILE_ME2
+extern void *recomp_lookup_guest(uint64_t rip);
+#endif
 extern _Thread_local unsigned lift_hle_calls;
 extern unsigned lift_thread_switches;
 extern _Thread_local const char *lift_last_shim;
+extern _Thread_local uint64_t lift_last_site;
+
+#ifdef LIFT_PROFILE_ME2
+static Mutex me2_rlog_mtx;
+void me2_rlog_line(const char *s) {
+    if (!s) return;
+    mutexLock(&me2_rlog_mtx);
+    int fd = open("sdmc:/me2/me2-render.log", O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (fd >= 0) {
+        size_t n = strlen(s);
+        if (n) (void)write(fd, s, n);
+        (void)write(fd, "\n", 1);
+        fsync(fd);
+        close(fd);
+    }
+    mutexUnlock(&me2_rlog_mtx);
+}
+
+static __attribute__((noinline)) void me2_exit_report(const char *kind, int code,
+                                                       uintptr_t lr) {
+    uintptr_t fp = (uintptr_t)__builtin_frame_address(1);
+    uintptr_t fp_lr = fp ? *(const uintptr_t *)(fp - sizeof(uintptr_t)) : 0;
+    char buf[384];
+    snprintf(buf, sizeof buf,
+             "[ME2_EXIT] kind=%s code=%d lr=0x%llx fp_lr=0x%llx last_site=0x%llx last_shim=%s",
+             kind ? kind : "unknown", code, (unsigned long long)lr,
+             (unsigned long long)fp_lr, (unsigned long long)lift_last_site,
+             lift_last_shim ? lift_last_shim : "-");
+    fprintf(stderr, "%s\n", buf);
+    fflush(stderr);
+    me2_rlog_line(buf);
+}
+
+/* Catch libc termination calls from guest HLE callbacks and runtime paths. */
+__attribute__((noreturn)) void _exit(int code) {
+    me2_exit_report("_exit", code, (uintptr_t)__builtin_return_address(0));
+    svcExitProcess();
+}
+
+__attribute__((noreturn)) void exit(int code) {
+    me2_exit_report("exit", code, (uintptr_t)__builtin_return_address(0));
+    svcExitProcess();
+}
+
+__attribute__((noreturn)) void abort(void) {
+    me2_exit_report("abort", 134, (uintptr_t)__builtin_return_address(0));
+    svcExitProcess();
+}
+
+__attribute__((noreturn)) void lift_me2_svc_exit_process(const char *kind) {
+    me2_exit_report(kind, 0, (uintptr_t)__builtin_return_address(0));
+    svcExitProcess();
+    for (;;) {}
+}
+
+extern void __real_svcExitProcess(void) __attribute__((noreturn));
+__attribute__((noreturn, noinline)) void __wrap_svcExitProcess(void) {
+    static volatile int in_wrap = 0;
+    if (!__atomic_exchange_n(&in_wrap, 1, __ATOMIC_ACQ_REL)) {
+        me2_exit_report("__wrap_svcExitProcess", 0, (uintptr_t)__builtin_return_address(0));
+    }
+    __real_svcExitProcess();
+    for (;;) {}
+}
+#endif
 extern void lift_log_early(const char *s);
 extern int lift_early_mark(const char *tag);
 extern void lift_log_open_sd(const char *path);
@@ -523,7 +591,11 @@ static void tanda_watchdog_thread(void *arg) {
     if (lift_tanda_is_return_active && lift_tanda_is_return_active() && lift_tanda_fatal_exit) {
         lift_tanda_fatal_exit("CUELGUE", "shutdown_timeout_60s");
     }
+#ifdef LIFT_PROFILE_ME2
+    lift_me2_svc_exit_process("svcExitProcess:shutdown_timeout");
+#else
     svcExitProcess();
+#endif
 }
 
 static void tanda_stall_watchdog_thread(void *arg) {
@@ -544,6 +616,58 @@ static void tanda_stall_watchdog_thread(void *arg) {
         uint64_t flips = lift_render_flips ? lift_render_flips() : 0;
         uint64_t admitted = lift_async_present_admitted ? lift_async_present_admitted() : 0;
         uint64_t now_ms = armTicksToNs(armGetSystemTick()) / 1000000ull;
+#ifdef LIFT_PROFILE_ME2
+        {
+            static int me2_dumped_10s;
+            static int me2_dumped_20s;
+            uint64_t age = (now_ms >= boot_ms) ? (now_ms - boot_ms) : 0;
+            if ((!me2_dumped_10s && age >= 10000ull) || (!me2_dumped_20s && age >= 20000ull)) {
+                if (!me2_dumped_10s && age >= 10000ull) me2_dumped_10s = 1;
+                else me2_dumped_20s = 1;
+                extern size_t lift_threads_snapshot_os_handles(uint32_t *main_handle, uint32_t *slot_handles, size_t cap) __attribute__((weak));
+                if (lift_threads_snapshot_os_handles && flips <= 1u) {
+                    uint32_t main_h = 0, slots[64];
+                    memset(slots, 0, sizeof slots);
+                    size_t n = lift_threads_snapshot_os_handles(&main_h, slots, 64);
+                    MemoryInfo mi; u32 pi;
+                    u64 tbase = 0, tend = 0;
+                    if (R_SUCCEEDED(svcQueryMemory(&mi, &pi, (u64)(uintptr_t)&me2_rlog_line))) {
+                        tbase = mi.addr; tend = mi.addr + mi.size;
+                    }
+                    int sfd = open("sdmc:/me2/me2-stall.log", O_WRONLY | O_CREAT | O_APPEND, 0666);
+                    if (sfd >= 0) {
+                        char buf[256];
+                        int m = snprintf(buf, sizeof buf, "ME2_STALL t_ms=%llu flips=%llu admitted=%llu text=0x%llx-0x%llx main_h=0x%x slots=%zu\n",
+                                         (unsigned long long)age, (unsigned long long)flips, (unsigned long long)admitted,
+                                         (unsigned long long)tbase, (unsigned long long)tend, (unsigned)main_h, n);
+                        if (m > 0) (void)write(sfd, buf, (size_t)m);
+                        for (int k = -1; k < (int)n && k < 64; k++) {
+                            uint32_t h = (k < 0) ? main_h : slots[k];
+                            if (!h) continue;
+                            ThreadContext ctx;
+                            memset(&ctx, 0, sizeof ctx);
+                            Result r_p = svcSetThreadActivity((Handle)h, ThreadActivity_Paused);
+                            Result r_c = R_SUCCEEDED(r_p) ? svcGetThreadContext3(&ctx, (Handle)h) : r_p;
+                            if (R_SUCCEEDED(r_p)) (void)svcSetThreadActivity((Handle)h, ThreadActivity_Runnable);
+                            u64 pc = ctx.pc.x, lr = ctx.lr;
+                            u64 pc_off = (tbase && pc >= tbase && pc < tend) ? (pc - tbase) : pc;
+                            u64 lr_off = (tbase && lr >= tbase && lr < tend) ? (lr - tbase) : lr;
+                            m = snprintf(buf, sizeof buf, "  slot=%d h=0x%x rc=0x%x pc=0x%llx(+0x%llx) lr=0x%llx(+0x%llx) x19=0x%llx x24=0x%llx x26=0x%llx\n",
+                                         k, (unsigned)h, (unsigned)r_c,
+                                         (unsigned long long)pc, (unsigned long long)pc_off,
+                                         (unsigned long long)lr, (unsigned long long)lr_off,
+                                         (unsigned long long)ctx.cpu_gprs[19].x,
+                                         (unsigned long long)ctx.cpu_gprs[24].x,
+                                         (unsigned long long)ctx.cpu_gprs[26].x);
+                            if (m > 0) (void)write(sfd, buf, (size_t)m);
+                        }
+                        fsync(sfd);
+                        close(sfd);
+                    }
+                }
+            }
+        }
+#endif
         if (!dumped_boot_90s &&
             !__atomic_load_n(&g_tanda_tramo_ms, __ATOMIC_ACQUIRE) &&
             !lift_tanda_is_scene_ready() &&
@@ -552,7 +676,11 @@ static void tanda_stall_watchdog_thread(void *arg) {
             lift_pc_sampler_dump_all_threads("boot_no_scene_ready_90s");
             tanda_log_line("CUELGUE boot_no_scene_ready_90s");
             if (lift_tanda_fatal_exit) lift_tanda_fatal_exit("CUELGUE", "boot_no_scene_ready_90s");
+#ifdef LIFT_PROFILE_ME2
+            lift_me2_svc_exit_process("svcExitProcess:boot_no_scene_ready");
+#else
             svcExitProcess();
+#endif
             return;
         }
         if (flips != last_flips || (!armed && admitted > 0)) {
@@ -573,7 +701,11 @@ static void tanda_stall_watchdog_thread(void *arg) {
             uint64_t limit_ms = (flips == 0) ? 180000ull : 60000ull;
             if (now_ms >= last_progress_ms && (now_ms - last_progress_ms) >= limit_ms) {
                 if (lift_tanda_fatal_exit) lift_tanda_fatal_exit("CUELGUE", "no_present_60s");
+#ifdef LIFT_PROFILE_ME2
+                lift_me2_svc_exit_process("svcExitProcess:no_present");
+#else
                 svcExitProcess();
+#endif
                 return;
             }
         }
@@ -643,11 +775,35 @@ static void runtime_thread(void *arg) {
     { extern int me1_native_main_start(void);
       if(me1_native_main_start()){mark("LIFT_NATIVE_MAIN_FAILED");g_entry_done=1;return;} }
 #ifdef LIFT_PROFILE_ME2
-    mark("LIFT_ME2_LIBC_INIT_BEGIN");
-    (void)call_guest_prologue((void *)&_fn_0x2900780,
-                              (uint64_t)(uintptr_t)guest,
-                              LIFT_STACK_OFF, LIFT_TLS_OFF, 0, 0);
-    mark("LIFT_ME2_LIBC_INIT_END");
+    static const uint64_t me2_libc_inits[] = {
+        0x2900780ULL, 0x2967df0ULL, 0x2964e00ULL, 0x299f3d0ULL,
+        0x299ecb0ULL, 0x299e080ULL, 0x299a5e0ULL, 0x2998450ULL,
+        0x2992b20ULL, 0x2992280ULL, 0x2990900ULL, 0x298e2b0ULL,
+        0x298dfb0ULL, 0x298db80ULL, 0x298d870ULL, 0x298cd40ULL,
+        0x298c560ULL, 0x2989230ULL, 0x2987040ULL, 0x2981b90ULL,
+        0x29813f0ULL, 0x297fad0ULL, 0x297d6f0ULL, 0x297d3f0ULL,
+        0x297cfc0ULL, 0x297ccb0ULL, 0x297c1f0ULL, 0x297bf10ULL,
+        0x296c090ULL, 0x29687e0ULL, 0x2968780ULL, 0x2968720ULL,
+        0x2968040ULL, 0x2967e30ULL, 0x2964e50ULL, 0x2963e00ULL
+    };
+    fprintf(stderr, "[ME2_STAGE] libc_start\n");
+    fflush(stderr);
+    for (size_t i = 0; i < sizeof me2_libc_inits / sizeof me2_libc_inits[0]; ++i) {
+        fprintf(stderr, "[ME2_INIT] begin index=%zu target=0x%llx\n", i,
+                (unsigned long long)me2_libc_inits[i]);
+        fflush(stderr);
+        void *init_fn = recomp_lookup_guest(me2_libc_inits[i]);
+        uint64_t init_rc = call_guest_prologue(init_fn, (uint64_t)(uintptr_t)guest,
+                                               LIFT_STACK_OFF, LIFT_TLS_OFF, 0, 0);
+        fprintf(stderr, "[ME2_INIT] done index=%zu target=0x%llx rc=0x%llx\n", i,
+                (unsigned long long)me2_libc_inits[i], (unsigned long long)init_rc);
+        fflush(stderr);
+    }
+    fprintf(stderr, "[ME2_INIT] libc.prx executed=%zu total=36\n",
+            sizeof me2_libc_inits / sizeof me2_libc_inits[0]);
+    fprintf(stderr, "[ME2_STAGE] libc_done\n");
+    fprintf(stderr, "[ME2_STAGE] entry_fn_0x80\n");
+    fflush(stderr);
 #endif
     mark("LIFT_CALL_PROLOGUE_BEGIN");
     pf_switch_principal();
@@ -672,6 +828,13 @@ static void runtime_thread(void *arg) {
         if (!unwound) pf_event(PF_END,0,0);
     }
     lift_terminal_values("guest_main_return",g_entry_rax,(uintptr_t)__builtin_return_address(0),0,0);
+#ifdef LIFT_PROFILE_ME2
+    fprintf(stderr, "[ME2_STAGE] main_returned rc=0x%llx host_ra=0x%llx guest_sp=0x%llx\n",
+            (unsigned long long)g_entry_rax,
+            (unsigned long long)(uintptr_t)__builtin_return_address(0),
+            (unsigned long long)LIFT_STACK_OFF);
+    fflush(stderr);
+#endif
     __atomic_store_n(&g_entry_done, 1, __ATOMIC_RELEASE);
 #endif
 }
@@ -1711,5 +1874,9 @@ static void lift_exit_tanda_finish(int join_watchdog) {
 }
 
 static void lift_exit_svc_process(void) {
+#ifdef LIFT_PROFILE_ME2
+    lift_me2_svc_exit_process("svcExitProcess:lift_exit_shutdown");
+#else
     svcExitProcess();
+#endif
 }

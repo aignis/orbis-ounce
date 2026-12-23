@@ -7,6 +7,7 @@
 #include "t272_stage_diag.h"
 #ifdef __SWITCH__
 extern "C" void t33_submit(uint64_t,unsigned);
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 extern "C" void t33_fatal(const char*,int32_t);
 #endif
 #include "t8_frame_profile.h"
@@ -1138,7 +1139,19 @@ void Scheduler::SubmitExecution(SubmitInfo& info) {
         T8::Profile::CpScope timer{T8::Profile::cp_submit_ns};
         T8_CP_PROF_SCOPE(Scheduler_VulkanQueueSubmit);
         G3(GPU_SUBMIT, reinterpret_cast<uintptr_t>(this), signal_value, lift_g3_cp_ticket, 0, 0);
+        static unsigned me2_sub_cnt = 0;
+        const unsigned me2_sub_id = ++me2_sub_cnt;
+        if (me2_sub_id <= 20 && me2_rlog_line) {
+            char mb[80];
+            std::snprintf(mb, sizeof mb, "ME2_SUB #%u before_submit", me2_sub_id);
+            me2_rlog_line(mb);
+        }
         submit_result = instance.GetGraphicsQueue().submit(submit_info, info.fence);
+        if (me2_sub_id <= 20 && me2_rlog_line) {
+            char mb[80];
+            std::snprintf(mb, sizeof mb, "ME2_SUB #%u after_submit rc=%d", me2_sub_id, (int)submit_result);
+            me2_rlog_line(mb);
+        }
         G3(GPU_RETURN, reinterpret_cast<uintptr_t>(this), signal_value, submit_result == vk::Result::eSuccess, 0, 0);
     }
 #if ME1_FASE0_DIAG

@@ -49,7 +49,17 @@ _Static_assert(THREAD_MAX + 1 == LIFT_HLE_OBSERVER_SLOTS, "observer slot coverag
 #endif
 #define GUEST_STACK_SIZE 0x100000u
 #define GUEST_STACK_BASE 0x06000000u
+#ifdef LIFT_PROFILE_ME2
+#define TLS_BLOCK 0x1000u
+typedef struct {
+    uint32_t module_id;
+    uint64_t image_offset, init_size, total_size, alignment, tls_offset;
+} LiftTlsModule;
+extern const LiftTlsModule lift_tls_modules[];
+extern const size_t lift_tls_module_count;
+#else
 #define TLS_BLOCK 0x200u
+#endif
 enum { TH_FREE, TH_RUNNABLE, TH_RUNNING, TH_DONE };
 
 typedef struct { uint64_t gpr[12], sp, nzcv, vec[64], fpcr, fpsr; } ThreadCtx;
@@ -481,6 +491,13 @@ void me1_threads_init(uint64_t tls_base) {
     for (int slot = -1; slot < THREAD_MAX; ++slot) lift_hle_observer_reset(slot);
 #endif
     g_tls_base=tls_base; __atomic_store_n(&g_started,1,__ATOMIC_RELEASE); __atomic_store_n(&g_current_idx,-1,__ATOMIC_RELEASE); g_main_state=TH_RUNNING; __atomic_store_n(&g_thread_events,0,__ATOMIC_RELAXED);
+#ifdef LIFT_PROFILE_ME2
+    /* PS4Recomp lifted helpers (e.g. _recomp_vpcmpistri) read FS:[0x70] as the
+     * host LiftGuestContext* pointer for the current thread. */
+    if (guest && g_tls_base) {
+        *(uint64_t *)(void *)(guest + g_tls_base + 0x70) = (uint64_t)(uintptr_t)&g_main_cpu;
+    }
+#endif
     {
         const char *q = getenv("ME1_YIELD_QUOTA");
         if (q && *q) lift_yield_quota = (unsigned)strtoul(q, NULL, 0);
@@ -564,6 +581,17 @@ static int me1_thread_create_partial(uint64_t fn, uint64_t arg)
 int me1_thread_create(uint64_t fn, uint64_t arg)
 #endif
 {
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[128];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_CREATE_ENTER fn=0x%llx arg=0x%llx",
+            (unsigned long long)fn, (unsigned long long)arg);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
 #if defined(LIFT_SAFE_PARTIAL_MODE) && LIFT_SAFE_PARTIAL_MODE
  if(lift_partial_stopped())lift_partial_park();
 #endif
@@ -574,11 +602,31 @@ int me1_thread_create(uint64_t fn, uint64_t arg)
         LiftGuestThread *t = &g_threads[i];
         if (t->state != TH_FREE) continue;
         uint64_t gsp = GUEST_STACK_BASE + (uint64_t)i * GUEST_STACK_SIZE + GUEST_STACK_SIZE - 0x200;
-        uint64_t tls = g_tls_base + (uint64_t)(i + 1) * TLS_BLOCK;
+        uint64_t tls;
+#ifdef LIFT_PROFILE_ME2
+        uint64_t tls_delta = (uint64_t)(i + 1) * TLS_BLOCK;
+        if (gsp + 0x1000 > LIFT_GUEST_SIZE || g_tls_base < tls_delta ||
+            g_tls_base - tls_delta < TLS_BLOCK) { lift_mutex_unlock(&thread_lock); return -1; }
+        tls = g_tls_base - tls_delta;
+        memset(guest + tls - TLS_BLOCK, 0, TLS_BLOCK);
+        for (size_t module = 0; module < lift_tls_module_count; ++module) {
+            const LiftTlsModule *m = &lift_tls_modules[module];
+            if (m->init_size && m->image_offset + m->init_size <= LIFT_GUEST_SIZE &&
+                m->tls_offset >= m->init_size && m->tls_offset + m->total_size <= TLS_BLOCK)
+                memcpy(guest + tls - m->tls_offset, guest + m->image_offset,
+                       (size_t)m->init_size);
+        }
+#else
+        tls = g_tls_base + (uint64_t)(i + 1) * TLS_BLOCK;
         if(gsp+0x1000>LIFT_GUEST_SIZE || tls+0x400>LIFT_GUEST_SIZE){lift_mutex_unlock(&thread_lock);return -1;}
         memset(guest + tls, 0, TLS_BLOCK);
+#endif
         *(uint64_t *)(void *)(guest + tls) = tls;             /* FS:[0] TCB self pointer */
+#ifdef LIFT_PROFILE_ME2
+        *(uint64_t *)(void *)(guest + tls + 0x70) = (uint64_t)(uintptr_t)&t->cpu;
+#else
         *(uint64_t *)(void *)(guest + tls + 0x70) = tls;
+#endif
         memset(&t->ctx, 0, sizeof t->ctx);
         /* Previous owner has retired before TH_FREE. Clear the entire row
          * before state_set(TH_RUNNABLE)'s release / thread_lock publication.
@@ -952,6 +1000,16 @@ static int me1_thread_launch_partial(int idx)
 int me1_thread_launch(int idx)
 #endif
 {
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[128];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_LAUNCH_ENTER slot=%d native_enabled=%d", idx, native_enabled);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
 #if defined(LIFT_SAFE_PARTIAL_MODE) && LIFT_SAFE_PARTIAL_MODE
  if(lift_partial_stopped())lift_partial_park();
 #endif
@@ -987,9 +1045,31 @@ int me1_thread_launch(int idx)
 #endif
  Result rc=pref<0?1:threadCreate(&t->os_thread,native_entry_body,t,NULL,NATIVE_STACK_SIZE,prio,pref);
  int created=!rc;
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[192];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_CREATE slot=%d rc=0x%x core=%d mask=0x%llx fn=0x%llx",
+            idx, (unsigned)rc, pref, (unsigned long long)guest_mask, (unsigned long long)t->guest_fn);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
  if(!rc)rc=svcSetThreadCoreMask(t->os_thread.handle,pref,guest_mask);
  if(!rc)__atomic_store_n(&g_thread_os_handles[idx],(uint32_t)t->os_thread.handle,__ATOMIC_RELEASE);
  if(!rc){lift_frame_lifetime(0,idx,t->generation,(uint32_t)t->os_thread.handle);rc=threadStart(&t->os_thread);}
+#ifdef LIFT_PROFILE_ME2
+ {
+  extern void me2_rlog_line(const char *s) __attribute__((weak));
+  if (me2_rlog_line) {
+   char tbuf[160];
+   snprintf(tbuf, sizeof tbuf, "ME2_THREAD_STARTED slot=%d rc=0x%x created=%d",
+            idx, (unsigned)rc, created);
+   me2_rlog_line(tbuf);
+  }
+ }
+#endif
  if(rc && created){lift_frame_lifetime(2,idx,t->generation,(uint32_t)t->os_thread.handle);__atomic_store_n(&g_thread_os_handles[idx],0u,__ATOMIC_RELEASE);threadClose(&t->os_thread);}
  fprintf(stderr,"LIFT_NATIVE_LAUNCH slot=%d generation=%llu core=%d mask=0x%llx rc=0x%x created=%d\n",idx,(unsigned long long)t->generation,pref,(unsigned long long)guest_mask,rc,created);
 #else

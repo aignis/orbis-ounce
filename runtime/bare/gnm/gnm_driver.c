@@ -44,14 +44,22 @@ static LiftMutex gnm_lock=LIFT_NAMED_MUTEX_INITIALIZER(LIFT_LOCK_GNM,"gnm_driver
 static void gnm_enter(void){lift_mutex_lock(&gnm_lock);}
 static void gnm_leave(void){lift_mutex_unlock(&gnm_lock);}
 
+#ifdef LIFT_PROFILE_ME2
+extern uint8_t *guest;
+#else
 extern uint8_t guest[];
+#endif
 void me1_log(const char *s, uint64_t v);
 void me1_equeue_signal_flip(int32_t handle, uint64_t flip_arg);
 void me1_puts(const char *s);
 static int seq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 
 #ifndef GNM_GUEST_SIZE
+#ifdef LIFT_PROFILE_ME2
+#define GNM_GUEST_SIZE (3584ull * 1024ull * 1024ull)
+#else
 #define GNM_GUEST_SIZE 0x80000000ull
+#endif
 #endif
 
 enum {
@@ -225,10 +233,15 @@ static void live_flush(void) {
 }
 
 static int64_t sh(uint64_t op, void *blk) {
+#ifdef LIFT_PROFILE_ME2
+    (void)op; (void)blk;
+    return -1;
+#else
     register uint64_t x0 __asm__("x0") = op;
     register uint64_t x1 __asm__("x1") = (uint64_t)(uintptr_t)blk;
     __asm__ volatile("hlt #0xf000" : "+r"(x0) : "r"(x1) : "memory");
     return (int64_t)x0;
+#endif
 }
 
 /* SYS_WRITE returns the number of bytes not written (zero is success).  QEMU's
@@ -601,8 +614,13 @@ static int me1_videoout_observe_locked(const char *n, const uint64_t *a) {
          *  pitchInPixel); x86 R8/R9 are saved in a[10]/a[11], and the
          * seventh argument is [guest RSP+8]. */
         uint64_t p = a[5];
+#ifdef LIFT_PROFILE_ME2
+        uint32_t pitch = (a[7] && a[7] <= GNM_GUEST_SIZE - 12 && gok(a[7] + 8, 4))
+            ? *(uint32_t *)(void *)(guest + a[7] + 8) : 0;
+#else
         uint32_t pitch = (a[7] + 8 < GNM_GUEST_SIZE)
             ? *(uint32_t *)(void *)(guest + a[7] + 8) : 0;
+#endif
         if (gok(p, 40)) {
             uint32_t *v = gp32(p);
             v[0] = (uint32_t)a[4]; v[1] = (uint32_t)a[3];
@@ -660,7 +678,11 @@ static int me1_videoout_observe_locked(const char *n, const uint64_t *a) {
         me1_log("     changed=", changed);
         {   /* guest-time stamp (ms) so flip-to-flip pauses can be read from the log */
             uint64_t c, fq;
+#ifdef LIFT_PROFILE_ME2
+            __asm__ volatile("mrs %0, cntpct_el0" : "=r"(c));
+#else
             __asm__ volatile("mrs %0, cntvct_el0" : "=r"(c));
+#endif
             __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(fq));
             me1_log("     t_ms=", fq ? c / (fq / 1000u ? fq / 1000u : 1u) : 0);
         }

@@ -1,3 +1,5 @@
+#include <cstdio>
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 #ifdef ME1_CP_UPSTREAM_DIAG
 #include <cstdint>
 
@@ -36,6 +38,8 @@ struct CpUpstreamTimer {
 #endif
 extern "C" bool o2o_replace_texture_in_place(uint8_t* guest_px, uint32_t w, uint32_t h, uint32_t mip0_bytes) __attribute__((weak));
 
+#include <cstdio>
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 #ifdef ME1_CP_UPSTREAM_DIAG
 #define CP_UPSTREAM_REGION(id, match, address, size, ...) do { \
     const auto& callback = (__VA_ARGS__); \
@@ -1220,7 +1224,19 @@ void TextureCache::RefreshImage(Image& image, bool allow_scan) {
         copy.bufferOffset += offset;
     }
 
+    static unsigned me2_tc_up = 0;
+    const unsigned me2_tc_id = ++me2_tc_up;
+    if (me2_tc_id <= 8 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TC #%u before_upload sz=%u", me2_tc_id, image.info.guest_size);
+        me2_rlog_line(mb);
+    }
     {T3157::Scope scope(T3157::Upload);image.Upload(image_copies, buffer, offset);}
+    if (me2_tc_id <= 8 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TC #%u after_upload", me2_tc_id);
+        me2_rlog_line(mb);
+    }
     T487::EndCategory(scheduler);
 }
 
@@ -2718,7 +2734,19 @@ void TextureCache::RefreshImage(Image& image, bool allow_scan) {
         copy.bufferOffset += offset;
     }
 
+    static unsigned me2_tc_up = 0;
+    const unsigned me2_tc_id = ++me2_tc_up;
+    if (me2_tc_id <= 8 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TC #%u before_upload sz=%u", me2_tc_id, image.info.guest_size);
+        me2_rlog_line(mb);
+    }
     {T3157::Scope scope(T3157::Upload);image.Upload(image_copies, buffer, offset);}
+    if (me2_tc_id <= 8 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TC #%u after_upload", me2_tc_id);
+        me2_rlog_line(mb);
+    }
     T487::EndCategory(scheduler);
 }
 

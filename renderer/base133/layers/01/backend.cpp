@@ -2,6 +2,10 @@
 #include "../../../../runtime/switch/source/o2o_config.h"
 extern "C" void lift_async_present_handoff(void);
 extern "C" void lift_async_present_complete_flip(void) __attribute__((weak));
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
+static inline void me2_pres_crumb(uint64_t seq, const char *tag) {
+ if (seq <= 2 && me2_rlog_line) me2_rlog_line(tag);
+}
 extern "C" uint64_t t8_take_draw_count(void) __attribute__((weak));
 #include "t2736_hooks.h"
 #include "t2004_owned_submit.h"
@@ -1358,6 +1362,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
  std::lock_guard serial(presentation_mutex);
 #endif
  const uint64_t sequence=++presentation_sequence;
+ me2_pres_crumb(sequence, "ME2_PRES enter");
  bool image_presented=false;
  auto measurement=T3059::Begin(T8::Profile::Now);measurement.stage=1;
  LiftVcProfile delta{};
@@ -1389,6 +1394,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
     gpu=c.gpu.get();
    }
    measurement.stage=2;
+   me2_pres_crumb(sequence, tickets.empty() ? "ME2_PRES tickets_empty" : "ME2_PRES tickets_wait_begin");
    if(!tickets.empty()){
     lock.reset();
     for(uint64_t ticket:tickets){
@@ -1415,6 +1421,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
 #endif
     lock.emplace(api_mutex, ApiSite::Present);
    }
+   me2_pres_crumb(sequence, "ME2_PRES after_wait_tickets");
    auto& c=active();
    c.pending.Retire(*c.gpu);
    /* T4098: every batch published before this flip carries gen<=wait_generation and
@@ -1447,6 +1454,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
    g_vc_present_phase.store(5,std::memory_order_relaxed);
 #endif
    c.pending.Retire(*c.gpu);
+   me2_pres_crumb(sequence, "ME2_PRES after_wait_gpu");
    measurement.stage=4;
    VideoCore::DirtyScanner::Counters dc{};
 #ifdef ME1_TUNE_MENU
@@ -1474,7 +1482,9 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
     lock.reset();
     g_c2_worker_ticket_seq.store(c2_item->seq,std::memory_order_release);
     g_c2_worker_phase.store(5,std::memory_order_release);
+    me2_pres_crumb(sequence, "ME2_PRES c2_wait_done");
     c2_item->done.acquire();
+    me2_pres_crumb(sequence, "ME2_PRES c2_done_ok");
     g_c2_worker_phase.store(6,std::memory_order_release);
     const uint64_t wait_ns=T8::Profile::Now()-w0;
     if(!c2_item->ok){
@@ -1483,7 +1493,9 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
     }
     {
      std::scoped_lock slk{Vulkan::Scheduler::submit_mutex};
+     me2_pres_crumb(sequence, "ME2_PRES swapchain_present_begin");
      const bool presented=c.swapchain->Present();
+     me2_pres_crumb(sequence, presented ? "ME2_PRES swapchain_present_ok" : "ME2_PRES swapchain_present_fail");
      require(presented,"swapchain presentation failed");
      image_presented=true;
      ++presentation_host_sequence;

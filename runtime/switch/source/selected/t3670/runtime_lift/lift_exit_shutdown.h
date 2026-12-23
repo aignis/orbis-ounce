@@ -29,6 +29,16 @@ typedef struct LiftExitShutdownOps {
  * Returns 0 on clean manual exit (caller returns to hbmenu).
  * Never returns on tanda exit (_exit(0)) or when guest threads remain alive (svcExitProcess). */
 static inline int lift_exit_shutdown(int is_tanda_auto, const LiftExitShutdownOps *ops) {
+#ifdef LIFT_PROFILE_ME2
+    {
+        extern void me2_rlog_line(const char *s) __attribute__((weak));
+        if (me2_rlog_line) {
+            char ebuf[128];
+            snprintf(ebuf, sizeof ebuf, "[ME2_ATEXIT_TRIGGER] lift_exit_shutdown enter tanda=%d", is_tanda_auto);
+            me2_rlog_line(ebuf);
+        }
+    }
+#endif
     if (ops->diag_main_cpu_snapshot) ops->diag_main_cpu_snapshot();
     if (ops->pc_sampler_stop) ops->pc_sampler_stop();
     if (ops->sampler_stop) ops->sampler_stop();
@@ -36,6 +46,11 @@ static inline int lift_exit_shutdown(int is_tanda_auto, const LiftExitShutdownOp
     int left_workers = ops->threads_leave_game ? ops->threads_leave_game(5000u, 3000u) : 0;
     int main_alive = ops->wait_main_thread ? ops->wait_main_thread() : 0;
     int total_alive = left_workers + main_alive;
+#ifdef LIFT_PROFILE_ME2
+    fprintf(stderr, "ME2_EXIT_SHUTDOWN workers=%d main=%d total=%d tanda=%d\n",
+            left_workers, main_alive, total_alive, is_tanda_auto);
+    fflush(stderr);
+#endif
 
     if (ops->terminal_values) {
         ops->terminal_values("exit_alive_threads",

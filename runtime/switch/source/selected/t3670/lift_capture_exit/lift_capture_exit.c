@@ -173,11 +173,54 @@ void lift_capture_state_snapshot(const char *tag){
  ppm_release();
 }
 
+#ifdef LIFT_PROFILE_ME2
+static void ppm_downscale_640x360(const unsigned char *src,uint32_t w,uint32_t h,unsigned fmt,unsigned char *dst);
+static _Atomic unsigned me2_frame_req_count;
+static _Atomic unsigned me2_frame_present_count;
+static void me2_dump_ppm_immediate(const char *path, const void *pixels, uint32_t w, uint32_t h, unsigned fmt_kind) {
+ unsigned char *scratch = (unsigned char *)malloc((size_t)PPM_OUT_W * PPM_OUT_H * 3u);
+ if (!scratch) return;
+ ppm_downscale_640x360((const unsigned char *)pixels, w, h, fmt_kind, scratch);
+ FILE *f = fopen(path, "wb");
+ int ok = 0;
+ if (f) {
+  size_t payload = (size_t)PPM_OUT_W * PPM_OUT_H * 3u;
+  ok = (fprintf(f, "P6\n%u %u\n255\n", PPM_OUT_W, PPM_OUT_H) > 0) &&
+       (fwrite(scratch, 1, payload, f) == payload) &&
+       (fflush(f) == 0) && (fsync(fileno(f)) == 0);
+  if (fclose(f) != 0) ok = 0;
+ }
+ free(scratch);
+ extern void me2_rlog_line(const char *s) __attribute__((weak));
+ if (me2_rlog_line) {
+  char line[192];
+  snprintf(line, sizeof line, "ME2_PPM_DUMP path=%s src=%ux%u dst=%ux%u ok=%d", path, w, h, PPM_OUT_W, PPM_OUT_H, ok);
+  me2_rlog_line(line);
+ }
+}
+#endif
+
 int lift_capture_ppm_peek(uint64_t now_ns,uint64_t mark_ns,unsigned phase,LiftCapturePpmRequest *out){
  if(!out||atomic_load_explicit(&ppm_finalized,memory_order_acquire))return 0;
  static const uint64_t thresholds[PPM_TRAMO_SLOTS]={20000000000ull,40000000000ull,55000000000ull};
  static const char *const tramo_tags[PPM_TRAMO_SLOTS]={"20s","40s","55s"};
  int want_tramo=0;
+#ifdef LIFT_PROFILE_ME2
+ {
+  static const unsigned me2_targets[5] = {1u, 700u, 800u, 1000u, 1500u};
+  unsigned n = atomic_load_explicit(&me2_frame_req_count, memory_order_relaxed);
+  if (n < 5u) {
+   unsigned p = atomic_fetch_add_explicit(&me2_frame_present_count, 1u, memory_order_relaxed) + 1u;
+   if (p >= me2_targets[n]) {
+    out->kind = LIFT_PPM_KIND_TRAMO;
+    out->index = n % 3u;
+    out->seq = me2_targets[n];
+    snprintf(out->tag, sizeof out->tag, "me2f%u", me2_targets[n]);
+    return 1;
+   }
+  }
+ }
+#endif
  if(mark_ns&&(phase==0u||phase==1u)&&now_ns>=mark_ns){
   unsigned done=atomic_load_explicit(&ppm_tramo_done_mask,memory_order_relaxed);
   uint64_t elapsed=now_ns-mark_ns;
@@ -224,6 +267,9 @@ void lift_capture_ppm_commit_request(const LiftCapturePpmRequest *req){
  if(req->kind==LIFT_PPM_KIND_TRAMO&&req->index<PPM_TRAMO_SLOTS){
   ppm_tramo[req->index].requested=1;ppm_tramo[req->index].in_flight=1;
   atomic_fetch_or_explicit(&ppm_tramo_done_mask,1u<<req->index,memory_order_release);
+#ifdef LIFT_PROFILE_ME2
+  atomic_fetch_add_explicit(&me2_frame_req_count, 1u, memory_order_release);
+#endif
  }else if(req->kind==LIFT_PPM_KIND_STATE&&req->index<ppm_state_count){
   ppm_state[req->index].in_flight=1;
  }
@@ -232,6 +278,13 @@ void lift_capture_ppm_commit_request(const LiftCapturePpmRequest *req){
 
 void lift_capture_ppm_store(const LiftCapturePpmRequest *req,const void *pixels,uint32_t w,uint32_t h,unsigned fmt_kind){
  if(!req||!pixels||!w||!h||w>8192u||h>8192u)return;
+#ifdef LIFT_PROFILE_ME2
+ if (req->kind == LIFT_PPM_KIND_TRAMO && req->seq > 0u) {
+  char mpath[64];
+  snprintf(mpath, sizeof mpath, "sdmc:/me2/me2-frame%u.ppm", (unsigned)req->seq);
+  me2_dump_ppm_immediate(mpath, pixels, w, h, fmt_kind);
+ }
+#endif
  size_t bytes=(size_t)w*h*4u;
  ppm_acquire();
  PpmSlot *s=NULL;

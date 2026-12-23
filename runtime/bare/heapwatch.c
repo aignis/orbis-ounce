@@ -5,7 +5,11 @@
  * reported once, together with the last memcpy destinations that overlapped the bad node. */
 #include <stdint.h>
 
+#ifdef LIFT_PROFILE_ME2
+extern uint8_t *guest;
+#else
 extern uint8_t guest[];
+#endif
 void me1_log(const char *s, uint64_t v);
 
 #define TABLE 0x263cf00ull

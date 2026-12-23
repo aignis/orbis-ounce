@@ -657,7 +657,31 @@ static uint64_t vo_register(const uint64_t *a) {
         int32_t buf_count = vo.buf_count;
         lift_mutex_unlock(&g_vo_lock);
         lift_sync_assert_unlocked();
+#ifdef LIFT_PROFILE_ME2
+        {
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            if (me2_rlog_line) {
+                char vbuf[224];
+                snprintf(vbuf, sizeof vbuf, "ME2_VC_REG_ENTER start=%d num=%d fmt=0x%x tiling=%u %ux%u pitch=%u addr0=0x%llx",
+                         start, num, vc_attr.pixel_format, tiling,
+                         width, vc_attr.height, pitch,
+                         (unsigned long long)(num > 0 ? addresses[0] : 0));
+                me2_rlog_line(vbuf);
+            }
+        }
+#endif
         int rc=lift_vc_register_buffers((uint32_t)start,(uint32_t)num,addresses,&vc_attr);
+#ifdef LIFT_PROFILE_ME2
+        {
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            if (me2_rlog_line) {
+                char vbuf[160];
+                snprintf(vbuf, sizeof vbuf, "ME2_VC_REG_EXIT start=%d num=%d buf_count=%d rc=%d",
+                         start, num, buf_count, rc);
+                me2_rlog_line(vbuf);
+            }
+        }
+#endif
         fprintf(stderr,"LIFT_VC_REGISTER start=%d count=%d buf_count=%d rc=%d\n",start,num,buf_count,rc);
         lift_mutex_lock(&g_vo_lock);
     }
@@ -1355,7 +1379,19 @@ static int videoout_dispatch_locked(const char *name, const uint64_t *a, uint64_
     }
     else if ((operation==LIFT_OP_sceVideoOutRegisterBuffers)) {
         r = vo_register(a);
+#ifdef LIFT_PROFILE_ME2
+        {
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            if (me2_rlog_line) me2_rlog_line("ME2_VO_REG_POST_MUTEX");
+        }
+#endif
         if (r < VO_GROUPS) (void)vo_gnm_unlocked(name, a, &ignored);   /* keep the observer */
+#ifdef LIFT_PROFILE_ME2
+        {
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            if (me2_rlog_line) me2_rlog_line("ME2_VO_REG_DONE");
+        }
+#endif
     }
     else if ((operation==LIFT_OP_sceVideoOutUnregisterBuffers)) r = vo_unregister(a);
     else if ((operation==LIFT_OP_sceVideoOutSubmitChangeBufferAttribute)) r = vo_change_attr(a);
@@ -1384,6 +1420,18 @@ static int videoout_dispatch_locked(const char *name, const uint64_t *a, uint64_
         if (r == VO_OK) lift_overlap_trace_vo_submit((int64_t)RCX, vo.flip_pending_num);
 #endif
         if (r == VO_OK) (void)vo_gnm_unlocked(name, a, &ignored);      /* hash, live feed, flip event */
+#ifdef LIFT_PROFILE_ME2
+        {
+            static unsigned me2_flip_cnt;
+            unsigned fc = __atomic_add_fetch(&me2_flip_cnt, 1u, __ATOMIC_RELAXED);
+            extern void me2_rlog_line(const char *s) __attribute__((weak));
+            if (me2_rlog_line && (fc <= 10u || (fc % 30u) == 0u)) {
+                char fbuf[128];
+                snprintf(fbuf, sizeof fbuf, "ME2_VO_FLIP n=%u rc=0x%llx", fc, (unsigned long long)r);
+                me2_rlog_line(fbuf);
+            }
+        }
+#endif
     }
     else if ((operation==LIFT_OP_sceVideoOutSubmitEopFlip)) {
         /* (handle, buf_id, mode, flip_arg, void **unk) */

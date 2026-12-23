@@ -1,4 +1,7 @@
 #include "lift_guest_arena.h"
+#ifdef LIFT_PROFILE_ME2
+#include "guest_context.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -122,12 +125,15 @@ const size_t lift_tls_module_count = sizeof lift_tls_modules / sizeof lift_tls_m
 void lift_arena_init_state(void) {
     me1_threads_init(LIFT_TLS_OFF);
 #ifdef LIFT_PROFILE_ME2
-    /* Copy each initialized TLS image into its declared guest TLS offset. */
+    /* PS4 x86-64 addresses static TLS below FS. Clear the complete reserved
+     * block first, then lay down each module template without touching it
+     * again. The largest module occupies [FS-0x960, FS-0x4e0). */
+    memset(guest + LIFT_TLS_OFF - 0x1000u, 0, 0x1000u);
     for (size_t i = 0; i < lift_tls_module_count; ++i) {
         const LiftTlsModule *m = &lift_tls_modules[i];
         if (m->init_size && m->image_offset + m->init_size <= LIFT_GUEST_SIZE &&
-            m->tls_offset + m->init_size <= 0x1000u)
-            memcpy(guest + LIFT_TLS_OFF + m->tls_offset, guest + m->image_offset, (size_t)m->init_size);
+            m->tls_offset >= m->init_size && m->tls_offset + m->total_size <= 0x1000u)
+            memcpy(guest + LIFT_TLS_OFF - m->tls_offset, guest + m->image_offset, (size_t)m->init_size);
     }
 #endif
     uint8_t *args = guest + LIFT_ARGS_OFF;
@@ -154,6 +160,14 @@ void lift_arena_init_state(void) {
      * current TCB/context pointer before indexing it, so it must be the
      * guest-relative self pointer rather than the zero-filled default. */
     *(uint64_t *)(void *)tcb = LIFT_TLS_OFF;
+#ifdef LIFT_PROFILE_ME2
+    /* PS4Recomp lifted helpers (e.g. _recomp_vpcmpistri) read FS:[0x70] as the
+     * host LiftGuestContext* pointer for the current thread. */
+    *(uint64_t *)(tcb + 0x70) = (uint64_t)(uintptr_t)lift_guest_context_current();
+#else
     *(uint64_t *)(tcb + 0x70) = LIFT_TLS_OFF;
+#endif
+#if !defined(LIFT_PROFILE_ME2)
     *(uint64_t *)(void *)(guest + 0x2646958u) = 1;   /* crt "initialised" flag, same experiment as pd3_entry.c */
+#endif
 }

@@ -1,4 +1,11 @@
 #define ME1_HOST_ROOT "sdmc:/me1/ME1/"
+#ifdef LIFT_PROFILE_ME2
+extern void lift_me2_svc_exit_process(const char *kind) __attribute__((noreturn));
+extern void me2_rlog_line(const char *s) __attribute__((weak));
+#include <stdio.h>
+#include <sys/stat.h>
+#include <errno.h>
+#endif
 #include <stdint.h>
 extern void me1_time_yield(uint64_t);
 #include <string.h>
@@ -210,6 +217,13 @@ static uint64_t unimpl_import_locked(const char *name) {
     while (*post) buf[k++] = *post++;
     buf[k] = 0;
     me1_log(buf, ret);
+#ifdef LIFT_PROFILE_ME2
+    if (me2_rlog_line) {
+        char ubuf[200];
+        snprintf(ubuf, sizeof ubuf, "%s0x%llx", buf, (unsigned long long)ret);
+        me2_rlog_line(ubuf);
+    }
+#endif
     return ret;
 }
 
@@ -2591,6 +2605,22 @@ static uint64_t hle_dispatch_body(const char *name,const uint64_t *a,LiftHleResu
          * guest image. Physical == virtual in our flat model. */
         uint64_t addr_out = a[5];  /* rdi: void **addr */
         uint64_t phys = a[10];     /* r8 : directMemoryStart */
+#ifdef LIFT_PROFILE_ME2
+        /* ME2 probes fixed high PS4 virtual addresses (e.g. 0xfbffffc000 with flags=0x90)
+         * and ignores *addr_out when ret == 0. Reject fixed hints outside the mapped guest
+         * arena (or mismatched with the flat phys address) with SCE_KERNEL_ERROR_ENOMEM so
+         * the caller takes its fallback/release path instead of faulting. */
+        if ((operation==LIFT_OP_sceKernelMapDirectMemory) || (operation==LIFT_OP_sceKernelMapNamedDirectMemory)) {
+            uint64_t flags = rcx;
+            if ((flags & 0x10ull) && addr_out && gok(addr_out, 8)) {
+                uint64_t hint = *(uint64_t *)(void *)(guest + addr_out);
+                if (hint && (!gok(hint, rsi) || hint != phys)) {
+                    me1_log("[dm] map fixed rejected hint=", hint);
+                    return 0x8002000cull; /* SCE_KERNEL_ERROR_ENOMEM */
+                }
+            }
+        }
+#endif
         if ((operation==LIFT_OP_sceKernelMapFlexibleMemory)) {
             /* MapFlexibleMemory(void **addr, size_t len, int prot, int flags): no phys arg */
             uint64_t len = (rsi + 0xFFF) & ~0xFFFull;
@@ -2961,11 +2991,19 @@ static uint64_t hle_dispatch_body(const char *name,const uint64_t *a,LiftHleResu
         }
     }
     if ((operation==LIFT_OP_sceKernelGetTscFrequency)) return cnt_freq();
+#ifdef LIFT_PROFILE_ME2
+    if ((operation==LIFT_OP_sceKernelReadTsc)) { uint64_t _me2_t = cnt_value(); me1_time_yield(_me2_t); return _me2_t; }
+#else
     if ((operation==LIFT_OP_sceKernelReadTsc)) return cnt_value();
+#endif
     if ((operation==LIFT_OP_sceKernelIsNeoMode)) return 0;     /* base PS4 profile */
     if ((operation==LIFT_OP_sceKernelGetCpumode)) return 0;
     if ((operation==LIFT_OP_sceKernelGetCurrentCpu)) return (uint64_t)(me1_current_slot() % 7);
+#ifdef LIFT_PROFILE_ME2
+    if (operation==LIFT_OP_sceKernelFcntl) return 0;
+#else
     if ((operation==LIFT_OP_sceKernelClose) || (operation==LIFT_OP_sceKernelFcntl)) return 0;
+#endif
     /* time: wall clock = 2026-01-01T00:00:00Z + elapsed counter time */
     if ((operation==LIFT_OP_time) || (operation==LIFT_OP_gettimeofday) || (operation==LIFT_OP_clock) ||
         (operation==LIFT_OP_sceRtcGetCurrentClock) || (operation==LIFT_OP_sceRtcGetCurrentClockLocalTime)) {
@@ -3166,9 +3204,271 @@ static uint64_t hle_dispatch_body(const char *name,const uint64_t *a,LiftHleResu
     }
     /* Raw kernel file I/O is not modelled (the engine reads through FIOS / libc above).
      * Fail explicitly instead of faking success: a fake fd 0 / 0-byte read hid misses. */
+#ifdef LIFT_PROFILE_ME2
+    if ((operation==LIFT_OP_sceKernelOpen) || (operation==LIFT_OP_sceKernelStat) ||
+        (operation==LIFT_OP_sceKernelRead) || (operation==LIFT_OP_sceKernelClose) ||
+        str_eq(name, "sceKernelLseek") ||
+        str_eq(name, "sceKernelPread") || str_eq(name, "+r3rMFwItV4") ||
+        str_eq(name, "sceKernelFstat") || str_eq(name, "kBwCPsYX-m4")) {
+        static FILE *me2_kio_fds[64];
+        static LiftMutex me2_kio_lock = LIFT_MUTEX_INITIALIZER(LIFT_LOCK_IO);
+        static unsigned me2_kio_read_logs;
+        if (operation == LIFT_OP_sceKernelStat) {
+            char gp[1024], hp[1088];
+            size_t gl = 0;
+            if (rdi && gok(rdi, 1)) {
+                while (gl + 1 < sizeof(gp) && gok(rdi + gl, 1)) {
+                    char c = (char)guest[rdi + gl];
+                    if (!c) break;
+                    gp[gl++] = c;
+                }
+            }
+            gp[gl] = 0;
+            const char *rel = gp;
+            if (gp[0] == '/' && gp[1] == 'a' && gp[2] == 'p' && gp[3] == 'p' && gp[4] == '0') {
+                rel = gp + 5;
+                if (*rel == '/') rel++;
+            } else if (gp[0] == '/') {
+                rel = gp + 1;
+            }
+            char rel_norm[1024];
+            size_t rl = 0;
+            for (; rel[rl] && rl + 1 < sizeof(rel_norm); rl++)
+                rel_norm[rl] = (rel[rl] == '\\') ? '/' : rel[rl];
+            rel_norm[rl] = 0;
+            struct stat st;
+            int found = 0;
+            const char *prefixes[3] = { "sdmc:/me2/", "sdmc:/me2/ME2/", "sdmc:/me2/Content/" };
+            hp[0] = 0;
+            for (int pi = 0; pi < 3; pi++) {
+                snprintf(hp, sizeof(hp), "%s%s", prefixes[pi], rel_norm);
+                if (stat(hp, &st) == 0) { found = 1; break; }
+            }
+            if (!found) {
+                fprintf(stderr, "ME2_KIO stat path=\"%s\" tried=\"%s\" -> ENOENT (errno=%d)\n", gp, hp, errno);
+                fflush(stderr);
+                return 0x80020002ull;
+            }
+            if (rsi && gok(rsi, 0x78)) {
+                memset(guest + rsi, 0, 0x78);
+                *(uint32_t *)(void *)(guest + rsi + 0x00) = 1u;
+                *(uint32_t *)(void *)(guest + rsi + 0x04) = (uint32_t)st.st_ino;
+                *(uint16_t *)(void *)(guest + rsi + 0x08) = S_ISDIR(st.st_mode) ? (uint16_t)0040555u : (uint16_t)0100444u;
+                *(uint16_t *)(void *)(guest + rsi + 0x0a) = 1u;
+                *(int64_t  *)(void *)(guest + rsi + 0x48) = (int64_t)st.st_size;
+                *(int64_t  *)(void *)(guest + rsi + 0x50) = (int64_t)((st.st_size + 511) / 512);
+                *(uint32_t *)(void *)(guest + rsi + 0x58) = 4096u;
+            }
+            fprintf(stderr, "ME2_KIO stat path=\"%s\" host=\"%s\" -> OK size=%lld dir=%d\n",
+                    gp, hp, (long long)st.st_size, S_ISDIR(st.st_mode) ? 1 : 0);
+            fflush(stderr);
+            return 0;
+        }
+        if (operation == LIFT_OP_sceKernelOpen) {
+            char gp[1024], hp[1088];
+            size_t gl = 0;
+            if (rdi && gok(rdi, 1)) {
+                while (gl + 1 < sizeof(gp) && gok(rdi + gl, 1)) {
+                    char c = (char)guest[rdi + gl];
+                    if (!c) break;
+                    gp[gl++] = c;
+                }
+            }
+            gp[gl] = 0;
+            const char *rel = gp;
+            if (gp[0] == '/' && gp[1] == 'a' && gp[2] == 'p' && gp[3] == 'p' && gp[4] == '0') {
+                rel = gp + 5;
+                if (*rel == '/') rel++;
+            } else if (gp[0] == '/') {
+                rel = gp + 1;
+            }
+            char rel_norm[1024];
+            size_t rl = 0;
+            for (; rel[rl] && rl + 1 < sizeof(rel_norm); rl++)
+                rel_norm[rl] = (rel[rl] == '\\') ? '/' : rel[rl];
+            rel_norm[rl] = 0;
+            const char *prefixes[3] = { "sdmc:/me2/", "sdmc:/me2/ME2/", "sdmc:/me2/Content/" };
+            struct stat st;
+            FILE *f = NULL;
+            hp[0] = 0;
+            for (int pi = 0; pi < 3; pi++) {
+                snprintf(hp, sizeof(hp), "%s%s", prefixes[pi], rel_norm);
+                if (stat(hp, &st) == 0 && !S_ISDIR(st.st_mode)) {
+                    f = fopen(hp, "rb");
+                    if (f) break;
+                }
+            }
+            if (!f) {
+                if (strstr(gp, "RefShaderCache-Orbis.xxx")) {
+                    extern volatile unsigned me2_post_rsc;
+                    __atomic_store_n(&me2_post_rsc, 1u, __ATOMIC_RELEASE);
+                    if (me2_rlog_line) {
+                        uint64_t me2_rsp = a[7], me2_rbp = a[6];
+                        char sbuf[512];
+                        int sp = snprintf(sbuf, sizeof sbuf, "ME2_RSC_STK rsp=0x%llx rbp=0x%llx",
+                                          (unsigned long long)me2_rsp, (unsigned long long)me2_rbp);
+                        for (uint64_t off = 0; off < 160u && sp > 0 && sp < (int)sizeof sbuf - 24; off += 8u) {
+                            if (me2_rsp && gok(me2_rsp + off, 8u)) {
+                                uint64_t v = *(const uint64_t *)(const void *)(guest + me2_rsp + off);
+                                if (v >= 0x10000u && v < 0x2a00000u)
+                                    sp += snprintf(sbuf + sp, sizeof sbuf - (size_t)sp, " +%llu=0x%llx",
+                                                   (unsigned long long)off, (unsigned long long)v);
+                            }
+                        }
+                        me2_rlog_line(sbuf);
+                    }
+                }
+                fprintf(stderr, "ME2_KIO open path=\"%s\" flags=0x%llx tried=\"%s\" -> ENOENT (errno=%d)\n",
+                        gp, (unsigned long long)rsi, hp, errno);
+                fflush(stderr);
+                if (me2_rlog_line) {
+                    char kbuf[512];
+                    snprintf(kbuf, sizeof kbuf, "ME2_KIO open ENOENT path=\"%s\" tried=\"%s\" errno=%d", gp, hp, errno);
+                    me2_rlog_line(kbuf);
+                }
+                return 0x80020002ull;
+            }
+#ifdef LIFT_PROFILE_ME2
+            /* Trace the first HLE/indirect calls after the cache is actually
+             * opened too; the ENOENT-only trigger misses the normal boot path. */
+            if (strstr(gp, "RefShaderCache-Orbis.xxx")) {
+                extern volatile unsigned me2_post_rsc;
+                __atomic_store_n(&me2_post_rsc, 1u, __ATOMIC_RELEASE);
+                if (me2_rlog_line)
+                    me2_rlog_line("ME2_RSC_OPEN_TRACE enabled");
+            }
+#endif
+            int fd = -1;
+            lift_mutex_lock(&me2_kio_lock);
+            for (int i = 0; i < 64; i++) {
+                if (!me2_kio_fds[i]) { me2_kio_fds[i] = f; fd = 10 + i; break; }
+            }
+            lift_mutex_unlock(&me2_kio_lock);
+            if (fd < 0) {
+                fclose(f);
+                return 0x80020018ull; /* EMFILE */
+            }
+            (void)setvbuf(f, NULL, _IOFBF, 262144);
+            fprintf(stderr, "ME2_KIO open path=\"%s\" flags=0x%llx host=\"%s\" -> fd=%d size=%lld\n",
+                    gp, (unsigned long long)rsi, hp, fd, (long long)st.st_size);
+            fflush(stderr);
+            if (me2_rlog_line) {
+                char kbuf[512];
+                snprintf(kbuf, sizeof kbuf, "ME2_KIO open OK path=\"%s\" fd=%d size=%lld", gp, fd, (long long)st.st_size);
+                me2_rlog_line(kbuf);
+            }
+            return (uint64_t)fd;
+        }
+        if (operation == LIFT_OP_sceKernelRead) {
+            int fd = (int)rdi;
+            if (fd < 10 || fd >= 74 || !rsi || !gok(rsi, rdx)) return 0x80020009ull;
+            lift_mutex_lock(&me2_kio_lock);
+            FILE *f = me2_kio_fds[fd - 10];
+            size_t got = f ? fread(guest + rsi, 1, (size_t)rdx, f) : 0;
+            lift_mutex_unlock(&me2_kio_lock);
+            if (!f) return 0x80020009ull;
+            if (me2_kio_read_logs < 32u) {
+                me2_kio_read_logs++;
+                fprintf(stderr, "ME2_KIO read fd=%d len=%llu -> %llu\n",
+                        fd, (unsigned long long)rdx, (unsigned long long)got);
+                fflush(stderr);
+            }
+            return (uint64_t)got;
+        }
+        if (str_eq(name, "sceKernelLseek")) {
+            int fd = (int)rdi;
+            int64_t off = (int64_t)rsi;
+            int whence = (int)rdx;
+            if (fd < 10 || fd >= 74) return 0x80020009ull;
+            lift_mutex_lock(&me2_kio_lock);
+            FILE *f = me2_kio_fds[fd - 10];
+            int rc = f ? fseek(f, (long)off, whence == 1 ? SEEK_CUR : (whence == 2 ? SEEK_END : SEEK_SET)) : -1;
+            long pos = (f && rc == 0) ? ftell(f) : -1;
+            lift_mutex_unlock(&me2_kio_lock);
+            if (!f || rc != 0 || pos < 0) return 0x80020016ull;
+            return (uint64_t)pos;
+        }
+        if (operation == LIFT_OP_sceKernelClose) {
+            int fd = (int)rdi;
+            if (fd < 10 || fd >= 74) return 0;
+            lift_mutex_lock(&me2_kio_lock);
+            FILE *f = me2_kio_fds[fd - 10];
+            me2_kio_fds[fd - 10] = NULL;
+            lift_mutex_unlock(&me2_kio_lock);
+            if (f) fclose(f);
+            {
+                extern void me2_rlog_line(const char *s) __attribute__((weak));
+                static unsigned me2_close_cnt;
+                unsigned c = __atomic_add_fetch(&me2_close_cnt, 1u, __ATOMIC_RELAXED);
+                if (me2_rlog_line && (c <= 60u || (c % 20u) == 0u || f != NULL)) {
+                    char cbuf[128];
+                    snprintf(cbuf, sizeof cbuf, "ME2_KIO close n=%u fd=%d had_file=%d", c, fd, f ? 1 : 0);
+                    me2_rlog_line(cbuf);
+                }
+                if (c >= 11u) {
+                    extern volatile unsigned me2_post_close11;
+                    extern volatile unsigned me2_post_wwise;
+                    __atomic_store_n(&me2_post_close11, 1u, __ATOMIC_RELEASE);
+                    __atomic_store_n(&me2_post_wwise, 1u, __ATOMIC_RELEASE);
+                }
+            }
+            return 0;
+        }
+        if (str_eq(name, "sceKernelPread") || str_eq(name, "+r3rMFwItV4")) {
+            int fd = (int)rdi;
+            int64_t off = (int64_t)rcx;
+            if (fd < 10 || fd >= 74 || !rsi || !gok(rsi, rdx) || off < 0) return 0x80020009ull;
+            lift_mutex_lock(&me2_kio_lock);
+            FILE *f = me2_kio_fds[fd - 10];
+            size_t got = 0;
+            int seek_ok = 0;
+            if (f && (ftell(f) == (long)off || fseek(f, (long)off, SEEK_SET) == 0)) {
+                seek_ok = 1;
+                got = fread(guest + rsi, 1, (size_t)rdx, f);
+            }
+            lift_mutex_unlock(&me2_kio_lock);
+            if (!f) return 0x80020009ull;
+            if (!seek_ok) return 0x80020016ull;
+            if (me2_kio_read_logs < 32u) {
+                me2_kio_read_logs++;
+                fprintf(stderr, "ME2_KIO pread fd=%d off=0x%llx len=%llu -> %llu\n",
+                        fd, (unsigned long long)off, (unsigned long long)rdx, (unsigned long long)got);
+                fflush(stderr);
+            }
+            return (uint64_t)got;
+        }
+        if (str_eq(name, "sceKernelFstat") || str_eq(name, "kBwCPsYX-m4")) {
+            int fd = (int)rdi;
+            if (fd < 10 || fd >= 74) return 0x80020009ull;
+            struct stat st;
+            int rc = -1;
+            lift_mutex_lock(&me2_kio_lock);
+            FILE *f = me2_kio_fds[fd - 10];
+            if (f) rc = fstat(fileno(f), &st);
+            lift_mutex_unlock(&me2_kio_lock);
+            if (!f) return 0x80020009ull;
+            if (rc != 0) return 0x80020009ull;
+            if (rsi && gok(rsi, 0x78)) {
+                memset(guest + rsi, 0, 0x78);
+                *(uint32_t *)(void *)(guest + rsi + 0x00) = 1u;
+                *(uint32_t *)(void *)(guest + rsi + 0x04) = (uint32_t)st.st_ino;
+                *(uint16_t *)(void *)(guest + rsi + 0x08) = S_ISDIR(st.st_mode) ? (uint16_t)0040555u : (uint16_t)0100444u;
+                *(uint16_t *)(void *)(guest + rsi + 0x0a) = 1u;
+                *(int64_t  *)(void *)(guest + rsi + 0x48) = (int64_t)st.st_size;
+                *(int64_t  *)(void *)(guest + rsi + 0x50) = (int64_t)((st.st_size + 511) / 512);
+                *(uint32_t *)(void *)(guest + rsi + 0x58) = 4096u;
+            }
+            fprintf(stderr, "ME2_KIO fstat fd=%d -> OK size=%lld dir=%d\n",
+                    fd, (long long)st.st_size, S_ISDIR(st.st_mode) ? 1 : 0);
+            fflush(stderr);
+            return 0;
+        }
+    }
+#else
     if ((operation==LIFT_OP_sceKernelOpen) || (operation==LIFT_OP_sceKernelStat))
         return 0x80020002ull;                             /* SCE_KERNEL_ERROR_ENOENT */
     if ((operation==LIFT_OP_sceKernelRead)) return 0x80020009ull;   /* SCE_KERNEL_ERROR_EBADF */
+#endif
 extern int me1_get_system_lang_orbis(void) __attribute__((weak));
 
     if (str_pref(name, "sceSystemService")) {
@@ -3224,7 +3524,11 @@ extern int me1_get_system_lang_orbis(void) __attribute__((weak));
             if (lift_session_log_line) lift_session_log_line("USER_QUIT_GAME sceSystemServiceLoadExec");
             if (lift_leave_request_lockfree) lift_leave_request_lockfree(2);
             if (lift_threads_leave_game) (void)lift_threads_leave_game(500u, 1500u);
+#ifdef LIFT_PROFILE_ME2
+            lift_me2_svc_exit_process("svcExitProcess:sceSystemServiceLoadExec");
+#else
             if (svcExitProcess) svcExitProcess();
+#endif
             return 0;
         }
         return 0;   /* HideSplashScreen / PowerTick / UI navigation / ... */
@@ -4744,6 +5048,9 @@ static inline uint64_t lift_futex_cond_signal_fast(uint64_t rdi, int is_bcast) {
  return 0;
 }
 #endif
+#ifdef LIFT_PROFILE_ME2
+volatile unsigned me2_post_drain_global;
+#endif
 uint64_t hle_dispatch_frame(const char *name,const uint64_t *args,LiftHleResult *result) {
  LiftHleRoute route;hle_resolve_route(name,&route);return hle_dispatch_route(name,args,result,&route);
 }
@@ -4794,8 +5101,31 @@ uint64_t hle_dispatch_route(const char *name,const uint64_t *args,LiftHleResult 
   lift_vc_invalidate_tls_flush_safe();
 #endif
   lift_sync_assert_unlocked();
+#ifdef LIFT_PROFILE_ME2
+  if (lift_async_present_drain_all) {
+   static unsigned me2_apd_logs;
+   if (me2_apd_logs < 4u && me2_rlog_line) {
+    me2_apd_logs++;
+    me2_rlog_line("ME2_ASYNC_PRESENT_DRAIN enter");
+   }
+   lift_async_present_drain_all();
+   if (me2_apd_logs <= 4u && me2_rlog_line)
+    me2_rlog_line("ME2_ASYNC_PRESENT_DRAIN exit");
+  }
+  else if (lift_vc_drain_cp) {
+   static unsigned me2_drain_logs;
+   if (me2_drain_logs < 4u && me2_rlog_line) {
+    me2_drain_logs++;
+    me2_rlog_line("ME2_VC_DRAIN_CP enter");
+   }
+   lift_vc_drain_cp();
+   if (me2_drain_logs <= 4u && me2_rlog_line)
+    me2_rlog_line("ME2_VC_DRAIN_CP exit");
+  }
+#else
   if(lift_async_present_drain_all) lift_async_present_drain_all();
   else if(lift_vc_drain_cp) lift_vc_drain_cp();
+#endif
  }
  HleServiceActivation activation={route->lock};
  if(activation.lock) {
@@ -4810,6 +5140,18 @@ uint64_t hle_dispatch_route(const char *name,const uint64_t *args,LiftHleResult 
 #endif
  }
  uint64_t value=hle_dispatch_body(name,args,result,&activation,route->operation);
+#ifdef LIFT_PROFILE_ME2
+ if (is_cp_drain_op(op)) {
+  static unsigned me2_drain_ret_logs;
+  if (me2_drain_ret_logs < 2u && me2_rlog_line) {
+   me2_drain_ret_logs++;
+   char dbuf[192];
+   snprintf(dbuf, sizeof dbuf, "ME2_CP_DRAIN_OP_EXIT op=%u name=%s ret=0x%llx",
+            (unsigned)op, name ? name : "?", (unsigned long long)value);
+   me2_rlog_line(dbuf);
+  }
+ }
+#endif
  if(activation.lock) lift_mutex_unlock(activation.lock);
 #ifdef LIFT_WG_ENABLED
  lift_wg_leave(&wg_frame);

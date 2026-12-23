@@ -12,7 +12,11 @@
 #include "hle_call.h"
 #include "../switch/source/lift_hle_route.h"
 
+#ifdef LIFT_PROFILE_ME2
+extern uint8_t *guest;
+#else
 extern uint8_t guest[];
+#endif
 
 static double bits2d(uint64_t b) { double d; __builtin_memcpy(&d, &b, 8); return d; }
 static uint64_t d2bits(double d) { uint64_t b; __builtin_memcpy(&b, &d, 8); return b; }

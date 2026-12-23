@@ -1,4 +1,6 @@
 #include "va1354.h"
+#include <cstdio>
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 #include "t487_gpu_passes.h"
 // SPDX-FileCopyrightText: Copyright 2024 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -236,6 +238,13 @@ vk::Pipeline TileManager::GetTilingPipeline(const ImageInfo& info, bool is_tiler
     }
     const auto module_name = fmt::format("{}_{} {}", magic_enum::enum_name(info.tile_mode),
                                          info.num_bits, is_tiler ? "tiler" : "detiler");
+    static unsigned me2_tm_cnt = 0;
+    const unsigned me2_tm_id = ++me2_tm_cnt;
+    if (me2_tm_id <= 6 && me2_rlog_line) {
+        char mb[96];
+        std::snprintf(mb, sizeof mb, "ME2_TM #%u pipeline_enter %s", me2_tm_id, module_name.c_str());
+        me2_rlog_line(mb);
+    }
     LOG_INFO(Render_Vulkan, "Compiling shader {}", module_name);
     for (const auto& def : defines) {
         LOG_INFO(Render_Vulkan, "#define {}", def);
@@ -280,6 +289,11 @@ vk::Pipeline TileManager::GetTilingPipeline(const ImageInfo& info, bool is_tiler
     }
     ASSERT_MSG(result == vk::Result::eSuccess, "Detiler pipeline creation failed {}",
                vk::to_string(result));
+    if (me2_tm_id <= 6 && me2_rlog_line) {
+        char mb[96];
+        std::snprintf(mb, sizeof mb, "ME2_TM #%u pipeline_ok %s", me2_tm_id, module_name.c_str());
+        me2_rlog_line(mb);
+    }
     tiling_pipelines[pl_id] = std::move(pipeline);
     device.destroyShaderModule(module);
     if (trace_thin1d8) {
@@ -381,6 +395,15 @@ TileManager::Result TileManager::DetileImage(vk::Buffer in_buffer, u32 in_offset
     const auto group_texels = 64 * texels_per_thread;
     const auto dim_x = (texels + group_texels - 1) / group_texels;
     cmdbuf.dispatch(dim_x, 1, 1);
+    {
+        static unsigned me2_det_cnt = 0;
+        if (++me2_det_cnt <= 8 && me2_rlog_line) {
+            char mb[96];
+            std::snprintf(mb, sizeof mb, "ME2_TM detile_leave #%u mode=%d bits=%u dim_x=%u",
+                          me2_det_cnt, (int)info.tile_mode, info.num_bits, dim_x);
+            me2_rlog_line(mb);
+        }
+    }
     if (trace_thin1d8_detile) {
         lift_terminal_values("t3754_thin1d8_dispatch_leave", info.guest_size, dim_x, 0, 0);
     }
@@ -468,6 +491,15 @@ void TileManager::TileImage(Image& in_image, std::span<vk::BufferImageCopy> buff
 
     const auto dim_x = (info.guest_size / (info.num_bits / 8)) / 64;
     cmdbuf.dispatch(dim_x, 1, 1);
+    {
+        static unsigned me2_det_cnt = 0;
+        if (++me2_det_cnt <= 8 && me2_rlog_line) {
+            char mb[96];
+            std::snprintf(mb, sizeof mb, "ME2_TM detile_leave #%u mode=%d bits=%u dim_x=%u",
+                          me2_det_cnt, (int)info.tile_mode, info.num_bits, dim_x);
+            me2_rlog_line(mb);
+        }
+    }
 }
 
 } // namespace VideoCore

@@ -8447,7 +8447,16 @@ void Rasterizer::EliminateFastClear() {
 }
 
 #ifdef T8_DRAW_PIPE
+#include <cstdio>
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 void Rasterizer::RecordDraw(bool is_indexed, u32 index_offset, const GraphicsPipeline* pipeline) {
+    static unsigned me2_draw_cnt = 0;
+    const unsigned me2_draw_id = ++me2_draw_cnt;
+    if (me2_draw_id <= 5 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_DRAW #%u enter idx=%d", me2_draw_id, (int)is_indexed);
+        me2_rlog_line(mb);
+    }
     FlushPeriodically();
     Candidate115::Preparation preparation115{scheduler};
     T1285::Preparation snapshot_preparation;
@@ -8559,6 +8568,7 @@ void Rasterizer::RecordDraw(bool is_indexed, u32 index_offset, const GraphicsPip
         const u64 p1_t_dyn0 = T8::CpProf::ReadTicks();
 #endif
         UpdateDynamicState(pipeline, is_indexed);
+        if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_dynamic", me2_td_id); me2_rlog_line(mb); }
 #if ME1_NATIVE_PASS_P1_ACTIVE && NATIVE_PASS_CORE_ENABLED
         p1_dyn_ticks += T8::CpProf::ReadTicks() - p1_t_dyn0;
 #endif
@@ -8607,6 +8617,7 @@ void Rasterizer::RecordDraw(bool is_indexed, u32 index_offset, const GraphicsPip
     if (!p1_native_executed) {
 #endif
     scheduler.BeginRendering(state);
+    if (me2_td_id <= 3 && me2_rlog_line) { char mb[88]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_scheduler_begin_rendering", me2_td_id); me2_rlog_line(mb); }
 #ifdef T8_OCCLUSION_QUERY
     T8::OcclusionQuery::OnBeginRendering(scheduler);
 #endif
@@ -8808,7 +8819,15 @@ void Rasterizer::RecordDraw(bool is_indexed, u32 index_offset, const GraphicsPip
 }
 #endif
 
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
+    static unsigned me2_top_draw = 0;
+    const unsigned me2_td_id = ++me2_top_draw;
+    if (me2_td_id <= 5 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TOP_DRAW #%u idx=%d", me2_td_id, (int)is_indexed);
+        me2_rlog_line(mb);
+    }
     T8_CP_PROF_SCOPE(Rasterizer_Draw);
 #ifdef LIFT_PC_SAMPLER
     DrawRepeatSample repeat_sample;
@@ -8962,10 +8981,20 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
     p1_bindres_ticks += T8::CpProf::ReadTicks() - p1_t_br0;
 #endif
 #endif
+    if (me2_td_id <= 3 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TD #%u after_bindres", me2_td_id);
+        me2_rlog_line(mb);
+    }
 #if ME1_NATIVE_PASS_P1_ACTIVE && NATIVE_PASS_CORE_ENABLED
     const u64 p1_t_beg0 = T8::CpProf::ReadTicks();
 #endif
     const auto state = BeginRendering(pipeline);
+    if (me2_td_id <= 3 && me2_rlog_line) {
+        char mb[80];
+        std::snprintf(mb, sizeof mb, "ME2_TD #%u after_begin_rendering", me2_td_id);
+        me2_rlog_line(mb);
+    }
 #if ME1_NATIVE_PASS_P1_ACTIVE && NATIVE_PASS_CORE_ENABLED
     p1_prep_ticks += T8::CpProf::ReadTicks() - p1_t_beg0;
     const u64 p1_t_vb0 = T8::CpProf::ReadTicks();
@@ -9003,11 +9032,21 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
 #endif
 
     {
+        if (me2_td_id <= 3 && me2_rlog_line) {
+            char mb[80];
+            std::snprintf(mb, sizeof mb, "ME2_TD #%u after_vb", me2_td_id);
+            me2_rlog_line(mb);
+        }
         T8_CP_PROF_SCOPE(Draw_PipeBindRes);
 #if ME1_ORBIS_RHI_B1_ACTIVE
         const uint64_t t0 = T8::CpProf::ReadTicks();
 #endif
         pipeline->BindResources(set_writes, buffer_barriers, push_data);
+        if (me2_td_id <= 3 && me2_rlog_line) {
+            char mb[80];
+            std::snprintf(mb, sizeof mb, "ME2_TD #%u after_pipe_bindres", me2_td_id);
+            me2_rlog_line(mb);
+        }
 #if defined(ME1_UE3_BASEPASS_SHADOW) && ME1_UE3_BASEPASS_SHADOW
         if (g_ue3_bp_shadow.HasPendingToken()) {
             const uint32_t slot_idx = g_ue3_bp_shadow.pending_slot_idx;
@@ -9185,6 +9224,7 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
 
     const auto cmdbuf = scheduler.CommandBuffer();
     CP_UPSTREAM_MEASURE(DrawBindPipeline, scheduler.BindGraphicsPipeline(pipeline->Handle()));
+    if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_bind_pipeline", me2_td_id); me2_rlog_line(mb); }
 #if defined(T8_OCCL_UPSTREAM) && T8_OCCL_UPSTREAM
     if (s_occlusion) {
         s_occlusion->BeforeDraw(liverpool->regs.reg_array[DbCountControl]);
@@ -9207,6 +9247,7 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
 #endif
 
     if (is_indexed) {
+        if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u before_draw_indexed", me2_td_id); me2_rlog_line(mb); }
         {
             T8_CP_PROF_SCOPE(Draw_VkCmdDraw);
 #if ME1_ORBIS_RHI_B1_ACTIVE
@@ -9221,14 +9262,17 @@ void Rasterizer::Draw(bool is_indexed, u32 index_offset) {
                                s32(vertex_offset), instance_offset);
 #endif
         }
+        if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_draw_indexed", me2_td_id); me2_rlog_line(mb); }
     preparation115.Consumed(scheduler.CurrentTick());
         snapshot_preparation.Consumed(scheduler.CurrentTick());
     } else {
+        if (me2_td_id <= 3 && me2_rlog_line) { char mb[160]; std::snprintf(mb, sizeof mb, "ME2_TD #%u before_draw cmd=%llx pipe=%llx vertices=%u instances=%u first=%u", me2_td_id, (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkCommandBuffer>(cmdbuf)), (unsigned long long)reinterpret_cast<uintptr_t>(static_cast<VkPipeline>(pipeline->Handle())), regs.num_indices, regs.num_instances.NumInstances(), vertex_offset); me2_rlog_line(mb); }
         {
             T8_CP_PROF_SCOPE(Draw_VkCmdDraw);
             cmdbuf.draw(regs.num_indices, regs.num_instances.NumInstances(), vertex_offset,
                         instance_offset);
         }
+        if (me2_td_id <= 3 && me2_rlog_line) { char mb[80]; std::snprintf(mb, sizeof mb, "ME2_TD #%u after_draw", me2_td_id); me2_rlog_line(mb); }
     preparation115.Consumed(scheduler.CurrentTick());
         snapshot_preparation.Consumed(scheduler.CurrentTick());
     }
@@ -10370,7 +10414,16 @@ void BindresImgReuseCapture(const void* owner, const Pipeline* pipeline, bool us
 } // namespace
 #endif // ME1_BINDRES_IMG_REUSE_SHADOW || ME1_BINDRES_IMG_REUSE
 
+extern "C" void me2_rlog_line(const char *s) __attribute__((weak));
 bool Rasterizer::BindResources(const Pipeline* pipeline) {
+    static unsigned me2_br_id = 0;
+    const unsigned me2_br = ++me2_br_id;
+    const bool me2_br_trace = me2_br <= 3 && me2_rlog_line;
+    struct Me2BindTraceExit {
+        bool active; unsigned id;
+        ~Me2BindTraceExit() { if (active) { char b[80]; std::snprintf(b, sizeof b, "ME2_BINDRES #%u exit", id); me2_rlog_line(b); } }
+    } me2_br_exit{me2_br_trace, me2_br};
+    if (me2_br_trace) { char b[80]; std::snprintf(b, sizeof b, "ME2_BINDRES #%u enter", me2_br); me2_rlog_line(b); }
     T8_CP_PROF_SCOPE(Rasterizer_BindResources);
 #ifdef LIFT_PC_SAMPLER
     ++texture_bind_sequence;
@@ -10461,6 +10514,7 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
         if (!stage) {
             continue;
         }
+        if (me2_br_trace) { char b[96]; std::snprintf(b, sizeof b, "ME2_BINDRES #%u stage buffers=%zu images=%zu samplers=%zu", me2_br, stage->buffers.size(), stage->images.size(), stage->samplers.size()); me2_rlog_line(b); }
         stage->PushUd(binding, push_data);
         buffer_stages.emplace_back(stage, binding);
         binding.unified += stage->buffers.size();
@@ -13249,6 +13303,9 @@ bool Rasterizer::ReachedPipePacket(u64 pkt) const {
 #endif
 
 bool Rasterizer::PostDraw(bool is_indexed, u32 index_offset, const GraphicsPipeline* pipeline) {
+#ifdef LIFT_PROFILE_ME2
+    return false;
+#endif
     if (!draw_pipe || DrawPipe::OnStageB()) {
         return false;
     }
