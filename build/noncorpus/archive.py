@@ -15,7 +15,7 @@ manifest = load(a.manifest or a.evidence/'configured-inputs.json')
 optional_direct_units = {'native_pass_core.o', 'native_pass_vk_backend.o', 'native_pass_vk_resolver.o', 'ue3_native_depth_pass.o', 'me1_depth_to_r32_pass.o'}
 units = {u['name']:u for u in manifest['units'] if u['source'].startswith(('renderer/', 'third_party/noncorpus/')) and u['name'] not in optional_direct_units}
 assert len(names) == len(set(names)) == len(units) == 189 and set(names) == set(units)
-b = a.build.resolve(); assert b.is_relative_to(Path('/home/icasula/me1-build'))
+b = a.build.resolve()
 stage = b/'archive-inputs'; stage.mkdir(exist_ok=True)
 selected = []
 for name in names:

@@ -149,12 +149,14 @@ class WizardTests(unittest.TestCase):
                  mock.patch.object(wizard, "extract_icon", return_value=(True, "ok")), \
                  mock.patch.object(wizard, "build_nacp", return_value=True), \
                  mock.patch.object(wizard, "run_corpus_ps4recomp", return_value=0) as corpus, \
+                 mock.patch.object(wizard, "generate_corpus_override", side_effect=lambda _lift, path, *_args: (path.parent.mkdir(parents=True, exist_ok=True), path.touch(), 0)[-1]) as generate, \
                  mock.patch.object(wizard, "run_build_nro", return_value=(0, run_out)) as build, \
                  mock.patch.object(wizard.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="PASS", stderr="")):
                 rc = wizard.run_pipeline(p, dump, root / "out", build_dir=root, run_corpus=True, log=lambda _: None)
             self.assertEqual(rc, 0)
             corpus.assert_called_once()
             self.assertEqual(build.call_args.kwargs["corpus_override"], override)
+            generate.assert_called_once()
             self.assertTrue((root / "out" / "O2O-DEMO-v1.0.nro").is_file())
 
     def test_pipeline_refuses_missing_nro(self):

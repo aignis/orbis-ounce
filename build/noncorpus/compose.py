@@ -100,8 +100,10 @@ if a.corpus_override is not None:
  allowed_root=a.corpus_override_root.resolve() if a.corpus_override_root is not None else (INPUT_ROOT if INPUT_ROOT.exists() else None)
  if allowed_root is not None and not a.corpus_override.resolve().is_relative_to(allowed_root):raise ValueError('External corpus override')
  override_manifest=load(a.corpus_override)
+ if set(override_manifest) != {'reference_sha256','objects'}:raise ValueError('Invalid corpus override schema; expected reference_sha256 and objects')
+ if override_manifest['reference_sha256'] != corpus['reference_sha256']:raise ValueError('Corpus override reference_sha256 does not match the configured corpus')
  override_objs=override_manifest['objects']
- if not all(corpus['objects'].get(p)==h for p,h in override_objs.items()):raise ValueError('Unpinned corpus override')
+ if not isinstance(override_objs,dict) or not all(isinstance(p,str) and isinstance(h,str) and len(h)==64 for p,h in override_objs.items()):raise ValueError('Invalid corpus override object mapping')
  base_code_names={Path(p).name for p in corpus['objects'] if Path(p).name.startswith('code_') and Path(p).name.endswith('.o')}
  override_by_name={Path(p).name:(p,h) for p,h in override_objs.items() if Path(p).name.startswith('code_') and Path(p).name.endswith('.o')}
  assert len(base_code_names)==465 and len(override_objs)==465 and len(override_by_name)==465

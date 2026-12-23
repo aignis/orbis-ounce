@@ -629,6 +629,7 @@ def run_build_nro(
         args += ["--icon", _to_wsl_path(icon_path)]
     if corpus_override is not None:
         args += ["--corpus-override", _to_wsl_path(corpus_override)]
+        args += ["--corpus-override-root", _to_wsl_path(corpus_override.parent)]
 
     if sys.platform == "win32":
         if not shutil.which("wsl"):
@@ -682,6 +683,22 @@ def run_corpus_ps4recomp(elf_path: Path, lift_out: Path, log: Callable[[str], No
     lift_out.mkdir(parents=True, exist_ok=True)
     cmd = [str(recomp), "build", str(elf_path), "-o", str(lift_out), "-compile=false"]
     log(f"[..] PS4Recomp    -> {' '.join(cmd)}")
+    return _stream_process(cmd, log, cancel_event)
+
+
+def generate_corpus_override(lift_dir: Path, manifest: Path, log: Callable[[str], None], cancel_event: threading.Event | None = None) -> int:
+    """Convert and assemble PS4Recomp output, then create the compose.py manifest."""
+    script = Path(__file__).resolve().with_name("gen_corpus_override.py")
+    args = ["python3", _to_wsl_path(script), "--lift-dir", _to_wsl_path(lift_dir),
+            "--out", _to_wsl_path(manifest), "--assemble", "--compiler", "aarch64-none-elf-gcc"]
+    if sys.platform == "win32":
+        if not shutil.which("wsl"):
+            log("[err] WSL is required to assemble the AArch64 corpus")
+            return 1
+        cmd = ["wsl", "bash", "-lc", shlex.join(args)]
+    else:
+        cmd = args
+    log(f"[..] corpus      -> {' '.join(args)}")
     return _stream_process(cmd, log, cancel_event)
 
 
@@ -798,10 +815,10 @@ def run_pipeline(
             return c_rc
         generated_manifest = out_dir / "lift" / "corpus-override.json"
         if effective_override is None:
-            if not generated_manifest.is_file():
+            manifest_rc = generate_corpus_override(out_dir / "lift", generated_manifest, log, cancel_event)
+            if manifest_rc != 0:
                 mark(4, "err")
-                log(f"[err] corpus requested, but no build_nro.py corpus override manifest was produced: {generated_manifest}")
-                return 1
+                return manifest_rc
             effective_override = generated_manifest
     elif not check_only:
         log(t["corpus_hint"])
