@@ -415,8 +415,13 @@ public:
     void BindGraphicsPipeline(vk::Pipeline pipeline) {
         if (last_graphics_pipeline != pipeline) {
             last_graphics_pipeline = pipeline;
+            ++pipeline_bind_generation;
             current_cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
         }
+    }
+
+    [[nodiscard]] u64 PipelineBindGeneration() const noexcept {
+        return pipeline_bind_generation;
     }
 
     /// Returns the current command buffer tick.
@@ -485,6 +490,7 @@ private:
     bool is_rendering = false;
     u64 render_pass_gen{1};
     vk::Pipeline last_graphics_pipeline{VK_NULL_HANDLE};
+    u64 pipeline_bind_generation{};
     tracy::VkCtxScope* profiler_scope{};
 };
 

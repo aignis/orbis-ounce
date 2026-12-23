@@ -62,6 +62,7 @@ public:
 
     void BindResources(DescriptorWrites& set_writes, const BufferBarriers& buffer_barriers,
                        const Shader::PushData& push_data) const;
+    static void InvalidateDescriptorSetCache() noexcept;
 
 protected:
     [[nodiscard]] std::string GetDebugString() const;

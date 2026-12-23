@@ -2559,6 +2559,7 @@ void Ue3BpActiveExecuteFollower(uint32_t pass_seq, uint32_t group_id,
                             .pBufferInfo = &cb_infos[i],
                         };
                     }
+                    Pipeline::InvalidateDescriptorSetCache();
                     cmdbuf.pushDescriptorSetKHR(vk::PipelineBindPoint::eGraphics, ctx.leader_layout,
                                                 0u, ldr.cb_count, cb_writes);
                     if (ctx.push_data_needs_update && !ctx.push_data_updated) {
@@ -2613,6 +2614,7 @@ void Ue3BpActiveExecuteFollower(uint32_t pass_seq, uint32_t group_id,
 
         const auto rec_cmdbuf = ctx.scheduler->CommandBuffer();
         ctx.scheduler->BindGraphicsPipeline(pipeline->Handle());
+        Pipeline::InvalidateDescriptorSetCache();
         rec_cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline->Handle());
         ctx.update_dynamic_state_fn(ctx.rasterizer, pipeline, false);
 
@@ -2653,6 +2655,7 @@ void Ue3BpActiveExecuteFollower(uint32_t pass_seq, uint32_t group_id,
             rec_cmdbuf.pushConstants(ctx.leader_layout, AllGraphicsStageBits, 0u,
                                      sizeof(Shader::PushData), &ctx.follower_push_data);
             if (!rec_set_writes.empty()) {
+                Pipeline::InvalidateDescriptorSetCache();
                 rec_cmdbuf.pushDescriptorSetKHR(vk::PipelineBindPoint::eGraphics, ctx.leader_layout,
                                                 0u, rec_set_writes);
             }
@@ -3134,6 +3137,7 @@ void Ue3BpActiveExecuteCachedLeader(uint32_t pass_seq, uint32_t group_id, uint32
         pipeline == ctx.last_b2_pipeline;
     if (!same_b2_rp_pipe) {
         ctx.scheduler->BindGraphicsPipeline(pipeline->Handle());
+        Pipeline::InvalidateDescriptorSetCache();
         rec_cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline->Handle());
     }
     ctx.update_dynamic_state_fn(ctx.rasterizer, pipeline, true);
@@ -3201,6 +3205,7 @@ void Ue3BpActiveExecuteCachedLeader(uint32_t pass_seq, uint32_t group_id, uint32
                                      sizeof(Shader::PushData), &live_push);
         }
         if (!entry->set_writes.empty()) {
+            Pipeline::InvalidateDescriptorSetCache();
             rec_cmdbuf.pushDescriptorSetKHR(vk::PipelineBindPoint::eGraphics, entry->layout, 0u,
                                             entry->set_writes);
         }
@@ -6429,6 +6434,7 @@ extern "C" void me1_cp_ab_replay_b_ex(int record_hashes, int neg_mode) {
             }
             const auto cmdbuf = sched.CommandBuffer();
             const vk::Pipeline emit_pipe = op.vk_pipeline;
+            Pipeline::InvalidateDescriptorSetCache();
             cmdbuf.bindPipeline(vk::PipelineBindPoint::eCompute, emit_pipe);
             u32 emit_dim_x = op.dim_x;
             const u32 emit_dim_y = op.dim_y;
@@ -9527,6 +9533,7 @@ void Rasterizer::DispatchDirect() {
     pipeline->BindResources(set_writes, buffer_barriers, push_data);
 
     const auto cmdbuf = scheduler.CommandBuffer();
+    Pipeline::InvalidateDescriptorSetCache();
     cmdbuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline->Handle());
     if (T487::Active()) T487::BeginCompute(scheduler,cs.pgm_hash,-1);
     Blackbox116::Capture(scheduler.CurrentTick(),scheduler.GetMasterSemaphore()->KnownGpuTick(),pipeline->Handle(),pipeline->GetStage(Shader::LogicalStage::Compute).pgm_hash,set_writes,push_data,false,cs_program.dim_x,cs_program.dim_y,cs_program.dim_z,vk::Buffer{},0,0,std::ranges::any_of(pipeline->GetStage(Shader::LogicalStage::Compute).buffers,[](const auto& d){return d.buffer_type==Shader::BufferType::BdaPagetable;}));
@@ -9610,6 +9617,7 @@ void Rasterizer::DispatchIndirect(VAddr address, u32 offset, u32 size) {
     pipeline->BindResources(set_writes, buffer_barriers, push_data);
 
     const auto cmdbuf = scheduler.CommandBuffer();
+    Pipeline::InvalidateDescriptorSetCache();
     cmdbuf.bindPipeline(vk::PipelineBindPoint::eCompute, pipeline->Handle());
     if (T487::Active()) T487::BeginCompute(scheduler,pipeline->GetStage(Shader::LogicalStage::Compute).pgm_hash,-1);
     Blackbox116::Capture(scheduler.CurrentTick(),scheduler.GetMasterSemaphore()->KnownGpuTick(),pipeline->Handle(),pipeline->GetStage(Shader::LogicalStage::Compute).pgm_hash,set_writes,push_data,true,0,0,0,buffer->Handle(),base,size,std::ranges::any_of(pipeline->GetStage(Shader::LogicalStage::Compute).buffers,[](const auto& d){return d.buffer_type==Shader::BufferType::BdaPagetable;}));

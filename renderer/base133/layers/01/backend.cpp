@@ -630,14 +630,29 @@ static void startup_progress(void* opaque,const T791::Progress& progress,const c
 }
 T8::InvalidationQueue invalidations;
 std::atomic<uint64_t> api_fail{},api_wait{};
+enum class ApiSite : uint8_t { RegisterBuffers, SubmitGfx, InvalidateOverflow, DrainCp,
+ Init, EnqueuePresent, Present, DrawPipeBaseline, DrawPipeSummary, Shutdown, Count };
+struct ApiSiteStats { std::atomic<uint64_t> fails{}, wait_ns{}; };
+ApiSiteStats api_sites[static_cast<size_t>(ApiSite::Count)];
+constexpr const char* api_site_names[] = {"register_buffers", "submit_gfx", "invalidate_overflow",
+ "drain_cp", "lift_vc_init", "enqueue_present_fifo", "lift_vc_present_at", "draw_pipe_baseline", "draw_pipe_summary", "lift_vc_shutdown"};
+void api_lock_top(char* out,size_t cap){
+ size_t top=0;for(size_t i=1;i<static_cast<size_t>(ApiSite::Count);++i)
+  if(api_sites[i].fails.load(std::memory_order_relaxed)>api_sites[top].fails.load(std::memory_order_relaxed))top=i;
+ std::snprintf(out,cap,"api_top=%s api_top_fails=%llu api_top_wait_ns=%llu",api_site_names[top],
+  (unsigned long long)api_sites[top].fails.load(std::memory_order_relaxed),
+  (unsigned long long)api_sites[top].wait_ns.load(std::memory_order_relaxed));
+}
 uint64_t last_flip_ns=0;
 struct ApiLock {
  std::unique_lock<std::mutex> lock;
- explicit ApiLock(std::mutex& mutex):lock(mutex,std::defer_lock){
+ explicit ApiLock(std::mutex& mutex,ApiSite site):lock(mutex,std::defer_lock){
   lift_overlap_dependency(OV_API_BEGIN);
   if(lock.try_lock()){lift_overlap_event(OV_API_END,0);return;}
   const auto t=T8::Profile::Now();api_fail.fetch_add(1,std::memory_order_relaxed);
-  lock.lock();lift_overlap_event(OV_API_END,0);api_wait.fetch_add(T8::Profile::Now()-t,std::memory_order_relaxed);
+  lock.lock();lift_overlap_event(OV_API_END,0);const auto waited=T8::Profile::Now()-t;
+  api_wait.fetch_add(waited,std::memory_order_relaxed);auto& stats=api_sites[static_cast<size_t>(site)];
+  stats.fails.fetch_add(1,std::memory_order_relaxed);stats.wait_ns.fetch_add(waited,std::memory_order_relaxed);
  }
 };
 std::mutex api_mutex;
@@ -704,9 +719,9 @@ bool range(u64 addr,u64 size){
 #endif
 }
 Context& active(){require(context && !context->faulted,"backend absent or faulted");return *context;}
-template<class F> int invoke(const char* operation,F&& function){
+template<class F> int invoke(const char* operation,ApiSite site,F&& function){
  char message[256]{};
- {ApiLock lock(api_mutex);
+ {ApiLock lock(api_mutex,site);
   try {function();return 0;}catch(const std::exception& error){std::snprintf(message,sizeof(message),"%s",error.what());}
  }
  T2736::Emit(RV_ERROR,nullptr,nullptr,nullptr,0,nullptr,0,0,0,8,message,std::strlen(message));T2736::Fail(8);
@@ -936,8 +951,9 @@ static void output_buffer(Context& c,u32 index,const char* diagnostic,bool displ
  c.startup_hud.reset(); // last startup image remains displayed until this first guest frame
 }
 } // namespace
+extern "C" void lift_vk_api_lock_top(char* out,size_t cap){api_lock_top(out,cap);}
 extern "C" int lift_vc_init(void* native_window,uint32_t width,uint32_t height,void* guest_base,size_t guest_size){
- ApiLock lock(api_mutex);
+ ApiLock lock(api_mutex,ApiSite::Init);
  if(context)return -EBUSY;
  t8_diag_reset();
  if(!native_window || !width || !height || guest_size<=0x400000 || guest_size>0x100000000ULL || (reinterpret_cast<uintptr_t>(guest_base)&0xffff) || (guest_size&0xffff))return -EINVAL;
@@ -1036,7 +1052,7 @@ extern "C" int lift_vc_init(void* native_window,uint32_t width,uint32_t height,v
 }
 extern "C" int lift_vc_register_buffers(uint32_t start,uint32_t count,const uint64_t* addresses,const LiftVcBufferAttr* attr){
  if(!count || !addresses || !attr || start>=Libraries::VideoOut::MaxDisplayBuffers || count>Libraries::VideoOut::MaxDisplayBuffers-start || !attr->width || !attr->height || attr->pitch<attr->width)return -EINVAL;
- return invoke("register_buffers",[&]{auto& c=active();std::vector<Registration> pending;pending.reserve(count);
+ return invoke("register_buffers",ApiSite::RegisterBuffers,[&]{auto& c=active();std::vector<Registration> pending;pending.reserve(count);
   for(u32 i=0;i<count;++i){Registration r{};r.address=addresses[i];r.group.is_occupied=true;
    r.group.attrib.pixel_format=Libraries::VideoOut::PixelFormat(attr->pixel_format);r.group.attrib.tiling_mode=Libraries::VideoOut::TilingMode(attr->tiling_mode);
    r.group.attrib.width=attr->width;r.group.attrib.height=attr->height;r.group.attrib.pitch_in_pixel=attr->pitch;
@@ -1076,7 +1092,7 @@ int b1_capture_wrapper(void* /*unused*/, LiftVcSpan* dcbs, uint32_t nd, LiftVcSp
 #endif
 extern "C" int lift_vc_submit_gfx_capture(const LiftVcSpan* dcbs,uint32_t nd,const LiftVcSpan* ccbs,uint32_t nc,
                                              LiftVcCapture capture,LiftVcRelease release,void* opaque){
- return invoke("submit_gfx",[&]{
+ return invoke("submit_gfx",ApiSite::SubmitGfx,[&]{
   auto& c=active();
 #ifndef T8B_SUBMIT_TEST
 #if defined(LIFT_EARLYFLIP_C2) && LIFT_EARLYFLIP_C2
@@ -1156,7 +1172,7 @@ extern "C" void lift_vc_c2_wait_present_tick(void){
 extern "C" uint64_t lift_vc_enqueue_present_fifo(uint32_t index,uint64_t wait_generation){
 #if defined(LIFT_EARLYFLIP_C2) && LIFT_EARLYFLIP_C2
  if(wait_generation==UINT64_MAX)return 0;
- ApiLock lock(api_mutex);
+ ApiLock lock(api_mutex,ApiSite::EnqueuePresent);
  if(!context)return 0;
  auto& c=*context;
  if(index>=c.buffers.size() || !c.buffers[index].has_value())return 0;
@@ -1352,7 +1368,7 @@ extern "C" int lift_vc_present_at(uint32_t index,uint64_t flip_arg,uint64_t wait
   try {
    std::vector<uint64_t> tickets;
    AmdGpu::Liverpool* gpu=nullptr;
-   std::optional<ApiLock> lock(std::in_place,api_mutex);
+   std::optional<ApiLock> lock(std::in_place,api_mutex,ApiSite::Present);
    lift_async_present_handoff();
    {
     auto& c=active();
@@ -2237,7 +2253,7 @@ extern "C" void lift_vc_invalidate_memory(uint64_t address,size_t size){
 #if T8_INVAL_DIAG
  const auto ov_t0=T8::Profile::Now();
 #endif
- (void)invoke("invalidate_overflow",[&]{
+ (void)invoke("invalidate_overflow",ApiSite::InvalidateOverflow,[&]{
   if(!invalidations.Current(result.session))return; // old session already torn down
   auto& c=active();
   apply_invalidations(c);
@@ -2298,7 +2314,7 @@ extern "C" void lift_vc_present_mark(){
  }
 #endif
 #ifdef T8_DRAW_PIPE
- ApiLock lock(api_mutex);
+ ApiLock lock(api_mutex,ApiSite::DrawPipeBaseline);
  if(context && context->rasterizer){
   if(const auto* dp = context->rasterizer->GetDrawPipe()){
    LiftVcProfile prof{};
@@ -2453,7 +2469,7 @@ extern "C" void lift_vc_emit_draw_pipe_summary(void) {
  if (g_draw_pipe_summary_emitted.load(std::memory_order_acquire)) {
   return;
  }
- ApiLock lock(api_mutex);
+ ApiLock lock(api_mutex,ApiSite::DrawPipeSummary);
  emit_draw_pipe_summary_once_locked();
 #endif
 }
@@ -2463,7 +2479,7 @@ extern "C" void lift_vc_shutdown(){
  t8_cp_prof_finalize_and_emit();
  T3059::Stop();
  LiftVcShutdownStatus shutdown{};
- {ApiLock lock(api_mutex);
+ {ApiLock lock(api_mutex,ApiSite::Shutdown);
  if(context){
   if(context->cache_writer.joinable()){context->cache_writer.request_stop();context->cache_writer.join();}
   shutdown=T8::PrepareShutdown([&]{apply_invalidations(*context,true);},[&]{
@@ -2524,7 +2540,7 @@ extern "C" void lift_vc_shutdown(){
 extern "C" int lift_vc_is_cp_thread(void);
 extern "C" int lift_vc_drain_cp(void){
  if(lift_vc_is_cp_thread())return -EDEADLK;
- return invoke("drain_cp",[&]{
+ return invoke("drain_cp",ApiSite::DrainCp,[&]{
   if(!context)return;
   auto& c=active();
   c.wait_pending();

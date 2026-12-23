@@ -135,8 +135,18 @@ void lift_arena_init_state(void) {
     const char *nm = LIFT_GUEST_ELF_PATH;
     memcpy(guest + LIFT_ARGS_OFF + 0x80, nm, strlen(nm) + 1);
     argv[0] = LIFT_ARGS_OFF + 0x80;
+#ifdef LIFT_PROFILE_ME2
+    /* ME2's entry routine treats argv[1] as its optional command-line string
+     * and returns through its clean fallback when argc is below two. Supply an
+     * empty string for the normal no-options launch instead of omitting it. */
+    guest[LIFT_ARGS_OFF + 0x100] = 0;
+    argv[1] = LIFT_ARGS_OFF + 0x100;
+    argv[2] = 0;
+    *(uint32_t *)args = 2;
+#else
     argv[1] = 0;
     *(uint32_t *)args = 1;
+#endif
     *(uint64_t *)(args + 8) = LIFT_ARGS_OFF + 0x40;
     uint8_t *tcb = guest + LIFT_TLS_OFF;
     memset(tcb, 0, 0x200);

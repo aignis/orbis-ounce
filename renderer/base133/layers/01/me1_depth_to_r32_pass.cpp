@@ -522,6 +522,7 @@ bool TryDepthToR32Pass(const Vulkan::Instance& instance, Vulkan::Scheduler& sche
                 .pImageInfo = &dst_desc,
             },
         }};
+        Vulkan::Pipeline::InvalidateDescriptorSetCache();
         cmdbuf.pushDescriptorSetKHR(vk::PipelineBindPoint::eCompute, pipeline_layout, 0, writes);
 
         const PushConstants pc{mip_w, mip_h};

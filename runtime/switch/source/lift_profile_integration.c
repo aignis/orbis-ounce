@@ -44,6 +44,8 @@ static int roles(char *out,size_t cap,size_t *used,const Lift2c0Snapshot *a) {
 }
 /* Serialized by lift_session sample_lock, including final samples. */
 extern int lift_vc_presentation_snapshot(LiftVcPresentationSnapshot*) __attribute__((weak));
+extern void lift_vk_descriptor_cache_snapshot(uint64_t*,uint64_t*) __attribute__((weak));
+extern void lift_vk_api_lock_top(char*,size_t) __attribute__((weak));
 static LiftVcPresentationSnapshot sample_present;
 static int sample_present_valid, sample_scope;
 void lift_profile_presentation_begin(void) {
@@ -71,6 +73,10 @@ static int snapshot(char *out,size_t cap,void *unused) {
     if(lift_wait_finish_sample) lift_wait_finish_sample(p.W_finish_ns);
     size_t n=0;
     if(!append(out,cap,&n,"PROFILE valid=%d frames=%llu F_ns=%llu R_ns=%llu scan_ns=%llu upload_ns=%llu drain_ns=%llu finish_ns=%llu api_fail=%llu api_wait_ns=%llu bytes_hashed=%llu invalidations=%llu gen_skips=%llu scan_unmapped=%llu never_gpu_modified=%llu upload_unscanned=%llu error_valid=%d error_count=%llu operation=%.48s message=%.192s bridge_try_fail=%llu bridge_wait_ns=%llu bridge_errors=%llu shutdown_valid=%d apply_attempted=%u apply_failed=%u drain_attempted=%u drain_completed=%u drain_failed=%u abandoned=%u apply_error=%.192s drain_error=%.192s",pv,(unsigned long long)p.frames,(unsigned long long)p.F_ns,(unsigned long long)p.R_cp_ns,(unsigned long long)p.S_scan_ns,(unsigned long long)p.S_upload_ns,(unsigned long long)p.W_drain_ns,(unsigned long long)p.W_finish_ns,(unsigned long long)p.api_fail,(unsigned long long)p.api_wait_ns,(unsigned long long)p.bytes_hashed,(unsigned long long)p.invalidations,(unsigned long long)p.gen_skips,(unsigned long long)p.scan_unmapped,(unsigned long long)p.never_gpu_modified,(unsigned long long)p.upload_unscanned,ev,(unsigned long long)e.count,e.operation,e.message,(unsigned long long)b.try_fail,(unsigned long long)b.wait_ns,(unsigned long long)b.errors,sv,s.apply_attempted,s.apply_failed,s.drain_attempted,s.drain_completed,s.drain_failed,s.resources_abandoned,s.apply_error,s.drain_error) || !roles(out,cap,&n,&a)) return (int)cap;
+    uint64_t cache_hits=0,cache_misses=0;
+    if(lift_vk_descriptor_cache_snapshot)lift_vk_descriptor_cache_snapshot(&cache_hits,&cache_misses);
+    if(!append(out,cap,&n," desc_cache_hits=%llu desc_cache_misses=%llu",(unsigned long long)cache_hits,(unsigned long long)cache_misses))return (int)cap;
+    if(lift_vk_api_lock_top){char api_top[128]={0};lift_vk_api_lock_top(api_top,sizeof api_top);if(!append(out,cap,&n," %s",api_top))return (int)cap;}
     if(!append(out,cap,&n," presentation_available=%d presentation_valid=%d presentation_generation=%llu presentation_sequence=%llu presentation_completed=%llu presentation_images=%llu presentation_blanks=%llu presentation_failed=%llu presentation_host_sequence=%llu presentation_state=%llu",lift_vc_presentation_snapshot!=0,sample_present_valid,(unsigned long long)sample_present.generation,(unsigned long long)sample_present.last_sequence,(unsigned long long)sample_present.completed,(unsigned long long)sample_present.images,(unsigned long long)sample_present.blanks,(unsigned long long)sample_present.failed,(unsigned long long)sample_present.host_sequence,(unsigned long long)sample_present.state))return (int)cap;
     uint64_t metrics[5]={0}; lift_vc_gpu_hash_metrics(metrics);
     if(!append(out,cap,&n," gpu_ns=%llu gpu_ts_submits=%llu unmap_bumps=%llu pages_never=%llu pages_known_rehash=%llu",(unsigned long long)metrics[0],(unsigned long long)metrics[1],(unsigned long long)metrics[2],(unsigned long long)metrics[3],(unsigned long long)metrics[4])) return (int)cap;

@@ -3,6 +3,12 @@
 
 #include <boost/container/static_vector.hpp>
 
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <type_traits>
+#include <vector>
+
 #include "shader_recompiler/resource.h"
 #include "video_core/renderer_vulkan/vk_instance.h"
 #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
@@ -12,6 +18,83 @@
 #include "commands116.h"
 #include "t8_cp_scope_prof.h"
 namespace Vulkan {
+
+namespace {
+struct DescriptorCache {
+    vk::CommandBuffer command_buffer{};
+    u64 tick{};
+    u64 pipeline_generation{};
+    vk::PipelineLayout layout{};
+    vk::PipelineBindPoint bind_point{};
+    vk::DescriptorSet set{};
+    std::vector<uint64_t> payload;
+    bool valid{};
+};
+
+thread_local DescriptorCache descriptor_cache;
+thread_local std::vector<uint64_t> descriptor_payload_scratch;
+std::atomic<uint64_t> descriptor_cache_hits{};
+std::atomic<uint64_t> descriptor_cache_misses{};
+
+uint64_t handle_bits(auto handle) {
+    if constexpr (std::is_pointer_v<decltype(handle)>)
+        return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(handle));
+    else
+        return static_cast<uint64_t>(handle);
+}
+
+bool descriptor_payload(const Pipeline::DescriptorWrites& writes, std::vector<uint64_t>& out) {
+    out.clear();
+    for (const auto& write : writes) {
+        // pNext chains may carry descriptor payload not represented by the core fields.
+        if (write.pNext) return false;
+        out.insert(out.end(), {write.dstBinding, write.dstArrayElement,
+                               static_cast<uint64_t>(write.descriptorType), write.descriptorCount});
+        switch (write.descriptorType) {
+        case vk::DescriptorType::eSampler:
+        case vk::DescriptorType::eCombinedImageSampler:
+        case vk::DescriptorType::eSampledImage:
+        case vk::DescriptorType::eStorageImage:
+        case vk::DescriptorType::eInputAttachment:
+            if (write.descriptorCount && !write.pImageInfo) return false;
+            for (uint32_t i = 0; i < write.descriptorCount; ++i) {
+                const auto& info = write.pImageInfo[i];
+                out.insert(out.end(), {handle_bits(info.sampler), handle_bits(info.imageView),
+                                       static_cast<uint64_t>(info.imageLayout)});
+            }
+            break;
+        case vk::DescriptorType::eUniformTexelBuffer:
+        case vk::DescriptorType::eStorageTexelBuffer:
+            if (write.descriptorCount && !write.pTexelBufferView) return false;
+            for (uint32_t i = 0; i < write.descriptorCount; ++i)
+                out.push_back(handle_bits(write.pTexelBufferView[i]));
+            break;
+        case vk::DescriptorType::eUniformBuffer:
+        case vk::DescriptorType::eStorageBuffer:
+        case vk::DescriptorType::eUniformBufferDynamic:
+        case vk::DescriptorType::eStorageBufferDynamic:
+            if (write.descriptorCount && !write.pBufferInfo) return false;
+            for (uint32_t i = 0; i < write.descriptorCount; ++i) {
+                const auto& info = write.pBufferInfo[i];
+                out.insert(out.end(), {handle_bits(info.buffer), info.offset, info.range});
+            }
+            break;
+        default:
+            return false;
+        }
+    }
+    return true;
+}
+} // namespace
+
+extern "C" void lift_vk_descriptor_cache_snapshot(uint64_t* hits, uint64_t* misses) {
+    if (hits) *hits = descriptor_cache_hits.load(std::memory_order_relaxed);
+    if (misses) *misses = descriptor_cache_misses.load(std::memory_order_relaxed);
+}
+
+void Pipeline::InvalidateDescriptorSetCache() noexcept {
+    descriptor_cache.valid = false;
+}
 
 Pipeline::Pipeline(const Instance& instance_, Scheduler& scheduler_, DescriptorHeap& desc_heap_,
                    const Shader::Profile& profile_, vk::PipelineCache pipeline_cache,
@@ -49,17 +132,39 @@ void Pipeline::BindResources(DescriptorWrites& set_writes, const BufferBarriers&
     }
 
     if (uses_push_descriptors) {
+        InvalidateDescriptorSetCache();
         T8_CP_PROF_SCOPE(BindRes_PushDesc);
         cmdbuf.pushDescriptorSetKHR(bind_point, *pipeline_layout, 0, set_writes);
         return;
     }
 
+    auto& payload = descriptor_payload_scratch;
+    const bool comparable = descriptor_payload(set_writes, payload);
+    const auto tick = scheduler.CurrentTick();
+    const auto layout = *pipeline_layout;
+    auto& cache = descriptor_cache;
+    const auto pipeline_generation = scheduler.PipelineBindGeneration();
+    if (comparable && cache.valid && cache.command_buffer == cmdbuf && cache.tick == tick &&
+        cache.pipeline_generation == pipeline_generation &&
+        cache.layout == layout && cache.bind_point == bind_point && cache.payload == payload) {
+        descriptor_cache_hits.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
+    descriptor_cache_misses.fetch_add(1, std::memory_order_relaxed);
     const auto desc_set = desc_heap.Commit(*desc_layout);
     for (auto& set_write : set_writes) {
         set_write.dstSet = desc_set;
     }
     instance.GetDevice().updateDescriptorSets(set_writes, {});
-    cmdbuf.bindDescriptorSets(bind_point, *pipeline_layout, 0, desc_set, {});
+    cmdbuf.bindDescriptorSets(bind_point, layout, 0, desc_set, {});
+    cache.command_buffer = cmdbuf;
+    cache.tick = tick;
+    cache.pipeline_generation = pipeline_generation;
+    cache.layout = layout;
+    cache.bind_point = bind_point;
+    cache.set = desc_set;
+    cache.payload = payload;
+    cache.valid = comparable;
 }
 
 std::string Pipeline::GetDebugString() const {
